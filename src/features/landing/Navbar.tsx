@@ -54,7 +54,7 @@ export function Navbar() {
         {/* Desktop Right CTA */}
         <div className="hidden md:flex items-center gap-3">
           <Link
-            href={isAuthenticated ? ROUTES.PROJECTS : ROUTES.LOGIN}
+            href={isAuthenticated ? ROUTES.DASHBOARD : ROUTES.LOGIN}
             className="px-5 py-2.5 rounded-full bg-[#2D3B36] hover:bg-[#1E2824] text-[#FAF9F5] text-xs font-medium tracking-wide shadow-xs transition-all hover:scale-102 flex items-center gap-1.5">
             <span>{t('freeCreate')}</span>
             <ArrowRight className="w-3.5 h-3.5 text-[#C5A880]" />
@@ -110,7 +110,7 @@ export function Navbar() {
 
           <div className="pt-4 border-t border-[#E8E5DF] flex flex-col gap-3">
             <Link
-              href={isAuthenticated ? ROUTES.PROJECTS : ROUTES.LOGIN}
+              href={isAuthenticated ? ROUTES.DASHBOARD : ROUTES.LOGIN}
               className="w-full text-center py-2.5 text-xs font-medium bg-[#2D3B36] text-[#FAF9F5] rounded-xl"
             >
               {t('freeCreate')}

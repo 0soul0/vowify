@@ -102,7 +102,7 @@ export function Footer() {
     <footer className="bg-[#1E2824] text-[#FAF9F5] border-t border-[#2D3B36] pt-16 pb-12">
       <div className="max-w-7xl mx-auto px-6">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
-          
+
           {/* Brand Info (5 Cols) */}
           <div className="md:col-span-5 space-y-4">
             <div className="flex items-center gap-2.5">
@@ -156,7 +156,7 @@ export function Footer() {
                 <li><a href="#features" className="hover:text-white transition-colors">{text.f1}</a></li>
                 <li><a href="#features" className="hover:text-white transition-colors">{text.f2}</a></li>
                 <li><a href="#features" className="hover:text-white transition-colors">{text.f3}</a></li>
-                <li><Link href={ROUTES.PROJECTS} className="hover:text-white transition-colors">{text.f4}</Link></li>
+                <li><Link href={ROUTES.DASHBOARD} className="hover:text-white transition-colors">{text.f4}</Link></li>
               </ul>
             </div>
 
@@ -177,7 +177,7 @@ export function Footer() {
                 {text.quick}
               </h4>
               <ul className="space-y-2 text-white/60">
-                <li><Link href={ROUTES.PROJECTS} className="hover:text-[#C5A880] transition-colors flex items-center gap-1">{text.q1} <ArrowUpRight className="w-3 h-3" /></Link></li>
+                <li><Link href={ROUTES.DASHBOARD} className="hover:text-[#C5A880] transition-colors flex items-center gap-1">{text.q1} <ArrowUpRight className="w-3 h-3" /></Link></li>
                 <li><a href="#pricing" className="hover:text-white transition-colors">{text.q2}</a></li>
                 <li><a href="#faq" className="hover:text-white transition-colors">{text.q3}</a></li>
                 <li><a href="mailto:support@vowify.io" className="hover:text-white transition-colors">{text.q4}</a></li>

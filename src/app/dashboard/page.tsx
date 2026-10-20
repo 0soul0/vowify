@@ -1,30 +1,46 @@
 'use client';
 
-import { useEffect } from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useI18n } from '@/shared/i18n/I18nContext';
+import { ProjectHub } from '@/features/dashboard/components/ProjectHub';
+import { CreateProjectModal } from '@/features/dashboard/components/CreateProjectModal';
+import { useProjects } from '@/shared/context/ProjectContext';
+import { WeddingProject } from '@/features/dashboard/types';
 import { AuthGuard } from '@/shared/components/AuthGuard';
 import { ROUTES } from '@/constants/routes';
 
-function DashboardIndexContent() {
+
+const DashboardPage = () => {
   const router = useRouter();
-  const { t } = useI18n();
+  const { projects, createProject, deleteProject } = useProjects();
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  useEffect(() => {
-    router.replace(ROUTES.PROJECTS);
-  }, [router]);
+  const handleSelectProject = (projectId: string) => {
+    router.push(ROUTES.DASHBOARD_DETAIL(projectId));
+  };
 
-  return (
-    <div className="min-h-screen bg-[#F9F8F6] flex items-center justify-center text-xs text-[#8E8A83]">
-      {t('redirecting')}
-    </div>
-  );
-}
+  const handleCreateProject = async (newProject: WeddingProject) => {
+    await createProject(newProject);
+    setIsModalOpen(false);
+    router.push(ROUTES.DASHBOARD_DETAIL(newProject.id));
+  };
 
-export default function DashboardIndexPage() {
   return (
     <AuthGuard>
-      <DashboardIndexContent />
+      <ProjectHub
+        projects={projects}
+        onSelectProject={handleSelectProject}
+        onOpenCreateModal={() => setIsModalOpen(true)}
+        onDeleteProject={deleteProject}
+      />
+
+      <CreateProjectModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onCreate={handleCreateProject}
+      />
     </AuthGuard>
   );
 }
+
+export default DashboardPage

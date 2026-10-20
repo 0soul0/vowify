@@ -21,7 +21,11 @@ import { I18nProvider } from "@/shared/i18n/I18nContext";
 import { AuthProvider } from "@/shared/context/AuthContext";
 import { ProjectProvider } from "@/shared/context/ProjectContext";
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html
       lang="zh-TW"
@@ -31,9 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <I18nProvider>
           <AuthProvider>
-            <ProjectProvider>
-              {children}
-            </ProjectProvider>
+            {children}
           </AuthProvider>
         </I18nProvider>
       </body>

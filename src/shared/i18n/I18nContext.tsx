@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { Locale, translations, TranslationKey, SUPPORTED_LOCALES } from './translations';
 import { Globe, ChevronDown } from 'lucide-react';
-import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 
 const VOWIFY_LOCALE_COOKIE = "vowify_locale"
 
@@ -23,47 +23,46 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(SUPPORTED_LOCALES.zhTW.value);
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
+
+  const setLocale = React.useCallback(
+    (l: Locale) => {
+      document.cookie = `NEXT_LOCALE=${l};path=/;max-age=31536000`;
+      localStorage.setItem('VOWIFY_LOCALE_COOKIE', l);
+
+      setLocaleState(l);
+
+      // if (typeof window !== 'undefined') {
+      //   const params = new URLSearchParams(window.location.search);
+      //   params.set('locale', l);
+      //   router.push(`${pathname}?${params.toString()}`);
+      //   router.refresh();
+      // }
+    },
+    [pathname, router]
+  );
 
   useEffect(() => {
-    if (typeof window == 'undefined') return
-
+    if (typeof window === 'undefined') return;
 
     const urlParams = new URLSearchParams(window.location.search);
     const queryLocale = (urlParams.get('locale') || urlParams.get('lang')) as Locale;
     const savedLocale = localStorage.getItem(VOWIFY_LOCALE_COOKIE) as Locale;
     const navLang = (queryLocale || savedLocale || navigator.language).toLowerCase();
 
-    Object.values(SUPPORTED_LOCALES).forEach((locale) => {
-      const prefix = navLang.split("-")[0]
+    Object.values(SUPPORTED_LOCALES).forEach((item) => {
+      const prefix = navLang.split('-')[0];
 
-      if (locale.value.startsWith(prefix)) {
-
-        if (navLang.startsWith("zh-tw")) {
-          setLocale("zh-TW");
-        } else if (navLang.startsWith("zh-cn")) {
-          setLocale("zh-CN");
+      if (item.value.startsWith(prefix)) {
+        if (navLang.startsWith('zh-tw')) {
+          setLocale('zh-TW');
+        } else if (navLang.startsWith('zh-cn')) {
+          setLocale('zh-CN');
         } else {
           setLocale(navLang as Locale);
         }
       }
-
     });
-  }, []);
-
-  const setLocale = (l: Locale) => {
-    document.cookie = `NEXT_LOCALE=${l};path=/;max-age=31536000`;
-    localStorage.setItem('VOWIFY_LOCALE_COOKIE', l);
-
-    setLocaleState(l)
-
-    // 保留原本的 Query 參數，並更新語系參數
-    const params = new URLSearchParams(searchParams.toString());
-    params.set('locale', l);
-
-    router.push(`${pathname}?${params.toString()}`);
-    router.refresh();
-  };
+  }, [setLocale]);
 
   const t = (key: TranslationKey): string => {
     const currentDict = translations[locale] || translations[SUPPORTED_LOCALES.zhTW.value];

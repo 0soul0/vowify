@@ -15,13 +15,11 @@ import { ToastContainer } from '@/features/dashboard/components/Toast';
 import { calculateDaysRemaining } from '@/shared/utils/date';
 import { exportGuestsToCsv } from '@/shared/utils/csv';
 import { copyToClipboard } from '@/shared/utils/clipboard';
-import { 
-  DashboardTab, 
-  Guest, 
-  InvitationConfig, 
-  ToastMessage, 
+import {
+  DashboardTab,
+  Guest,
+  ToastMessage,
   AttendanceStatus,
-  WeddingProject
 } from '@/features/dashboard/types';
 import { ROUTES } from '@/constants/routes';
 import Link from 'next/link';
@@ -35,12 +33,12 @@ export default function ProjectDashboardPage() {
   const router = useRouter();
   const projectId = params?.id as string;
 
-  const { 
-    projects, 
-    getProject, 
-    createProject, 
-    updateProjectConfig, 
-    updateProjectGuests 
+  const {
+    projects,
+    getProject,
+    createProject,
+    updateProjectConfig,
+    updateProjectGuests
   } = useProjects();
 
   const [currentTab, setCurrentTab] = useState<DashboardTab>('overview');
@@ -82,7 +80,7 @@ export default function ProjectDashboardPage() {
           {t('projectNotFoundDesc')}
         </p>
         <Link
-          href={ROUTES.PROJECTS}
+          href={ROUTES.DASHBOARD}
           className="px-6 py-2.5 rounded-full bg-[#2D3B36] text-[#FAF9F5] text-xs font-medium flex items-center gap-2"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
@@ -163,96 +161,96 @@ export default function ProjectDashboardPage() {
   return (
     <AuthGuard>
       <div className="min-h-screen bg-[#F9F8F6] text-[#2D3B36] flex">
-      {/* 側邊欄 Sidebar */}
-      <Sidebar
-        currentTab={currentTab}
-        onSelectTab={setCurrentTab}
-        config={currentProject.invitationConfig}
-        daysRemaining={daysRemaining}
-        onPreviewClick={handlePreview}
-        onBackToHub={() => router.push(ROUTES.PROJECTS)}
-        isOpenOnMobile={isMobileSidebarOpen}
-        onCloseMobile={() => setIsMobileSidebarOpen(false)}
-      />
-
-      {/* 主要內容區域 Main Area */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <Header
+        {/* 側邊欄 Sidebar */}
+        <Sidebar
           currentTab={currentTab}
+          onSelectTab={setCurrentTab}
           config={currentProject.invitationConfig}
           daysRemaining={daysRemaining}
-          projects={projects}
-          currentProjectId={currentProject.id}
-          onSelectProject={(id) => router.push(ROUTES.DASHBOARD_DETAIL(id))}
-          onOpenCreateModal={() => setIsCreateModalOpen(true)}
-          onBackToHub={() => router.push(ROUTES.PROJECTS)}
-          onCopyLink={handleCopyLink}
-          onPreview={handlePreview}
-          onExport={handleExportCsv}
-          onTogglePublish={handleTogglePublish}
-          isCopied={isCopied}
-          onOpenMobileMenu={() => setIsMobileSidebarOpen(true)}
+          onPreviewClick={handlePreview}
+          onBackToHub={() => router.push(ROUTES.DASHBOARD)}
+          isOpenOnMobile={isMobileSidebarOpen}
+          onCloseMobile={() => setIsMobileSidebarOpen(false)}
         />
 
-        {/* 各頁籤內容 */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8 max-w-7xl w-full mx-auto">
-          {currentTab === 'overview' && (
-            <OverviewTab
-              config={currentProject.invitationConfig}
-              guests={currentProject.guests}
-              daysRemaining={daysRemaining}
-              onSelectTab={setCurrentTab}
-              onCopyLink={handleCopyLink}
-              onPreview={handlePreview}
-              onExport={handleExportCsv}
-            />
-          )}
+        {/* 主要內容區域 Main Area */}
+        <div className="flex-1 flex flex-col min-w-0">
+          <Header
+            currentTab={currentTab}
+            config={currentProject.invitationConfig}
+            daysRemaining={daysRemaining}
+            projects={projects}
+            currentProjectId={currentProject.id}
+            onSelectProject={(id) => router.push(ROUTES.DASHBOARD_DETAIL(id))}
+            onOpenCreateModal={() => setIsCreateModalOpen(true)}
+            onBackToHub={() => router.push(ROUTES.DASHBOARD)}
+            onCopyLink={handleCopyLink}
+            onPreview={handlePreview}
+            onExport={handleExportCsv}
+            onTogglePublish={handleTogglePublish}
+            isCopied={isCopied}
+            onOpenMobileMenu={() => setIsMobileSidebarOpen(true)}
+          />
 
-          {currentTab === 'editor' && (
-            <EditorTab
-              config={currentProject.invitationConfig}
-              onUpdateConfig={async (newCfg) => { await updateProjectConfig(currentProject.id, newCfg); }}
-              onSave={() => addToast(t('editorSaved'), undefined, 'success')}
-              onCopyLink={handleCopyLink}
-            />
-          )}
+          {/* 各頁籤內容 */}
+          <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8 max-w-7xl w-full mx-auto">
+            {currentTab === 'overview' && (
+              <OverviewTab
+                config={currentProject.invitationConfig}
+                guests={currentProject.guests}
+                daysRemaining={daysRemaining}
+                onSelectTab={setCurrentTab}
+                onCopyLink={handleCopyLink}
+                onPreview={handlePreview}
+                onExport={handleExportCsv}
+              />
+            )}
 
-          {currentTab === 'guests' && (
-            <GuestsTab
-              guests={currentProject.guests}
-              onAddGuest={handleAddGuest}
-              onUpdateGuestStatus={handleUpdateGuestStatus}
-              onDeleteGuest={handleDeleteGuest}
-              onExportCsv={handleExportCsv}
-            />
-          )}
+            {currentTab === 'editor' && (
+              <EditorTab
+                config={currentProject.invitationConfig}
+                onUpdateConfig={async (newCfg) => { await updateProjectConfig(currentProject.id, newCfg); }}
+                onSave={() => addToast(t('editorSaved'), undefined, 'success')}
+                onCopyLink={handleCopyLink}
+              />
+            )}
 
-          {currentTab === 'seating' && (
-            <SeatingTab guests={currentProject.guests} />
-          )}
-        </main>
+            {currentTab === 'guests' && (
+              <GuestsTab
+                guests={currentProject.guests}
+                onAddGuest={handleAddGuest}
+                onUpdateGuestStatus={handleUpdateGuestStatus}
+                onDeleteGuest={handleDeleteGuest}
+                onExportCsv={handleExportCsv}
+              />
+            )}
+
+            {currentTab === 'seating' && (
+              <SeatingTab guests={currentProject.guests} />
+            )}
+          </main>
+        </div>
+
+        {/* 行動端底部導覽列 */}
+        <MobileBottomNav
+          currentTab={currentTab}
+          onSelectTab={setCurrentTab}
+        />
+
+        {/* 新增專案彈窗 */}
+        <CreateProjectModal
+          isOpen={isCreateModalOpen}
+          onClose={() => setIsCreateModalOpen(false)}
+          onCreate={(newP) => {
+            createProject(newP);
+            setIsCreateModalOpen(false);
+            router.push(ROUTES.DASHBOARD_DETAIL(newP.id));
+          }}
+        />
+
+        {/* 全域 Toast 通知容器 */}
+        <ToastContainer toasts={toasts} onDismiss={removeToast} />
       </div>
-
-      {/* 行動端底部導覽列 */}
-      <MobileBottomNav
-        currentTab={currentTab}
-        onSelectTab={setCurrentTab}
-      />
-
-      {/* 新增專案彈窗 */}
-      <CreateProjectModal
-        isOpen={isCreateModalOpen}
-        onClose={() => setIsCreateModalOpen(false)}
-        onCreate={(newP) => {
-          createProject(newP);
-          setIsCreateModalOpen(false);
-          router.push(ROUTES.DASHBOARD_DETAIL(newP.id));
-        }}
-      />
-
-      {/* 全域 Toast 通知容器 */}
-      <ToastContainer toasts={toasts} onDismiss={removeToast} />
-    </div>
     </AuthGuard>
   );
 }

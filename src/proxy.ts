@@ -5,9 +5,9 @@ import { ROUTES } from '@/constants/routes';
 export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  const isProtected = pathname.startsWith(ROUTES.PROJECTS) || pathname.startsWith(ROUTES.DASHBOARD);
+  const isDashboard = pathname.startsWith(ROUTES.DASHBOARD);
 
-  if (isProtected) {
+  if (isDashboard) {
     const authCookie = request.cookies.get('vowify_auth');
     if (!authCookie || !authCookie.value) {
       const loginUrl = new URL(ROUTES.buildLoginUrl(pathname), request.url);

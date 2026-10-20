@@ -19,7 +19,7 @@ export function PricingSection() {
         description: '適合想要先動手排版、預覽電子喜帖效果的新人。',
         highlight: false,
         ctaText: '立即免費製作',
-        ctaLink: ROUTES.PROJECTS,
+        ctaLink: ROUTES.DASHBOARD,
         features: [
           '全套精美模版自由切換',
           '所見即所得視覺化編輯器',
@@ -43,7 +43,7 @@ export function PricingSection() {
         description: '完整解鎖所有高階功能，從喜帖發送到婚禮當日座位排表一站搞定。',
         highlight: true,
         ctaText: '立即解鎖尊榮版',
-        ctaLink: ROUTES.PROJECTS,
+        ctaLink: ROUTES.DASHBOARD,
         features: [
           '包含免費體驗版所有功能',
           '無限制親友 RSVP 回覆量 (支援破千席)',
@@ -68,7 +68,7 @@ export function PricingSection() {
         description: '适合想要先动手排版、预览电子请帖效果的新人。',
         highlight: false,
         ctaText: '立即免费制作',
-        ctaLink: ROUTES.PROJECTS,
+        ctaLink: ROUTES.DASHBOARD,
         features: [
           '全套精美模版自由切换',
           '所见即所得可视化编辑器',
@@ -92,7 +92,7 @@ export function PricingSection() {
         description: '完整解锁所有高阶功能，从请帖发送到婚礼当日座位排表一站搞定。',
         highlight: true,
         ctaText: '立即解锁尊荣版',
-        ctaLink: ROUTES.PROJECTS,
+        ctaLink: ROUTES.DASHBOARD,
         features: [
           '包含免费体验版所有功能',
           '无限制亲友 RSVP 回复量 (支持破千席)',
@@ -117,7 +117,7 @@ export function PricingSection() {
         description: 'Perfect for couples wanting to design layouts and preview their online invitations.',
         highlight: false,
         ctaText: 'Start for Free',
-        ctaLink: ROUTES.PROJECTS,
+        ctaLink: ROUTES.DASHBOARD,
         features: [
           'All designer templates included',
           'Full visual WYSIWYG editor',
@@ -141,7 +141,7 @@ export function PricingSection() {
         description: 'Unlock everything from invitation distribution to guest RSVP tracking and table seating.',
         highlight: true,
         ctaText: 'Unlock Full Access',
-        ctaLink: ROUTES.PROJECTS,
+        ctaLink: ROUTES.DASHBOARD,
         features: [
           'Everything in Free Starter',
           'Unlimited RSVP submissions & guests',
@@ -166,7 +166,7 @@ export function PricingSection() {
         description: 'まずは自由にデザインを作成し、実際のプレビューを確認したい新郎新婦様に。',
         highlight: false,
         ctaText: '無料で作成する',
-        ctaLink: ROUTES.PROJECTS,
+        ctaLink: ROUTES.DASHBOARD,
         features: [
           'すべてのデザインテンプレート利用可能',
           '直感的なビジュアルエディタ',
@@ -190,7 +190,7 @@ export function PricingSection() {
         description: '招待状の送信から当日の配席・食事希望集計まで、すべての機能を完全開放。',
         highlight: true,
         ctaText: 'プレミアム版を利用する',
-        ctaLink: ROUTES.PROJECTS,
+        ctaLink: ROUTES.DASHBOARD,
         features: [
           'フリープランの全機能を含む',
           '出欠回答の受付が無制限 (何名様でも対応)',
@@ -234,11 +234,10 @@ export function PricingSection() {
           {currentPlans.map((plan, idx) => (
             <div
               key={idx}
-              className={`rounded-3xl p-8 sm:p-10 flex flex-col justify-between transition-all duration-300 relative ${
-                plan.highlight
+              className={`rounded-3xl p-8 sm:p-10 flex flex-col justify-between transition-all duration-300 relative ${plan.highlight
                   ? 'bg-gradient-to-b from-[#2D3B36] to-[#1E2824] text-[#FAF9F5] shadow-[0_20px_50px_rgba(45,59,54,0.22)] border-2 border-[#C5A880]'
                   : 'bg-[#FAF9F5] text-[#2D3B36] border border-[#E8E5DF] shadow-xs hover:border-[#C5A880]/60'
-              }`}
+                }`}
             >
               {plan.highlight && (
                 <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-[#C5A880] text-[#1E2824] text-[11px] font-bold tracking-wide shadow-xs">
@@ -259,9 +258,8 @@ export function PricingSection() {
                 </div>
 
                 <p
-                  className={`text-xs sm:text-sm leading-relaxed mb-6 ${
-                    plan.highlight ? 'text-[#FAF9F5]/75' : 'text-[#6A665E]'
-                  }`}
+                  className={`text-xs sm:text-sm leading-relaxed mb-6 ${plan.highlight ? 'text-[#FAF9F5]/75' : 'text-[#6A665E]'
+                    }`}
                 >
                   {plan.description}
                 </p>
@@ -273,9 +271,8 @@ export function PricingSection() {
                     {plan.price}
                   </span>
                   <span
-                    className={`text-xs ml-2 ${
-                      plan.highlight ? 'text-[#C5A880]' : 'text-[#8E8A83]'
-                    }`}
+                    className={`text-xs ml-2 ${plan.highlight ? 'text-[#C5A880]' : 'text-[#8E8A83]'
+                      }`}
                   >
                     / {plan.period}
                   </span>
@@ -286,11 +283,10 @@ export function PricingSection() {
                   {plan.features.map((feat, i) => (
                     <div key={i} className="flex items-start gap-2.5">
                       <div
-                        className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
-                          plan.highlight
+                        className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${plan.highlight
                             ? 'bg-[#C5A880] text-[#1E2824]'
                             : 'bg-[#2D3B36] text-white'
-                        }`}
+                          }`}
                       >
                         <Check className="w-2.5 h-2.5" />
                       </div>
@@ -315,11 +311,10 @@ export function PricingSection() {
               <div className="pt-6">
                 <Link
                   href={plan.ctaLink}
-                  className={`w-full py-4 rounded-full text-xs sm:text-sm font-semibold tracking-wide flex items-center justify-center gap-2 transition-all shadow-xs ${
-                    plan.highlight
+                  className={`w-full py-4 rounded-full text-xs sm:text-sm font-semibold tracking-wide flex items-center justify-center gap-2 transition-all shadow-xs ${plan.highlight
                       ? 'bg-[#C5A880] hover:bg-[#b89a71] text-[#1E2824]'
                       : 'bg-[#2D3B36] hover:bg-[#1E2824] text-[#FAF9F5]'
-                  }`}
+                    }`}
                 >
                   <span>{plan.ctaText}</span>
                   <ArrowRight className="w-4 h-4" />

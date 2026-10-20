@@ -2,9 +2,9 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { 
-  Eye, 
-  Check, 
+import {
+  Eye,
+  Check,
   Palette,
   ExternalLink,
   X
@@ -264,11 +264,10 @@ export function TemplatesSection() {
             <button
               key={cat.id}
               onClick={() => setActiveCategory(cat.id)}
-              className={`px-4 py-2 rounded-full text-xs font-medium transition-all ${
-                activeCategory === cat.id
+              className={`px-4 py-2 rounded-full text-xs font-medium transition-all ${activeCategory === cat.id
                   ? 'bg-[#2D3B36] text-[#FAF9F5] shadow-xs'
                   : 'bg-white border border-[#E8E5DF] text-[#6A665E] hover:border-[#C5A880]'
-              }`}
+                }`}
             >
               {cat.label}
             </button>
@@ -326,7 +325,7 @@ export function TemplatesSection() {
                     <span>{t('previewDemo')}</span>
                   </button>
                   <Link
-                    href={ROUTES.PROJECTS}
+                    href={ROUTES.DASHBOARD}
                     className="flex-1 py-2 rounded-xl bg-[#2D3B36] hover:bg-[#1E2824] text-[#FAF9F5] text-[11px] font-medium flex items-center justify-center gap-1 transition-colors"
                   >
                     <span>{t('useTemplate')}</span>

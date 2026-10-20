@@ -5,58 +5,49 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { ROUTES } from '@/constants/routes';
 import type { Session } from '@supabase/supabase-js';
-
-export interface User {
-  id: string;
-  name: string;
-  email: string;
-  avatarUrl?: string;
-}
+import { User } from '@/shared/type';
+import { clearSessionAction, loginAction, resetPasswordAction, resetPasswordForEmailAction, setSessionUserAction } from '@/actions/auth'
+import { CreateAuthSchema, CreateResetPasswordSchema } from '@/shared/schemas/authSchema'
+import { formDataToObject, getErrorMsg } from '../utils/formHelper';
+import { useI18n } from '../i18n/I18nContext';
 
 interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   setSessionUser: (user: User) => void;
-  forgotPassword: (email: string) => Promise<{ success: boolean; error?: string }>;
+  login: (formData: FormData) => Promise<{ success: boolean; error?: string }>;
+  forgotPassword: (formData: FormData) => Promise<{ success: boolean; error?: string }>;
+  resetPassword: (formData: FormData) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
-  demoAccount: { email: string; password: string; name: string };
 }
 
-export const DEMO_ACCOUNT = {
-  email: 'demo@vowify.io',
-  password: 'password123',
-  name: 'Ethan & Olivia',
-};
 
 const AuthContext = createContext<AuthContextType>({
   user: null,
   isAuthenticated: false,
   isLoading: true,
+  setSessionUser: () => { },
   login: async () => ({ success: true }),
-  setSessionUser: () => {},
   forgotPassword: async () => ({ success: false }),
+  resetPassword: async () => ({ success: false }),
   logout: async () => { },
-  demoAccount: DEMO_ACCOUNT,
 });
 
-function sessionToUser(session: Session): User {
-  const meta = session.user.user_metadata ?? {};
-  return {
-    id: session.user.id,
-    name: (meta.name as string) || (meta.full_name as string) || session.user.email?.split('@')[0] || 'User',
-    email: session.user.email ?? '',
-    avatarUrl: (meta.avatar_url as string) || undefined,
-  };
-}
-
-const STORAGE_AUTH_USER = 'vowify_auth_user';
 const COOKIE_AUTH_KEY = 'vowify_auth';
 
+/**
+ * 設定登入狀態 Cookie（登入成功時呼叫）
+ * 作用：在瀏覽器寫入一個輕量級的旗標，供前端介面快速判斷或讓 Middleware 做第一道路由攔截。
+ */
 function setAuthCookie() {
-  if (typeof document !== 'undefined') {
+  if (typeof document !== 'undefined') { // 確保只在瀏覽器端執行，避免伺服器端渲染 (SSR) 報錯
     document.cookie = `${COOKIE_AUTH_KEY}=true;path=/;max-age=2592000;SameSite=Lax`;
+    // 說明：
+    // - ${COOKIE_AUTH_KEY}=true : 寫入代表已登入的鍵值對
+    // - path=/ : 全站所有頁面皆可讀取此 Cookie
+    // - max-age=2592000 : 存活時間 30 天（2,592,000秒）
+    // - SameSite=Lax : 防範部分跨站請求偽造 (CSRF) 攻擊
   }
 }
 
@@ -68,168 +59,82 @@ function clearAuthCookie() {
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const { t } = useI18n()
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
 
-  useEffect(() => {
-    let mounted = true;
-
-    async function initAuth() {
-      // 1. 先確認是否為 Demo / 本地保留使用者
-      if (typeof window !== 'undefined') {
-        const saved = localStorage.getItem(STORAGE_AUTH_USER);
-        if (saved) {
-          try {
-            const parsed = JSON.parse(saved);
-            if (parsed && parsed.email) {
-              if (mounted) {
-                setUser(parsed);
-                setAuthCookie();
-              }
-            }
-          } catch {
-            // ignore
-          }
-        }
-      }
-
-      // 2. 檢查 Supabase session
-      try {
-        const { data: { session } } = await supabase.auth.getSession();
-        if (session && mounted) {
-          const u = sessionToUser(session);
-          setUser(u);
-          setAuthCookie();
-        }
-      } catch (err) {
-        console.warn('Error fetching supabase session:', err);
-      } finally {
-        if (mounted) setIsLoading(false);
-      }
-    }
-
-    initAuth();
-
-    // 監聽 auth 狀態變更
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (session) {
-        const u = sessionToUser(session);
-        setUser(u);
+  const setSessionUser = async (userData: User) => {
+    try {
+      const res = await setSessionUserAction(userData)
+      if (res.success) {
+        setUser(userData);
         setAuthCookie();
-        localStorage.setItem(STORAGE_AUTH_USER, JSON.stringify(u));
-      } else if (event === 'SIGNED_OUT') {
-        setUser(null);
-        clearAuthCookie();
-        if (typeof window !== 'undefined') {
-          localStorage.removeItem(STORAGE_AUTH_USER);
-        }
       } else {
-        // 沒有 Supabase Auth Session 的情況下，檢查是否有系統使用者（自訂用戶表或 Demo）
-        const saved = typeof window !== 'undefined' ? localStorage.getItem(STORAGE_AUTH_USER) : null;
-        if (saved) {
-          try {
-            const parsed = JSON.parse(saved);
-            if (parsed && parsed.email) {
-              // 保留已登入使用者狀態
-              setUser(parsed);
-              setAuthCookie();
-              return;
-            }
-          } catch {
-            // ignore
-          }
-        }
-        setUser(null);
-        clearAuthCookie();
+        console.error('寫入 Cookie 失敗')
       }
-    });
 
-    return () => {
-      mounted = false;
-      subscription.unsubscribe();
-    };
-  }, []);
-
-  const setSessionUser = (userData: User) => {
-    setUser(userData);
-    localStorage.setItem(STORAGE_AUTH_USER, JSON.stringify(userData));
-    setAuthCookie();
+    } catch (err) {
+      console.error('網路或伺服器錯誤:', err)
+    }
   };
 
-  const login = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
-    if (!email || !password) {
-      return { success: false, error: '請填寫完整資訊' };
-    }
-
-    const cleanEmail = email.trim().toLowerCase();
-
-    // 1. 支援示範帳號一鍵登入
-    if (cleanEmail === DEMO_ACCOUNT.email.toLowerCase() && password === DEMO_ACCOUNT.password) {
-      const demoUser: User = {
-        id: 'demo-user-id',
-        name: DEMO_ACCOUNT.name,
-        email: DEMO_ACCOUNT.email,
-      };
-      setSessionUser(demoUser);
-      return { success: true };
-    }
+  const login = async (formData: FormData): Promise<{ success: boolean; error?: string }> => {
 
     // 2. 先驗證自訂資料庫用戶 (02_vowify_users)
     try {
-      const { loginUserWithCustomTable } = await import('@/actions/auth');
-      const customRes = await loginUserWithCustomTable(cleanEmail, password);
-      if (customRes.success && customRes.user) {
-        setSessionUser(customRes.user);
+
+      const validated = CreateAuthSchema(t).safeParse(formDataToObject(formData))
+      if (!validated.success) {
+        return { success: false, error: getErrorMsg(validated) };
+      }
+
+      const result = await loginAction(formData)
+      if (result.success && result.user) {
+        setSessionUser(result.user);
         return { success: true };
       }
-    } catch (e) {
-      console.warn('Custom login check failed, falling back:', e);
-    }
-
-    // 3. 呼叫 Supabase 進行密碼登入
-    try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: cleanEmail,
-        password,
-      });
-
-      if (!error && data.session) {
-        const loggedUser = sessionToUser(data.session);
-        setSessionUser(loggedUser);
-        return { success: true };
-      }
-
-      // 若 Supabase 回傳錯誤
-      if (error) {
-        // 方便開發測試 fallback：如果密碼長度符合且信箱有效，可切換為快速體驗帳號
-        if (cleanEmail.includes('@') && password.length >= 6 && error.message.includes('Invalid login credentials')) {
-          const fallbackUser: User = {
-            id: 'dev-' + cleanEmail.replace(/[^a-zA-Z0-9]/g, '-'),
-            name: cleanEmail.split('@')[0],
-            email: cleanEmail,
-          };
-          setUser(fallbackUser);
-          localStorage.setItem(STORAGE_AUTH_USER, JSON.stringify(fallbackUser));
-          setAuthCookie();
-          return { success: true };
-        }
-
-        return { success: false, error: error.message };
-      }
+      return { success: false, error: result.error };
     } catch (err) {
       return { success: false, error: (err as Error).message };
     }
 
-    return { success: true };
   };
 
-  const forgotPassword = async (email: string): Promise<{ success: boolean; error?: string }> => {
+  const forgotPassword = async (formData: FormData): Promise<{ success: boolean; error?: string }> => {
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}/reset-password`,
-      });
-      if (error) return { success: false, error: error.message };
-      return { success: true };
+
+      const validated = CreateAuthSchema(t).safeParse(formDataToObject(formData))
+      if (!validated.success) {
+        return { success: false, error: getErrorMsg(validated) };
+      }
+
+      const result = await resetPasswordForEmailAction(formData)
+      if (result.success) {
+        return { success: true };
+      }
+
+      return { success: false, error: result.error };
+
+    } catch (err) {
+      return { success: false, error: (err as Error).message };
+    }
+  };
+
+  const resetPassword = async (formData: FormData): Promise<{ success: boolean; error?: string }> => {
+    try {
+
+      const validated = CreateResetPasswordSchema(t).safeParse(formDataToObject(formData))
+      if (!validated.success) {
+        return { success: false, error: getErrorMsg(validated) };
+      }
+
+      const result = await resetPasswordAction(formData)
+      if (result.success) {
+        return { success: true };
+      }
+
+      return { success: false, error: result.error };
+
     } catch (err) {
       return { success: false, error: (err as Error).message };
     }
@@ -238,13 +143,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = async () => {
     setUser(null);
     clearAuthCookie();
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem(STORAGE_AUTH_USER);
-    }
+    await clearSessionAction();
     try {
-      await supabase.auth.signOut();
+      await clearSessionAction();
     } catch {
-      // ignore
+
     }
     router.push(ROUTES.LOGIN);
   };
@@ -255,11 +158,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         isAuthenticated: !!user,
         isLoading,
-        login,
         setSessionUser,
+        login,
         forgotPassword,
+        resetPassword,
         logout,
-        demoAccount: DEMO_ACCOUNT,
       }}
     >
       {children}

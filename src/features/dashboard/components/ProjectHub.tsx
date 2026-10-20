@@ -2,13 +2,13 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { 
-  Plus, 
-  Sparkles, 
-  Calendar, 
-  MapPin, 
-  ArrowRight, 
-  Trash2, 
+import {
+  Plus,
+  Sparkles,
+  Calendar,
+  MapPin,
+  ArrowRight,
+  Trash2,
   Heart,
   FolderHeart
 } from 'lucide-react';
@@ -23,18 +23,18 @@ interface ProjectHubProps {
   onDeleteProject: (projectId: string) => void;
 }
 
-export function ProjectHub({
+export const ProjectHub = ({
   projects,
   onSelectProject,
   onOpenCreateModal,
   onDeleteProject,
-}: ProjectHubProps) {
+}: ProjectHubProps) => {
   const { t } = useI18n();
 
   return (
     <div className="min-h-screen bg-[#F9F8F6] text-[#2D3B36] p-6 lg:p-12 animate-in fade-in duration-300">
       <div className="max-w-6xl mx-auto space-y-10">
-        
+
         {/* Top Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E8E5DF]">
           <div className="space-y-1">
@@ -111,16 +111,14 @@ export function ProjectHub({
                     {/* Status Pill */}
                     <div className="absolute top-3.5 left-3.5">
                       <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold backdrop-blur-md ${
-                          project.isPublished
-                            ? 'bg-emerald-950/80 text-emerald-200 border border-emerald-500/40'
-                            : 'bg-stone-900/80 text-stone-300 border border-white/20'
-                        }`}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold backdrop-blur-md ${project.isPublished
+                          ? 'bg-emerald-950/80 text-emerald-200 border border-emerald-500/40'
+                          : 'bg-stone-900/80 text-stone-300 border border-white/20'
+                          }`}
                       >
                         <span
-                          className={`w-1.5 h-1.5 rounded-full ${
-                            project.isPublished ? 'bg-emerald-400' : 'bg-stone-400'
-                          }`}
+                          className={`w-1.5 h-1.5 rounded-full ${project.isPublished ? 'bg-emerald-400' : 'bg-stone-400'
+                            }`}
                         />
                         {project.isPublished ? t('published') : t('draft')}
                       </span>

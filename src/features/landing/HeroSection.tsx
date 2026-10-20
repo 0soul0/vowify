@@ -2,15 +2,15 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { 
-  ArrowRight, 
-  Sparkles, 
-  Heart, 
-  Calendar, 
-  CheckCircle2, 
-  Star, 
-  Users, 
-  Music, 
+import {
+  ArrowRight,
+  Sparkles,
+  Heart,
+  Calendar,
+  CheckCircle2,
+  Star,
+  Users,
+  Music,
   ExternalLink,
   ShieldCheck
 } from 'lucide-react';
@@ -27,7 +27,7 @@ export function HeroSection() {
 
       <div className="max-w-7xl mx-auto px-6 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-          
+
           {/* Left Column: Copywriting & CTAs (7 Cols) */}
           <div className="lg:col-span-7 space-y-7 text-center lg:text-left">
             {/* Tag Badge */}
@@ -65,7 +65,7 @@ export function HeroSection() {
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
               <Link
-                href={ROUTES.PROJECTS}
+                href={ROUTES.DASHBOARD}
                 className="w-full sm:w-auto px-8 py-4 rounded-full bg-[#2D3B36] hover:bg-[#1E2824] text-[#FAF9F5] text-sm font-medium tracking-wide shadow-md transition-all hover:scale-102 flex items-center justify-center gap-2 group"
               >
                 <span>{t('freeCreate')}</span>

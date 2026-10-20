@@ -152,7 +152,7 @@ export async function fetchProjects(userId: string): Promise<WeddingProject[]> {
 
     const projectIds = projectRows.map((p: DbProject) => p.id);
 
-    let guestsByProject: Record<string, Guest[]> = {};
+    const guestsByProject: Record<string, Guest[]> = {};
     try {
       const { data: guestRows } = await supabase
         .from('02_vowify_guests')

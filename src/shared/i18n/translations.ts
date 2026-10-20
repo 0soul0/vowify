@@ -10,6 +10,13 @@ export const SUPPORTED_LOCALES = {
 
 export const translations = {
   [SUPPORTED_LOCALES.zhTW.value]: {
+
+    validation: {
+      email_required: "請輸入 Email",
+      email_invalid: "請輸入有效的 Email 格式",
+      password_required: "請輸入密碼"
+    },
+
     // 通用動作與標籤
     save: '儲存',
     cancel: '取消',
@@ -247,6 +254,7 @@ export const translations = {
     loginNow: '立即登入',
     forgotPasswordLink: '忘記密碼？',
     demoAccountBtn: '一鍵填入示範新人帳號 (Demo)',
+    orThirdPartyLogin: '或使用第三方帳號登入',
     loginRequiredMsg: '此頁面為新人專屬管理區域，請先登入後繼續',
     resetLinkSent: '重設連結已發送！',
     resetLinkSentDesc: '我們已將密碼重設連結寄送至您的電子信箱，請檢查您的收件匣或垃圾郵件匣。',
@@ -268,6 +276,12 @@ export const translations = {
     confirmPassword: "確認密碼",
     enterConfirmPassword: "請再次輸入密碼",
     submitRegister: "註冊帳號",
+    resetPasswordTitle: "重設密碼",
+    resetPasswordSubtitle: "請輸入您的新密碼以完成重設",
+    resetPasswordBtn: "確認修改密碼",
+    passwordResetSuccess: "密碼修改成功！",
+    passwordResetSuccessDesc: "您的密碼已成功更新，請使用新密碼重新登入。",
+    emailNotRegistered: "此電子郵件尚未註冊",
 
 
     // User Profile 個人設定
@@ -295,6 +309,13 @@ export const translations = {
   },
 
   [SUPPORTED_LOCALES.zhCN.value]: {
+
+    validation: {
+      email_required: "请输入邮箱",
+      email_invalid: "请输入有效的邮箱格式",
+      password_required: "请输入密码"
+    },
+
     save: '保存',
     cancel: '取消',
     delete: '删除',
@@ -515,6 +536,7 @@ export const translations = {
     loginNow: '立即登录',
     forgotPasswordLink: '忘记密码？',
     demoAccountBtn: '一键填入示范新人账号 (Demo)',
+    orThirdPartyLogin: '或使用第三方账号登录',
     loginRequiredMsg: '此页面为新人专属管理区域，请先登录后继续',
     resetLinkSent: '重置链接已发送！',
     resetLinkSentDesc: '我们已将密码重置链接发送至您的邮箱，请检查收件箱或垃圾邮件。',
@@ -536,6 +558,12 @@ export const translations = {
     confirmPassword: "确认密码",
     enterConfirmPassword: "请再次输入密码",
     submitRegister: "注册账号",
+    resetPasswordTitle: "重置密码",
+    resetPasswordSubtitle: "请输入您的新密码以完成重置",
+    resetPasswordBtn: "确认修改密码",
+    passwordResetSuccess: "密码修改成功！",
+    passwordResetSuccessDesc: "您的密码已成功更新，请使用新密码重新登录。",
+    emailNotRegistered: "此电子邮箱尚未注册",
 
     profileTitle: '个人账号设置',
     profileSettingsTitle: '账户信息与安全设置',
@@ -560,6 +588,13 @@ export const translations = {
   },
 
   [SUPPORTED_LOCALES.en.value]: {
+
+    validation: {
+      email_required: "Please enter your email",
+      email_invalid: "Please enter a valid email address",
+      password_required: "Please enter your password"
+    },
+
     save: 'Save',
     cancel: 'Cancel',
     delete: 'Delete',
@@ -780,6 +815,7 @@ export const translations = {
     loginNow: 'Sign In',
     forgotPasswordLink: 'Forgot password?',
     demoAccountBtn: 'Auto-fill Demo Couple Account',
+    orThirdPartyLogin: 'Or continue with',
     loginRequiredMsg: 'This page requires authentication. Please sign in to continue.',
     resetLinkSent: 'Password reset link sent!',
     resetLinkSentDesc: 'We have sent a reset link to your email address. Please check your inbox or spam folder.',
@@ -801,6 +837,12 @@ export const translations = {
     confirmPassword: "Confirm password",
     enterConfirmPassword: "Re-enter your password",
     submitRegister: "Create Account",
+    resetPasswordTitle: "Reset Password",
+    resetPasswordSubtitle: "Enter your new password to complete reset",
+    resetPasswordBtn: "Update Password",
+    passwordResetSuccess: "Password Updated!",
+    passwordResetSuccessDesc: "Your password has been reset successfully. Please sign in with your new password.",
+    emailNotRegistered: "This email address is not registered",
 
     profileTitle: 'Account Settings',
     profileSettingsTitle: 'Account Info & Security',
@@ -825,6 +867,13 @@ export const translations = {
   },
 
   [SUPPORTED_LOCALES.ja.value]: {
+
+    validation: {
+      email_required: "メールアドレスを入力してください",
+      email_invalid: "有効なメールアドレスを入力してください",
+      password_required: "パスワードを入力してください"
+    },
+
     save: '保存',
     cancel: 'キャンセル',
     delete: '削除',
@@ -1045,6 +1094,7 @@ export const translations = {
     loginNow: 'ログインする',
     forgotPasswordLink: 'パスワードを忘れた場合',
     demoAccountBtn: 'テスト用デモアカウントを自動入力',
+    orThirdPartyLogin: 'または以下でログイン',
     loginRequiredMsg: 'このページを表示するにはログインが必要です',
     resetLinkSent: '再設定メールを送信しました！',
     resetLinkSentDesc: 'パスワード再設定のご案内をメールでお送りしました。受信トレイをご確認ください。',
@@ -1066,6 +1116,12 @@ export const translations = {
     confirmPassword: "パスワードの確認",
     enterConfirmPassword: "パスワードを再入力してください",
     submitRegister: "アカウントを作成",
+    resetPasswordTitle: "パスワード再設定",
+    resetPasswordSubtitle: "新しいパスワードを入力してください",
+    resetPasswordBtn: "パスワードを変更する",
+    passwordResetSuccess: "パスワードを更新しました！",
+    passwordResetSuccessDesc: "パスワードが正常に更新されました。新しいパスワードでログインしてください。",
+    emailNotRegistered: "このメールアドレスは登録されていません",
 
     profileTitle: 'アカウント設定',
     profileSettingsTitle: 'アカウント情報とセキュリティ',
