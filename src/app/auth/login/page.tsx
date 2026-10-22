@@ -19,7 +19,7 @@ import {
 const LoginFormContent = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectPath = searchParams.get('redirect') || ROUTES.DASHBOARD;
+  const redirectPath = ROUTES.DASHBOARD;
 
   const { login, isAuthenticated } = useAuth();
   const { t } = useI18n();
@@ -118,10 +118,22 @@ const LoginFormContent = () => {
     <AuthCard
       title={t('loginTitle')}
       subtitle={t('loginSubtitle')}
+      onBack={() => {
+        if (
+          typeof window !== 'undefined' &&
+          window.history.length > 1 &&
+          document.referrer &&
+          document.referrer.startsWith(window.location.origin)
+        ) {
+          router.back();
+        } else {
+          router.push(ROUTES.HOME);
+        }
+      }}
       bottomLink={{
         promptText: t('dontHaveAccount'),
         linkText: t('createAccountNow'),
-        href: ROUTES.buildRegisterUrl(redirectPath !== ROUTES.DASHBOARD ? redirectPath : undefined),
+        href: ROUTES.REGISTER,
       }}
     >
       {/* Error Message */}
@@ -138,6 +150,7 @@ const LoginFormContent = () => {
             <Mail className="w-4 h-4 text-[#8E8A83] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="email"
+              name="email"
               required
               placeholder="name@example.com"
               value={email}
@@ -160,13 +173,14 @@ const LoginFormContent = () => {
               href={ROUTES.FORGOT_PASSWORD}
               className="text-[11px] text-[#C5A880] hover:text-[#9e835e] font-medium transition-colors"
             >
-              {t('forgotPasswordLink')}
+              {t('forgotPasswordTitle')}
             </Link>
           </div>
           <div className="relative">
             <Lock className="w-4 h-4 text-[#8E8A83] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="password"
+              name="password"
               required
               placeholder="••••••••"
               value={password}

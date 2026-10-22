@@ -8,6 +8,7 @@ export function formDataToObject<T extends Record<string, any>>(formData: FormDa
 }
 
 
-export const getErrorMsg = (validated: any) => {
-    return validated.error.issues[0]?.message || '驗證失敗';
-}
+export const getErrorMsg = (validated: any, t?: (key: any) => string) => {
+    const msg = validated.error?.issues?.[0]?.message ?? '驗證失敗';
+    return t ? t(msg) : msg;
+};

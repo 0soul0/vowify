@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { ROUTES } from '@/constants/routes';
 import type { Session } from '@supabase/supabase-js';
 import { User } from '@/shared/type';
-import { clearSessionAction, loginAction, resetPasswordAction, resetPasswordForEmailAction, setSessionUserAction } from '@/actions/auth'
+import { clearSessionAction, getSessionUserAction, loginAction, resetPasswordAction, resetPasswordForEmailAction, setSessionUserAction } from '@/actions/auth'
 import { CreateAuthSchema, CreateResetPasswordSchema } from '@/shared/schemas/authSchema'
 import { formDataToObject, getErrorMsg } from '../utils/formHelper';
 import { useI18n } from '../i18n/I18nContext';
@@ -63,6 +63,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
 
+  // 初始化：從 HttpOnly Cookie 還原登入狀態
+  useEffect(() => {
+    const restoreSession = async () => {
+      try {
+        const result = await getSessionUserAction();
+        if (result.success && result.user) {
+          setUser(result.user);
+        }
+      } catch (err) {
+        console.error('還原 session 失敗:', err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    restoreSession();
+  }, []);
+
   const setSessionUser = async (userData: User) => {
     try {
       const res = await setSessionUserAction(userData)
@@ -82,10 +99,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     // 2. 先驗證自訂資料庫用戶 (02_vowify_users)
     try {
-
-      const validated = CreateAuthSchema(t).safeParse(formDataToObject(formData))
+      const validated = CreateAuthSchema().safeParse(formDataToObject(formData))
       if (!validated.success) {
-        return { success: false, error: getErrorMsg(validated) };
+        return { success: false, error: getErrorMsg(validated, t) };
       }
 
       const result = await loginAction(formData)
@@ -103,9 +119,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const forgotPassword = async (formData: FormData): Promise<{ success: boolean; error?: string }> => {
     try {
 
-      const validated = CreateAuthSchema(t).safeParse(formDataToObject(formData))
+      const validated = CreateAuthSchema().safeParse(formDataToObject(formData))
       if (!validated.success) {
-        return { success: false, error: getErrorMsg(validated) };
+        return { success: false, error: getErrorMsg(validated, t) };
       }
 
       const result = await resetPasswordForEmailAction(formData)
@@ -123,9 +139,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const resetPassword = async (formData: FormData): Promise<{ success: boolean; error?: string }> => {
     try {
 
-      const validated = CreateResetPasswordSchema(t).safeParse(formDataToObject(formData))
+      const validated = CreateResetPasswordSchema().safeParse(formDataToObject(formData))
       if (!validated.success) {
-        return { success: false, error: getErrorMsg(validated) };
+        return { success: false, error: getErrorMsg(validated, t) };
       }
 
       const result = await resetPasswordAction(formData)

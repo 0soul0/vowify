@@ -38,7 +38,24 @@ export const AuthCard = ({
 }: AuthCardProps) => {
   const { t } = useI18n();
   const router = useRouter();
-  const backEvent = onBack ?? router.back
+
+  const handleBack = () => {
+    if (onBack) {
+      onBack();
+      return;
+    }
+
+    if (
+      typeof window !== 'undefined' &&
+      window.history.length > 1 &&
+      document.referrer &&
+      document.referrer.startsWith(window.location.origin)
+    ) {
+      router.back();
+    } else {
+      router.push(ROUTES.HOME);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[#F9F8F6] text-[#2D3B36] flex flex-col justify-between selection:bg-[#C5A880]/30 selection:text-[#2D3B36]">
@@ -46,7 +63,7 @@ export const AuthCard = ({
       <header className="px-6 py-5 max-w-7xl w-full mx-auto flex items-center justify-between">
         <button
           type="button"
-          onClick={backEvent}
+          onClick={handleBack}
           className="inline-flex items-center gap-2 text-xs font-medium text-[#6A665E] hover:text-[#2D3B36] transition-colors group cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5" />

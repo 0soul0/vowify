@@ -59,6 +59,7 @@ export const OtpVerificationSection = ({
       {/* OTP Form */}
       <div className="space-y-4">
         <form onSubmit={onSubmit} className="space-y-4 text-xs">
+          <input type="hidden" name="email" value={email} />
           <div className="space-y-1.5">
             <label className="block text-[11px] font-semibold text-[#4A4844] uppercase tracking-wider">
               {t('verificationCode')}
@@ -67,6 +68,7 @@ export const OtpVerificationSection = ({
               <ShieldCheck className="w-4 h-4 text-[#8E8A83] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
+                name='otp'
                 required
                 autoFocus
                 maxLength={6}

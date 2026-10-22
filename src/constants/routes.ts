@@ -10,7 +10,6 @@ export const ROUTES = {
   // ── 帳號認證 ──
   LOGIN: '/auth/login',
   REGISTER: '/auth/register',
-  REGISTER_COMPLETE: '/auth/register/complete',
   FORGOT_PASSWORD: '/auth/forgot-password',
   AUTH_CALLBACK: '/auth/callback',
 
@@ -21,9 +20,6 @@ export const ROUTES = {
   // ── 個人中心 ──
   USER: '/user',
 
-  // ── 帶參數輔助建構方法 ──
-  buildLoginUrl: (redirectPath?: string) =>
-    redirectPath ? `/auth/login?redirect=${encodeURIComponent(redirectPath)}` : '/auth/login',
   buildRegisterUrl: (redirectPath?: string) =>
     redirectPath ? `/auth/register?redirect=${encodeURIComponent(redirectPath)}` : '/auth/register',
 } as const;

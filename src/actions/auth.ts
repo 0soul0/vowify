@@ -5,14 +5,13 @@ import { resend } from "@/lib/resend";
 import bcrypt from 'bcryptjs';
 import { supabase, DB_TABLES } from "@/lib/supabase";
 import { cookies } from 'next/headers'
-import type { User } from "@/shared/type";
-import { CreateAuthSchema, CreateResetPasswordSchema, CreateEmailSchema, CreateVerifyOtpSchema } from '@/shared/schemas/authSchema'
-import { useI18n } from '@/shared/i18n/I18nContext';
-import { getErrorMsg } from "@/shared/utils/formHelper";
+import { TypeEmailOtp, type User } from "@/shared/type";
+import { CreateAuthSchema, CreateResetPasswordSchema, CreateEmailSchema, CreateVerifyOtpSchema, CreateRegisterUserSchema } from '@/shared/schemas/authSchema'
+import { formDataToObject, getErrorMsg } from "@/shared/utils/formHelper";
 
 const STORAGE_AUTH_USER = 'vowify_auth_user';
 const PASSWORD_SALT = 10;
-const { t } = useI18n()
+
 /**
  * 伺服器端：將使用者資料安全寫入 HttpOnly Cookie
  */
@@ -42,6 +41,23 @@ export async function clearSessionAction() {
     return { success: true }
 }
 
+/**
+ * 伺服器端：從 HttpOnly Cookie 讀取使用者資料
+ */
+export async function getSessionUserAction(): Promise<{ success: boolean; user: User | null }> {
+    try {
+        const cookieStore = await cookies()
+        const sessionCookie = cookieStore.get(STORAGE_AUTH_USER)
+        if (!sessionCookie?.value) {
+            return { success: true, user: null }
+        }
+        const user: User = JSON.parse(sessionCookie.value)
+        return { success: true, user }
+    } catch {
+        return { success: false, user: null }
+    }
+}
+
 export async function sendVerificationCodeAction(formData: FormData) {
 
     // 2. 檢查伺服器端連線實例是否正常
@@ -55,18 +71,21 @@ export async function sendVerificationCodeAction(formData: FormData) {
 
     const rawData = {
         email: formData.get('email') as string | "",
+        type: formData.get('type') as string | "",
     }
 
-    const validated = CreateEmailSchema(t).safeParse(rawData)
+    const validated = CreateEmailSchema().safeParse(rawData)
     if (!validated.success) {
         return { success: false, error: getErrorMsg(validated) };
     }
 
     try {
 
-        const { isEmailExists, error: checkError } = await handleIsEmailExists(rawData.email);
-        if (!isEmailExists) {
-            return { success: false, error: checkError };
+        if (rawData.type == TypeEmailOtp.REGISTER) {
+            const { isEmailExists, error: checkError } = await handleIsEmailExists(rawData.email);
+            if (isEmailExists) {
+                return { success: false, error: checkError };
+            }
         }
 
         // 3. 生成 6 位數隨機驗證碼
@@ -109,7 +128,7 @@ export async function verifyOtpAction(formData: FormData) {
         otp: formData.get('otp') as string | "",
     }
 
-    const validated = CreateVerifyOtpSchema(t).safeParse(rawData)
+    const validated = CreateVerifyOtpSchema().safeParse(rawData)
 
     if (!validated.success) {
         return { success: false, error: getErrorMsg(validated) };
@@ -137,38 +156,38 @@ export async function verifyOtpAction(formData: FormData) {
 
 export async function loginAction(formData: FormData) {
 
-    const rawData = {
-        email: formData.get('email') as string | "",
-        password: formData.get('password') as string | "",
-    }
-
-    const validated = CreateAuthSchema(t).safeParse(rawData)
+    const validated = CreateAuthSchema().safeParse(formDataToObject(formData))
 
     if (!validated.success) {
         return { success: false, error: getErrorMsg(validated) };
     }
 
     try {
-
-        const hashedPassword = await bcrypt.hash(rawData.password, PASSWORD_SALT);
-
-        const { data, error } = await supabase
+        const { data: user, error } = await supabase
             .from(DB_TABLES.USERS)
             .select('*')
-            .eq('email', rawData.email)
-            .eq('password', hashedPassword)
+            .eq('email', validated.data.email)
             .maybeSingle();
+        if (error || !user) {
+            return { success: false, error: "電子信箱或密碼錯誤" };
+        }
 
-        if (error || !data) {
+        const isPasswordValid = await bcrypt.compare(
+            validated.data.password, // 使用者輸入的明文密碼
+            user.password            // 資料庫裡原本存的雜湊密碼
+        );
+
+        if (!isPasswordValid) {
             return {
                 success: false,
-                error: "Email或密碼不存在"
+                error: "電子信箱或密碼錯誤"
             };
         }
 
+        user.password = "";
         return {
             success: true,
-            user: data
+            user: user
         };
 
     } catch (err) {
@@ -184,7 +203,7 @@ export async function resetPasswordForEmailAction(formData: FormData) {
             password: formData.get('password') as string | "",
         }
 
-        const validated = CreateAuthSchema(t).safeParse(rawData)
+        const validated = CreateAuthSchema().safeParse(rawData)
 
         if (!validated.success) {
             return { success: false, error: getErrorMsg(validated) };
@@ -206,43 +225,31 @@ export async function resetPasswordForEmailAction(formData: FormData) {
     }
 }
 
-export async function registerUserWithHashedPasswordAction(email: string, password: string, name: string) {
-    const cleanEmail = email.trim();
-    const cleanName = name.trim();
+export async function registerUserAction(formData: FormData) {
 
-    if (!cleanEmail || !cleanEmail.includes('@')) {
-        return { success: false, error: "請提供有效的電子郵件地址" };
+    const validated = CreateRegisterUserSchema().safeParse(formDataToObject(formData))
+
+    if (!validated.success) {
+        return { success: false, error: getErrorMsg(validated) };
     }
 
-    if (!password || password.length < 6) {
-        return { success: false, error: "密碼長度至少需要 6 個字元" };
-    }
-
-    if (!cleanName) {
-        return { success: false, error: "請輸入姓名" };
-    }
 
     try {
-        // 先檢查 Email 是否已存在
-        const { data: existingUser } = await supabase
-            .from(DB_TABLES.USERS)
-            .select('id')
-            .eq('email', cleanEmail)
-            .maybeSingle();
+        const { isEmailExists, error: isEmailExistsError } = await handleIsEmailExists(validated.data.email)
 
-        if (existingUser) {
-            return { success: false, error: "此電子郵件已被註冊，請直接登入" };
+        if (isEmailExists) {
+            return { success: false, error: isEmailExistsError };
         }
 
-        const hashedPassword = await bcrypt.hash(password, PASSWORD_SALT);
+        const hashedPassword = await bcrypt.hash(validated.data.password, PASSWORD_SALT);
 
         const { data, error } = await supabase
             .from(DB_TABLES.USERS)
             .insert([
                 {
-                    email: cleanEmail,
+                    email: validated.data.email,
                     password: hashedPassword,
-                    name: cleanName
+                    name: validated.data.name
                 }
             ])
             .select()
@@ -253,7 +260,6 @@ export async function registerUserWithHashedPasswordAction(email: string, passwo
             return { success: false, error: error.message };
         }
 
-        console.log('註冊成功！', data);
         return {
             success: true,
             user: {
@@ -262,6 +268,7 @@ export async function registerUserWithHashedPasswordAction(email: string, passwo
                 name: data.name
             }
         };
+
     } catch (err: unknown) {
         console.error('註冊發生未預期錯誤：', err);
         return { success: false, error: err instanceof Error ? err.message : "伺服器發生未預期錯誤" };
@@ -281,7 +288,7 @@ export async function resetPasswordAction(formData: FormData) {
             confirmPassword: formData.get('confirmPassword') as string | "",
         }
 
-        const validated = CreateResetPasswordSchema(t).safeParse(rawData)
+        const validated = CreateResetPasswordSchema().safeParse(rawData)
         if (!validated.success) {
             return { success: false, error: getErrorMsg(validated) };
         }
@@ -333,7 +340,12 @@ const handleIsEmailExists = async (email: string) => {
             return { isEmailExists: false, error: error.message };
         }
 
-        return { isEmailExists: true, user: data };
+        if (data) {
+            return { isEmailExists: true, user: data, error: "Email 已存在" };
+        } else {
+            return { isEmailExists: false, error: "Email 不存在" };
+        }
+
     } catch (err: unknown) {
         console.error("檢查 Email 未預期錯誤：", err);
         return { isEmailExists: false, error: err instanceof Error ? err.message : "伺服器發生未預期錯誤" };

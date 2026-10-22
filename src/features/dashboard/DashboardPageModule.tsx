@@ -11,13 +11,13 @@ import { ProjectHub } from './components/ProjectHub';
 import { CreateProjectModal } from './components/CreateProjectModal';
 import { ToastContainer } from './components/Toast';
 import { initialProjects } from './mockData';
-import { 
-  DashboardTab, 
-  Guest, 
-  InvitationConfig, 
-  WeddingProject, 
-  ToastMessage, 
-  AttendanceStatus 
+import {
+  DashboardTab,
+  Guest,
+  InvitationConfig,
+  WeddingProject,
+  ToastMessage,
+  AttendanceStatus
 } from './types';
 
 export function DashboardPageModule() {
@@ -80,15 +80,15 @@ export function DashboardPageModule() {
       prev.map((p) =>
         p.id === currentProjectId
           ? {
-              ...p,
-              title: newConfig.title,
-              weddingDate: newConfig.weddingDate,
-              weddingVenue: newConfig.weddingVenue,
-              groomName: newConfig.groomName,
-              brideName: newConfig.brideName,
-              isPublished: newConfig.isPublished,
-              invitationConfig: newConfig,
-            }
+            ...p,
+            title: newConfig.title,
+            weddingDate: newConfig.weddingDate,
+            weddingVenue: newConfig.weddingVenue,
+            groomName: newConfig.groomName,
+            brideName: newConfig.brideName,
+            isPublished: newConfig.isPublished,
+            invitationConfig: newConfig,
+          }
           : p
       )
     );
@@ -160,17 +160,17 @@ export function DashboardPageModule() {
         g.status === 'attending'
           ? '確認出席'
           : g.status === 'declined'
-          ? '遺憾婉拒'
-          : '尚未回覆';
+            ? '遺憾婉拒'
+            : '尚未回覆';
 
       const relationText =
         g.relation === 'groom'
           ? '男方親友'
           : g.relation === 'bride'
-          ? '女方親友'
-          : g.relation === 'family'
-          ? '至親長輩'
-          : '共同好友';
+            ? '女方親友'
+            : g.relation === 'family'
+              ? '至親長輩'
+              : '共同好友';
 
       const cleanMessage = (g.message || '').replace(/"/g, '""');
 

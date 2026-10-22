@@ -11,11 +11,15 @@ export const SUPPORTED_LOCALES = {
 export const translations = {
   [SUPPORTED_LOCALES.zhTW.value]: {
 
-    validation: {
-      email_required: "請輸入 Email",
-      email_invalid: "請輸入有效的 Email 格式",
-      password_required: "請輸入密碼"
-    },
+    'validation.email_required': "請輸入 Email",
+    'validation.email_invalid': "請輸入有效的 Email 格式",
+    'validation.password_required': "請輸入密碼",
+    'validation.password_min_length': "密碼長度至少為6位字元",
+    'validation.confirm_password_required': "請輸入確認密碼",
+    'validation.confirm_password_mismatch': "確認密碼與密碼不符",
+    'validation.name_required': "請輸入姓名",
+    'validation.password_mismatch': "密碼不符",
+    'validation.otp_required': "請輸入 6 位數驗證碼",
 
     // 通用動作與標籤
     save: '儲存',
@@ -252,7 +256,6 @@ export const translations = {
     alreadyHaveAccount: '已經有帳號了？',
     createAccountNow: '免費註冊帳號',
     loginNow: '立即登入',
-    forgotPasswordLink: '忘記密碼？',
     demoAccountBtn: '一鍵填入示範新人帳號 (Demo)',
     orThirdPartyLogin: '或使用第三方帳號登入',
     loginRequiredMsg: '此頁面為新人專屬管理區域，請先登入後繼續',
@@ -310,11 +313,15 @@ export const translations = {
 
   [SUPPORTED_LOCALES.zhCN.value]: {
 
-    validation: {
-      email_required: "请输入邮箱",
-      email_invalid: "请输入有效的邮箱格式",
-      password_required: "请输入密码"
-    },
+    'validation.email_required': "请输入邮箱",
+    'validation.email_invalid': "请输入有效的邮箱格式",
+    'validation.password_required': "请输入密码",
+    'validation.password_min_length': "密码长度至少为6位字符",
+    'validation.confirm_password_required': "请输入确认密码",
+    'validation.confirm_password_mismatch': "确认密码与密码不符",
+    'validation.name_required': "请输入姓名",
+    'validation.password_mismatch': "密码不符",
+    'validation.otp_required': "请输入6位数验证码",
 
     save: '保存',
     cancel: '取消',
@@ -534,7 +541,7 @@ export const translations = {
     alreadyHaveAccount: '已经有账号了？',
     createAccountNow: '免费注册账号',
     loginNow: '立即登录',
-    forgotPasswordLink: '忘记密码？',
+
     demoAccountBtn: '一键填入示范新人账号 (Demo)',
     orThirdPartyLogin: '或使用第三方账号登录',
     loginRequiredMsg: '此页面为新人专属管理区域，请先登录后继续',
@@ -589,11 +596,15 @@ export const translations = {
 
   [SUPPORTED_LOCALES.en.value]: {
 
-    validation: {
-      email_required: "Please enter your email",
-      email_invalid: "Please enter a valid email address",
-      password_required: "Please enter your password"
-    },
+    'validation.email_required': "Please enter your email",
+    'validation.email_invalid': "Please enter a valid email address",
+    'validation.password_required': "Please enter your password",
+    'validation.password_min_length': "Password must be at least 6 characters",
+    'validation.confirm_password_required': "Please enter your password",
+    'validation.confirm_password_mismatch': "Passwords do not match",
+    'validation.name_required': "Please enter your name",
+    'validation.password_mismatch': "Passwords do not match",
+    'validation.otp_required': "Please enter the 6-digit code",
 
     save: 'Save',
     cancel: 'Cancel',
@@ -813,7 +824,6 @@ export const translations = {
     alreadyHaveAccount: 'Already have an account?',
     createAccountNow: 'Sign up for free',
     loginNow: 'Sign In',
-    forgotPasswordLink: 'Forgot password?',
     demoAccountBtn: 'Auto-fill Demo Couple Account',
     orThirdPartyLogin: 'Or continue with',
     loginRequiredMsg: 'This page requires authentication. Please sign in to continue.',
@@ -868,11 +878,15 @@ export const translations = {
 
   [SUPPORTED_LOCALES.ja.value]: {
 
-    validation: {
-      email_required: "メールアドレスを入力してください",
-      email_invalid: "有効なメールアドレスを入力してください",
-      password_required: "パスワードを入力してください"
-    },
+    'validation.email_required': "メールアドレスを入力してください",
+    'validation.email_invalid': "有効なメールアドレスを入力してください",
+    'validation.password_required': "パスワードを入力してください",
+    'validation.password_min_length': "パスワードは6文字以上で入力してください",
+    'validation.confirm_password_required': "パスワードを確認してください",
+    'validation.confirm_password_mismatch': "パスワードが一致しません",
+    'validation.name_required': "名前を入力してください",
+    'validation.password_mismatch': "パスワードが一致しません",
+    'validation.otp_required': "6桁の認証コードを入力してください",
 
     save: '保存',
     cancel: 'キャンセル',
@@ -1092,7 +1106,6 @@ export const translations = {
     alreadyHaveAccount: 'すでにアカウントをお持ちですか？',
     createAccountNow: '無料アカウント登録',
     loginNow: 'ログインする',
-    forgotPasswordLink: 'パスワードを忘れた場合',
     demoAccountBtn: 'テスト用デモアカウントを自動入力',
     orThirdPartyLogin: 'または以下でログイン',
     loginRequiredMsg: 'このページを表示するにはログインが必要です',

@@ -1,55 +1,78 @@
 import { z } from 'zod'
 
+// #region -- Public Schemas
 
-export const CreateAuthSchema = <T extends (key: any) => string>(t: T) => {
+export const CreateAuthSchema = () => {
     return z.object({
-        email: createEmailSchema(t),
-        password: createPasswordSchema(t),
+        email: createEmailSchema(),
+        password: createPasswordSchema(),
     })
 }
 
-
-export const CreateResetPasswordSchema = <T extends (key: any) => string>(t: T) => {
+export const CreateResetPasswordSchema = () => {
     return z.object({
-        email: createEmailSchema(t),
-        password: createPasswordSchema(t),
-        confirmPassword: createPasswordSchema(t),
+        email: createEmailSchema(),
+        password: createPasswordSchema(),
+        confirmPassword: createPasswordSchema(),
     }).refine((data) => data.password === data.confirmPassword, {
-        message: t('validation.password_mismatch'),
+        message: 'validation.password_mismatch',
         path: ['confirmPassword'],
     })
 }
 
-export const CreateVerifyOtpSchema = <T extends (key: any) => string>(t: T) => {
+export const CreateVerifyOtpSchema = () => {
     return z.object({
-        email: createEmailSchema(t),
-        otp: createOtpSchema(t),
+        email: createEmailSchema(),
+        otp: createOtpSchema(),
     })
 }
 
-export const CreateEmailSchema = <T extends (key: any) => string>(t: T) => {
+export const CreateEmailSchema = () => {
     return z.object({
-        email: createEmailSchema(t),
+        email: createEmailSchema(),
     })
 }
 
-const createEmailSchema = <T extends (key: any) => string>(t: T) => {
+export const CreateRegisterUserSchema = () => {
+    return z.object({
+        email: createEmailSchema(),
+        password: createPasswordSchema(),
+        name: createNameSchema(),
+        confirmPassword: createPasswordSchema(),
+    }).refine((data) => data.password === data.confirmPassword, {
+        message: 'validation.password_mismatch',
+        path: ['confirmPassword'],
+    })
+}
+
+// #endregion
+
+
+// #region -- Private Schemas
+
+const createNameSchema = () => {
     return z.string()
-        .min(1, { message: t('validation.email_required') })
+        .min(1, { message: 'validation.name_required' })
+}
+
+const createEmailSchema = () => {
+    return z.string()
+        .min(1, { message: 'validation.email_required' })
         .refine(
             (val) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val),
-            { message: t('validation.email_invalid') }
+            { message: 'validation.email_invalid' }
         )
 }
 
-const createPasswordSchema = <T extends (key: any) => string>(t: T) => {
+const createPasswordSchema = () => {
     return z.string()
-        .min(1, { message: t('validation.password_required') })
-        .min(6, { message: t('validation.password_min_length') })
+        .min(1, { message: 'validation.password_required' })
+        .min(6, { message: 'validation.password_min_length' })
 }
 
-const createOtpSchema = <T extends (key: any) => string>(t: T) => {
+const createOtpSchema = () => {
     return z.string()
-        .length(6, { message: t('validation.otp_required') })
+        .length(6, { message: 'validation.otp_required' })
 }
 
+// #endregion

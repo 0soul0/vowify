@@ -19,8 +19,7 @@ export function AuthGuard({ children }: AuthGuardProps) {
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
-      const redirectUrl = ROUTES.buildLoginUrl(pathname || undefined);
-      router.replace(redirectUrl);
+      router.replace(ROUTES.LOGIN);
     }
   }, [isAuthenticated, isLoading, pathname, router]);
 

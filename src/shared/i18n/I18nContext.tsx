@@ -3,9 +3,8 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { Locale, translations, TranslationKey, SUPPORTED_LOCALES } from './translations';
 import { Globe, ChevronDown } from 'lucide-react';
-import { useRouter, usePathname } from 'next/navigation';
 
-const VOWIFY_LOCALE_COOKIE = "vowify_locale"
+const VOWIFY_LOCALE_KEY = "vowify_locale";
 
 interface I18nContextType {
   locale: Locale;
@@ -16,29 +15,34 @@ interface I18nContextType {
 const I18nContext = createContext<I18nContextType>({
   locale: 'zh-TW',
   setLocale: () => { },
-  t: (key) => translations['zh-TW'][key] || key,
+  t: (key) => {
+    {
+      const value = translations[SUPPORTED_LOCALES.zhTW.value][key];
+      return typeof value === 'string' ? value : (key as string);
+    }
+  },
 });
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(SUPPORTED_LOCALES.zhTW.value);
-  const router = useRouter();
-  const pathname = usePathname();
+  const [locale, setLocaleState] = useState<Locale>(() => {
+    if (typeof window !== 'undefined') {
+      const savedLocale = localStorage.getItem(VOWIFY_LOCALE_KEY) as Locale;
+      const validLocales = Object.values(SUPPORTED_LOCALES).map((item) => item.value as string);
+      if (savedLocale && validLocales.includes(savedLocale)) {
+        return savedLocale;
+      }
+    }
+    return SUPPORTED_LOCALES.zhTW.value;
+  });
 
   const setLocale = React.useCallback(
     (l: Locale) => {
-      document.cookie = `NEXT_LOCALE=${l};path=/;max-age=31536000`;
-      localStorage.setItem('VOWIFY_LOCALE_COOKIE', l);
-
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(VOWIFY_LOCALE_KEY, l);
+      }
       setLocaleState(l);
-
-      // if (typeof window !== 'undefined') {
-      //   const params = new URLSearchParams(window.location.search);
-      //   params.set('locale', l);
-      //   router.push(`${pathname}?${params.toString()}`);
-      //   router.refresh();
-      // }
     },
-    [pathname, router]
+    []
   );
 
   useEffect(() => {
@@ -46,27 +50,45 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
     const urlParams = new URLSearchParams(window.location.search);
     const queryLocale = (urlParams.get('locale') || urlParams.get('lang')) as Locale;
-    const savedLocale = localStorage.getItem(VOWIFY_LOCALE_COOKIE) as Locale;
-    const navLang = (queryLocale || savedLocale || navigator.language).toLowerCase();
+    const savedLocale = localStorage.getItem(VOWIFY_LOCALE_KEY) as Locale;
+    const validLocales = Object.values(SUPPORTED_LOCALES).map((item) => item.value as string);
 
-    Object.values(SUPPORTED_LOCALES).forEach((item) => {
-      const prefix = navLang.split('-')[0];
+    // 1. 若網址 Query 有指定且在支援名單中
+    if (queryLocale && validLocales.includes(queryLocale)) {
+      setLocale(queryLocale);
+      return;
+    }
 
-      if (item.value.startsWith(prefix)) {
-        if (navLang.startsWith('zh-tw')) {
-          setLocale('zh-TW');
-        } else if (navLang.startsWith('zh-cn')) {
-          setLocale('zh-CN');
-        } else {
-          setLocale(navLang as Locale);
-        }
-      }
-    });
+    // 2. 若 localStorage 內已有儲存記錄，優先保留使用者設定
+    if (savedLocale && validLocales.includes(savedLocale)) {
+      setLocale(savedLocale);
+      return;
+    }
+
+    // 3. 首次造訪無儲存記錄時，才偵測瀏覽器語言
+    const navLang = navigator.language.toLowerCase();
+    if (navLang.startsWith('zh-tw') || navLang.startsWith('zh-hk')) {
+      setLocale('zh-TW');
+    } else if (navLang.startsWith('zh')) {
+      setLocale('zh-CN');
+    } else if (navLang.startsWith('ja')) {
+      setLocale('ja');
+    } else if (navLang.startsWith('en')) {
+      setLocale('en');
+    } else {
+      setLocale(SUPPORTED_LOCALES.zhTW.value);
+    }
   }, [setLocale]);
 
   const t = (key: TranslationKey): string => {
     const currentDict = translations[locale] || translations[SUPPORTED_LOCALES.zhTW.value];
-    return currentDict[key] || translations[SUPPORTED_LOCALES.zhTW.value][key] || (key as string);
+
+    const value = currentDict[key] ?? translations[SUPPORTED_LOCALES.zhTW.value][key];
+
+    if (typeof value === 'string') {
+      return value;
+    }
+    return key as string;
   };
 
   return (
@@ -76,9 +98,12 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
+
 export function useI18n() {
   return useContext(I18nContext);
 }
+
+
 
 interface LanguageSwitcherProps {
   className?: string;

@@ -10,7 +10,7 @@ export default function proxy(request: NextRequest) {
   if (isDashboard) {
     const authCookie = request.cookies.get('vowify_auth');
     if (!authCookie || !authCookie.value) {
-      const loginUrl = new URL(ROUTES.buildLoginUrl(pathname), request.url);
+      const loginUrl = new URL(ROUTES.LOGIN, request.url);
       return NextResponse.redirect(loginUrl);
     }
   }
