@@ -71,13 +71,13 @@ export function Header({
   const info = tabTitles[currentTab];
 
   return (
-    <header className="sticky top-0 z-30 bg-[#FAF9F5]/90 backdrop-blur-md border-b border-[#E8E5DF] px-3 sm:px-6 lg:px-8 py-3 flex items-center justify-between transition-all">
+    <header className="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-border px-3 sm:px-6 lg:px-8 py-3 flex items-center justify-between transition-all">
       {/* Left: Hamburger (Mobile) + Project Switcher & Breadcrumb */}
       <div className="flex items-center gap-2 sm:gap-4 min-w-0">
         {onOpenMobileMenu && (
           <button
             onClick={onOpenMobileMenu}
-            className="lg:hidden p-2 -ml-1 rounded-xl text-[#2D3B36] hover:bg-[#EAE5DD] transition-colors shrink-0"
+            className="lg:hidden p-2 -ml-1 rounded-xl text-text hover:bg-sand transition-colors shrink-0"
             aria-label="Open navigation menu"
           >
             <Menu className="w-5 h-5" />
@@ -93,15 +93,15 @@ export function Header({
           onBackToHub={onBackToHub}
         />
 
-        <div className="h-6 w-px bg-[#E8E5DF] hidden sm:block shrink-0" />
+        <div className="h-6 w-px bg-border hidden sm:block shrink-0" />
 
         <div className="hidden sm:block min-w-0">
-          <div className="flex items-center gap-2 text-xs text-[#8E8A83]">
+          <div className="flex items-center gap-2 text-xs text-muted">
             <span>VOWIFY</span>
             <span>/</span>
-            <span className="text-[#2D3B36] font-medium truncate">{info.title}</span>
+            <span className="text-text font-medium truncate">{info.title}</span>
           </div>
-          <h1 className="text-base font-serif font-bold text-[#2D3B36] tracking-tight leading-tight truncate">
+          <h1 className="text-base font-serif font-bold text-text tracking-tight leading-tight truncate">
             {info.title}
           </h1>
         </div>
@@ -113,8 +113,8 @@ export function Header({
 
         {/* Publish Status Toggle */}
         <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#E8E5DF] text-xs">
-          <Globe2 className="w-3.5 h-3.5 text-[#8E8A83]" />
-          <span className="text-[#6A665E]">{t('status')}：</span>
+          <Globe2 className="w-3.5 h-3.5 text-muted" />
+          <span className="text-subtle">{t('status')}：</span>
           <button
             onClick={onTogglePublish}
             className={`inline-flex items-center gap-1.5 font-medium px-2 py-0.5 rounded-full text-[11px] transition-colors ${
@@ -138,7 +138,7 @@ export function Header({
           className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium border transition-all ${
             isCopied
               ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-              : 'bg-white border-[#E8E5DF] text-[#2D3B36] hover:border-[#C5A880] hover:bg-[#FAF9F5]'
+              : 'bg-white border-border text-text hover:border-accent hover:bg-surface'
           }`}
           title="複製電子喜帖專屬網址"
         >
@@ -149,7 +149,7 @@ export function Header({
             </>
           ) : (
             <>
-              <Copy className="w-3.5 h-3.5 text-[#8E8A83]" />
+              <Copy className="w-3.5 h-3.5 text-muted" />
               <span className="hidden sm:inline">{t('copyLink')}</span>
             </>
           )}

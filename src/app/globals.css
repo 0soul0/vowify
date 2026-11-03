@@ -1,30 +1,144 @@
 @import "tailwindcss";
-@source "../../../packages";
 
+
+/* ─────────────────────────────────────────────
+   Semantic color tokens  (light theme default)
+   ───────────────────────────────────────────── */
 :root {
-  --background: #F9F8F6;
-  --foreground: #222222;
-  --primary-forest: #2D3B36;
-  --primary-champagne: #C5A880;
-  --surface-cream: #FAF9F5;
-  --border-subtle: #E8E5DF;
+ 
+  /*Backgrounds*/
+  --c-background: #faf9f5;
+  --c-surface:#2d3b36;
+  --c-field-bg: #ffffff;
+  
+  /*Image*/
+  --c-thumbnail:#d4b990;
+
+  /* Text */
+  --c-text: #2d3b36;
+  --c-text-inverse: #faf9f5;
+  --c-muted: #8e8a83;
+  --c-muted-light: #a6a29a;
+  --c-subtle: #6a665e;
+  --c-dim: #4a4844;
+
+
+  /* Brand primaries */
+  --c-primary: #2d3b36;
+  --c-primary-hover: #1e2824;
+  --c-icon:#d4b990;
+
+  /* Accent */
+  --c-accent: #c5a880;
+  --c-accent-hover: #d4b990;
+
+  /* Backgrounds */
+  --c-bg: #f9f8f6;
+  --c-surface-alt: #f2efe9;
+  --c-surface-subtle: #f0ede6;
+  --c-sand: #eae5df;
+
+  /* Borders */
+  --c-border: #e8e5df;
+
+
+  /* Legacy aliases (keep for body/scrollbar below) */
+  --background: var(--c-bg);
+  --foreground: var(--c-text);
+
 }
 
+/* ─────────────────────────────────────────────
+   Dark theme overrides
+   ───────────────────────────────────────────── */
+.dark {
+
+  --c-thumbnail:#d4b990;
+
+  --c-primary: #c5a880;
+  --c-primary-hover: #d4b990;
+
+  --c-accent: #c5a880;
+  --c-accent-hover: #d4b990;
+
+  --c-bg: #1a2421;
+  --c-surface: #243028;
+  --c-surface-alt: #2a3830;
+  --c-surface-subtle: #2d3b36;
+  --c-sand: #3a4a44;
+
+  --c-border: #3a4a44;
+
+  --c-text: #f0ede6;
+  --c-text-inverse: #1a2421;
+  --c-muted: #a09a92;
+  --c-muted-light: #8e8a83;
+  --c-subtle: #8e8a83;
+  --c-dim: #a6a29a;
+
+  --background: var(--c-bg);
+  --foreground: var(--c-text);
+}
+
+/* ─────────────────────────────────────────────
+   Tailwind v4 @theme  →  utility class mapping
+   ───────────────────────────────────────────── */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-forest: #2D3B36;
-  --color-forest-dark: #1E2824;
-  --color-champagne: #C5A880;
-  --color-cream: #FAF9F5;
-  --color-sand: #F4F1EA;
-  --color-stone-muted: #8E8A83;
+
+  /*Backgrounds*/
+  --color-background: var(--c-background);
+  --color-surface: var(--c-surface);
+  --color-field-bg: var(--c-field-bg);
+
+  /*Image*/
+  --color-thumbnail: var(--c-thumbnail);
+
+  /* Text */
+  --color-text: var(--c-text);
+  --color-text-inverse: var(--c-text-inverse);
+  --color-muted: var(--c-muted);
+  --color-muted-light: var(--c-muted-light);
+  --color-subtle: var(--c-subtle);
+  --color-dim: var(--c-dim);
+
+
+  /* semantic */
+  --color-primary: var(--c-primary);
+  --color-primary-hover: var(--c-primary-hover);
+  --color-accent: var(--c-accent);
+  --color-accent-hover: var(--c-accent-hover);
+
+  --color-bg: var(--c-bg);
+  --color-surface-alt: var(--c-surface-alt);
+  --color-surface-subtle: var(--c-surface-subtle);
+  --color-sand: var(--c-sand);
+
+  --color-border: var(--c-border);
+  /* legacy (keep existing classes working) */
+  --color-background: var(--c-bg);
+  --color-foreground: var(--c-text);
+  --color-forest: #2d3b36;
+  --color-forest-dark: #1e2824;
+  --color-champagne: #c5a880;
+  --color-cream: #faf9f5;
+  --color-stone-muted: #8e8a83;
+  
 }
 
+/* ─────────────────────────────────────────────
+   Base
+   ───────────────────────────────────────────── */
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-family: var(
+    --font-sans,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif
+  );
   -webkit-font-smoothing: antialiased;
 }
 
@@ -39,10 +153,10 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #D9D4CB;
+  background: var(--c-sand);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #BFB9AD;
+  background: var(--c-border);
 }

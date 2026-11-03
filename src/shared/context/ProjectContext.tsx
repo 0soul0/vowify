@@ -17,7 +17,7 @@ interface ProjectContextType {
   isLoading: boolean;
   error: string | null;
   getProject: (id: string) => WeddingProject | undefined;
-  createProject: (project: WeddingProject) => Promise<void>;
+  createProject: (project: WeddingProject) => Promise<WeddingProject>;
   updateProjectConfig: (projectId: string, config: InvitationConfig) => Promise<void>;
   updateProjectGuests: (projectId: string, updater: (prev: Guest[]) => Guest[]) => Promise<void>;
   deleteProject: (projectId: string) => Promise<void>;
@@ -29,7 +29,7 @@ const ProjectContext = createContext<ProjectContextType>({
   isLoading: false,
   error: null,
   getProject: () => undefined,
-  createProject: async () => { },
+  createProject: async () => ({} as WeddingProject),
   updateProjectConfig: async () => { },
   updateProjectGuests: async () => { },
   deleteProject: async () => { },
@@ -37,39 +37,51 @@ const ProjectContext = createContext<ProjectContextType>({
 });
 
 export function ProjectProvider({ children }: { children: React.ReactNode }) {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isLoading: isAuthLoading } = useAuth();
   const [projects, setProjects] = useState<WeddingProject[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const userId = user?.id;
+
   const loadProjects = useCallback(async () => {
-    if (!user?.id) return;
-    setIsLoading(true);
+    if (!userId) {
+      setProjects([]);
+      setIsLoading(false);
+      return;
+    }
     setError(null);
     try {
-      const data = await fetchProjects(user.id);
+      const data = await fetchProjects(userId);
       setProjects(data);
     } catch (err) {
       setError((err as Error).message);
     } finally {
       setIsLoading(false);
     }
-  }, [user?.id]);
+  }, [userId]);
 
   useEffect(() => {
-    if (isAuthenticated) {
-      loadProjects();
+    if (isAuthLoading) return;
+    if (isAuthenticated && userId) {
+      Promise.resolve().then(() => {
+        loadProjects();
+      });
     } else {
-      setProjects([]);
+      Promise.resolve().then(() => {
+        setProjects([]);
+        setIsLoading(false);
+      });
     }
-  }, [isAuthenticated, loadProjects]);
+  }, [isAuthenticated, isAuthLoading, userId, loadProjects]);
 
   const getProject = (id: string) => projects.find((p) => p.id === id);
 
-  const createProject = async (project: WeddingProject) => {
-    if (!user?.id) return;
-    const created = await dbCreateProject(user.id, project);
+  const createProject = async (project: WeddingProject): Promise<WeddingProject> => {
+    if (!userId) throw new Error('使用者未登入');
+    const created = await dbCreateProject(userId, project);
     setProjects((prev) => [created, ...prev]);
+    return created;
   };
 
   const updateProjectConfig = async (projectId: string, config: InvitationConfig) => {

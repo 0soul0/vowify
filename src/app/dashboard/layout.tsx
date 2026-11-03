@@ -1,13 +1,10 @@
+import { AuthGuard } from "@/shared/components/AuthGuard";
 import { ProjectProvider } from "@/shared/context/ProjectContext";
 
 export default function DashboardGroupLayout({
-    children,
+  children,
 }: {
-    children: React.ReactNode;
+  children: React.ReactNode;
 }) {
-    return (
-        <ProjectProvider>
-            {children}
-        </ProjectProvider>
-    );
+  return <AuthGuard>{children}</AuthGuard>;
 }

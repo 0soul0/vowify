@@ -35,6 +35,7 @@ export default function ProjectDashboardPage() {
 
   const {
     projects,
+    isLoading,
     getProject,
     createProject,
     updateProjectConfig,
@@ -48,7 +49,7 @@ export default function ProjectDashboardPage() {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   // 取得當前專案
-  const currentProject = getProject(projectId) || projects[0];
+  const currentProject = getProject(projectId);
 
   const addToast = (
     title: string,
@@ -66,6 +67,15 @@ export default function ProjectDashboardPage() {
   const daysRemaining = useMemo(() => {
     return currentProject ? calculateDaysRemaining(currentProject.weddingDate) : 0;
   }, [currentProject]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#F9F8F6] flex flex-col items-center justify-center p-6 text-center">
+        <div className="w-8 h-8 border-3 border-[#2D3B36] border-t-transparent rounded-full animate-spin mb-4" />
+        <p className="text-xs text-[#8E8A83]">{t('loading')}</p>
+      </div>
+    );
+  }
 
   if (!currentProject) {
     return (

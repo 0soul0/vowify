@@ -21,7 +21,7 @@ export function HeroSection() {
   const { t } = useI18n();
 
   return (
-    <section className="relative overflow-hidden pt-12 pb-24 md:pt-20 md:pb-32 bg-[#F9F8F6]">
+    <section className="relative overflow-hidden pt-12 pb-24 md:pt-20 md:pb-32 bg-bg">
       {/* Background Subtle Gradient Blobs */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[450px] bg-gradient-to-tr from-[#C5A880]/15 to-[#2D3B36]/10 rounded-full blur-3xl pointer-events-none" />
 
@@ -31,15 +31,15 @@ export function HeroSection() {
           {/* Left Column: Copywriting & CTAs (7 Cols) */}
           <div className="lg:col-span-7 space-y-7 text-center lg:text-left">
             {/* Tag Badge */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#E8E5DF] text-xs font-medium text-[#2D3B36] shadow-2xs mx-auto lg:mx-0">
-              <Sparkles className="w-3.5 h-3.5 text-[#C5A880]" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-border text-xs font-medium text-text shadow-2xs mx-auto lg:mx-0">
+              <Sparkles className="w-3.5 h-3.5 text-accent" />
               <span>{t('heroBadge')}</span>
             </div>
 
             {/* Main Title */}
-            <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl text-[#2D3B36] font-bold tracking-tight leading-[1.18]">
+            <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl text-text font-bold tracking-tight leading-[1.18]">
               {t('heroTitle1')}
-              <span className="relative inline-block mx-2 text-[#2D3B36]">
+              <span className="relative inline-block mx-2 text-text">
                 {t('heroTitleHighlight')}
                 <svg
                   className="absolute left-0 -bottom-2 w-full h-3 text-[#C5A880]/60"
@@ -58,7 +58,7 @@ export function HeroSection() {
             </h1>
 
             {/* Subtitle */}
-            <p className="text-base sm:text-lg text-[#6A665E] max-w-2xl font-normal leading-relaxed mx-auto lg:mx-0">
+            <p className="text-base sm:text-lg text-subtle max-w-2xl font-normal leading-relaxed mx-auto lg:mx-0">
               {t('heroSubtitle')}
             </p>
 

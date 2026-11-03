@@ -1,19 +1,58 @@
-
-import { z } from 'zod'
+import { z } from "zod";
 
 export const CreateProjectSchema = z.object({
-    project_name: z.string().min(1, '請輸入專案名稱').max(150),
-    groom_name: z.string().min(1, '請輸入新郎姓名').max(50),
-    bride_name: z.string().min(1, '請輸入新娘姓名').max(50),
-    wedding_date: z.string().min(1, '請選擇婚禮日期'),
-    slug: z.string().min(3, 'Slug 至少 3 個字元').max(100),
-    template_id: z.string().optional().default('modern_chic'),
-})
+  project_name: z
+    .string()
+    .min(1, { message: "專案名稱為必填" })
+    .max(150, { message: "專案名稱最多 150 個字元" }),
 
-export type CreateProjectInput = z.infer<typeof CreateProjectSchema>
+  slug: z
+    .string()
+    .min(1, { message: "網址代稱 (slug) 為必填" })
+    .max(100, { message: "slug 最多 100 個字元" })
+    .regex(/^[a-zA-Z0-9_-]+$/, {
+      message: "slug 只能包含英數字、連字號 (-) 與底線 (_)",
+    })
+    .transform((val) => val.toLowerCase()),
 
-// 2. 修改專案用的 Schema (欄位通常大部分變成可选 .optional())
-export const UpdateProjectSchema = CreateProjectSchema.partial().extend({
-    id: z.string().uuid('無效的專案 ID'),
-})
-export type UpdateProjectInput = z.infer<typeof UpdateProjectSchema>
+  groom_name: z
+    .string()
+    .min(1, { message: "新郎姓名為必填" })
+    .max(50, { message: "新郎姓名最多 50 個字元" }),
+
+  bride_name: z
+    .string()
+    .min(1, { message: "新娘姓名為必填" })
+    .max(50, { message: "新娘姓名最多 50 個字元" }),
+
+  wedding_date: z
+    .string()
+    .refine((val) => !val || !isNaN(Date.parse(val)), {
+      message: "請輸入有效的婚禮日期",
+    })
+    .optional()
+    .nullable(),
+
+  address: z
+    .string()
+    .max(255, { message: "地址最多 255 個字元" })
+    .optional()
+    .nullable()
+    .or(z.literal("")),
+
+  // photos_url: z
+  //   .string()
+  //   .url({ message: "圖片網址格式不正確" })
+  //   .optional()
+  //   .nullable()
+  //   .or(z.literal("")),
+
+  user_id: z
+    .string()
+    .uuid({ message: "無效的使用者 ID 格式" })
+    .optional()
+    .nullable(),
+});
+
+
+export type CreateProjectInput = z.infer<typeof CreateProjectSchema>;

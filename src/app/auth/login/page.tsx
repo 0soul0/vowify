@@ -18,7 +18,6 @@ import {
 
 const LoginFormContent = () => {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const redirectPath = ROUTES.DASHBOARD;
 
   const { login, isAuthenticated } = useAuth();

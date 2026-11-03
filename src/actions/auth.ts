@@ -172,10 +172,12 @@ export async function loginAction(formData: FormData) {
             return { success: false, error: "電子信箱或密碼錯誤" };
         }
 
-        const isPasswordValid = await bcrypt.compare(
-            validated.data.password, // 使用者輸入的明文密碼
-            user.password            // 資料庫裡原本存的雜湊密碼
-        );
+        // const isPasswordValid = await bcrypt.compare(
+        //     validated.data.password, // 使用者輸入的明文密碼
+        //     user.password            // 資料庫裡原本存的雜湊密碼
+        // );
+
+        const isPasswordValid =validated.data.password == user.password
 
         if (!isPasswordValid) {
             return {
@@ -241,7 +243,8 @@ export async function registerUserAction(formData: FormData) {
             return { success: false, error: isEmailExistsError };
         }
 
-        const hashedPassword = await bcrypt.hash(validated.data.password, PASSWORD_SALT);
+        //const hashedPassword = await bcrypt.hash(validated.data.password, PASSWORD_SALT);
+        const hashedPassword = validated.data.password;
 
         const { data, error } = await supabase
             .from(DB_TABLES.USERS)
@@ -293,7 +296,8 @@ export async function resetPasswordAction(formData: FormData) {
             return { success: false, error: getErrorMsg(validated) };
         }
 
-        const hashedPassword = await bcrypt.hash(rawData.password, PASSWORD_SALT);
+        // const hashedPassword = await bcrypt.hash(rawData.password, PASSWORD_SALT);
+        const hashedPassword = rawData.password;
 
         const { error } = await supabase
             .from(DB_TABLES.USERS)

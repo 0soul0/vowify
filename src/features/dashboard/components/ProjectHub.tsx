@@ -32,21 +32,21 @@ export const ProjectHub = ({
   const { t } = useI18n();
 
   return (
-    <div className="min-h-screen bg-[#F9F8F6] text-[#2D3B36] p-6 lg:p-12 animate-in fade-in duration-300">
+    <div className="min-h-screen bg-bg text-text p-6 lg:p-12 animate-in fade-in duration-300">
       <div className="max-w-6xl mx-auto space-y-10">
 
         {/* Top Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E8E5DF]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-[#2D3B36] flex items-center justify-center text-[#C5A880]">
+              <div className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center text-accent">
                 <FolderHeart className="w-4 h-4" />
               </div>
-              <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D3B36] tracking-tight">
+              <h1 className="font-serif text-2xl sm:text-3xl font-bold text-text tracking-tight">
                 {t('projectsHub')}
               </h1>
             </div>
-            <p className="text-xs sm:text-sm text-[#8E8A83]">
+            <p className="text-xs sm:text-sm text-muted">
               {t('projectsHubDesc')}
             </p>
           </div>
@@ -57,9 +57,9 @@ export const ProjectHub = ({
 
             <button
               onClick={onOpenCreateModal}
-              className="px-5 py-2.5 rounded-full bg-[#2D3B36] hover:bg-[#1E2824] text-[#FAF9F5] text-xs font-semibold shadow-xs flex items-center justify-center gap-2 transition-all hover:scale-102"
+              className="px-5 py-2.5 rounded-full bg-primary hover:bg-primary-hover text-text-inverse text-xs font-semibold shadow-xs flex items-center justify-center gap-2 transition-all hover:scale-102"
             >
-              <Plus className="w-4 h-4 text-[#C5A880]" />
+              <Plus className="w-4 h-4 text-accent" />
               <span>{t('newProject')}</span>
             </button>
           </div>
@@ -67,21 +67,21 @@ export const ProjectHub = ({
 
         {/* Empty State */}
         {projects.length === 0 ? (
-          <div className="py-20 text-center rounded-3xl bg-white border border-[#E8E5DF] p-8 shadow-xs max-w-md mx-auto space-y-4">
-            <div className="w-16 h-16 rounded-full bg-[#FAF9F5] border border-[#E8E5DF] flex items-center justify-center mx-auto text-[#2D3B36]">
-              <Heart className="w-8 h-8 text-[#C5A880]" />
+          <div className="py-20 text-center rounded-3xl bg-white border border-border p-8 shadow-xs max-w-md mx-auto space-y-4">
+            <div className="w-16 h-16 rounded-full bg-surface border border-border flex items-center justify-center mx-auto text-text">
+              <Heart className="w-8 h-8 text-accent" />
             </div>
             <div className="space-y-1">
-              <h3 className="font-serif text-lg font-bold text-[#2D3B36]">
+              <h3 className="font-serif text-lg font-bold text-text">
                 {t('emptyProjects')}
               </h3>
-              <p className="text-xs text-[#8E8A83]">
+              <p className="text-xs text-muted">
                 {t('emptyProjectsDesc')}
               </p>
             </div>
             <button
               onClick={onOpenCreateModal}
-              className="px-6 py-2.5 rounded-full bg-[#2D3B36] text-[#FAF9F5] text-xs font-medium shadow-xs"
+              className="px-6 py-2.5 rounded-full bg-primary text-text-inverse text-xs font-medium shadow-xs"
             >
               {t('newProject')}
             </button>
@@ -97,7 +97,7 @@ export const ProjectHub = ({
               return (
                 <div
                   key={project.id}
-                  className="rounded-3xl bg-white border border-[#E8E5DF] overflow-hidden shadow-xs hover:border-[#C5A880] transition-all duration-300 hover:shadow-[0_12px_30px_rgba(45,59,54,0.06)] flex flex-col justify-between group"
+                  className="rounded-3xl bg-white border border-border overflow-hidden shadow-xs hover:border-accent transition-all duration-300 hover:shadow-[0_12px_30px_rgba(45,59,54,0.06)] flex flex-col justify-between group"
                 >
                   {/* Card Cover Banner */}
                   <div className="relative h-44 overflow-hidden bg-stone-100">
@@ -126,7 +126,7 @@ export const ProjectHub = ({
 
                     {/* Title & Couple on Image */}
                     <div className="absolute bottom-3.5 inset-x-4 text-white space-y-0.5">
-                      <span className="text-[10px] uppercase tracking-wider text-[#C5A880] font-medium">
+                      <span className="text-[10px] uppercase tracking-wider text-accent font-medium">
                         {project.groomName} & {project.brideName}
                       </span>
                       <h3 className="font-serif text-lg font-bold text-white truncate">
@@ -137,9 +137,9 @@ export const ProjectHub = ({
 
                   {/* Card Content */}
                   <div className="p-5 space-y-4">
-                    <div className="space-y-1.5 text-xs text-[#6A665E]">
+                    <div className="space-y-1.5 text-xs text-subtle">
                       <div className="flex items-center gap-2">
-                        <Calendar className="w-3.5 h-3.5 text-[#C5A880] shrink-0" />
+                        <Calendar className="w-3.5 h-3.5 text-accent shrink-0" />
                         <span>{project.weddingDate}</span>
                       </div>
                       <div className="flex items-center gap-2">
@@ -149,17 +149,17 @@ export const ProjectHub = ({
                     </div>
 
                     {/* RSVP Response Rate Bar */}
-                    <div className="space-y-1.5 pt-2 border-t border-[#E8E5DF]/70">
+                    <div className="space-y-1.5 pt-2 border-t border-border/70">
                       <div className="flex items-center justify-between text-[11px]">
-                        <span className="text-[#8E8A83]">{t('rsvpProgress')}</span>
-                        <span className="font-medium text-[#2D3B36]">
+                        <span className="text-muted">{t('rsvpProgress')}</span>
+                        <span className="font-medium text-text">
                           {attendingCount} / {totalGuests} {t('confirmedAttending')} ({responseRate}%)
                         </span>
                       </div>
-                      <div className="h-1.5 w-full rounded-full bg-[#FAF9F5] overflow-hidden border border-[#E8E5DF]">
+                      <div className="h-1.5 w-full rounded-full bg-surface overflow-hidden border border-border">
                         <div
                           style={{ width: `${responseRate}%` }}
-                          className="h-full bg-[#2D3B36] rounded-full transition-all duration-500"
+                          className="h-full bg-primary rounded-full transition-all duration-500"
                         />
                       </div>
                     </div>
@@ -176,10 +176,10 @@ export const ProjectHub = ({
 
                       <button
                         onClick={() => onSelectProject(project.id)}
-                        className="flex-1 py-2.5 rounded-xl bg-[#2D3B36] hover:bg-[#1E2824] text-[#FAF9F5] text-xs font-semibold shadow-xs flex items-center justify-center gap-1.5 transition-colors"
+                        className="flex-1 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-text-inverse text-xs font-semibold shadow-xs flex items-center justify-center gap-1.5 transition-colors"
                       >
                         <span>{t('enterDashboard')}</span>
-                        <ArrowRight className="w-3.5 h-3.5 text-[#C5A880]" />
+                        <ArrowRight className="w-3.5 h-3.5 text-accent" />
                       </button>
                     </div>
                   </div>
