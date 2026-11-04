@@ -5,11 +5,13 @@ import { DB_TABLES } from "@/lib/supabase";
 import { CreateProjectSchema } from "@/shared/schemas/projectSchema";
 import { withRedisCheck } from "@/shared/utils/check";
 import { getErrorMsg } from "@/shared/utils/formHelper";
+import { mapDbProjectToFrontend, type DbProject, type DbGuest, mapDbGuestToFrontend } from "@/lib/db/projects";
+import type { InvitationConfig, Guest } from "@/features/dashboard/types";
 
 // ----------------------------------------------------------------------
 // 0. 取得專案列表 (Get Projects)
 // ----------------------------------------------------------------------
-export const getProjects = withRedisCheck(
+export const getProjectsAction = withRedisCheck(
     async (redis, formData: FormData) => {
         try {
             const rawData = {
@@ -131,17 +133,6 @@ export const getProjectByIdAction = withRedisCheck(
         }
 
         try {
-            // 1. 先嘗試從 Redis 快取讀取
-            try {
-                const cachedProject = await redis.get(`project:${projectId}`);
-                if (cachedProject) {
-                    return { success: true, data: typeof cachedProject === 'string' ? JSON.parse(cachedProject) : cachedProject, source: 'cache' };
-                }
-            } catch (cacheErr) {
-                console.warn("Redis get 失敗:", cacheErr);
-            }
-
-            // 2. 資料庫查詢
             const { data: project, error } = await supabase
                 .from(DB_TABLES.PROJECTS)
                 .select('*')
@@ -152,17 +143,134 @@ export const getProjectByIdAction = withRedisCheck(
                 return { success: false, error: "找不到該專案" };
             }
 
-            // 3. 寫回 Redis 快取
+            let guests: Guest[] = [];
             try {
-                await redis.setex(`project:${projectId}`, 3600, JSON.stringify(project));
+                const { data: guestRows } = await supabase
+                    .from(DB_TABLES.GUESTS)
+                    .select('*')
+                    .eq('project_id', projectId);
+
+                if (guestRows) {
+                    guests = (guestRows as DbGuest[]).map(mapDbGuestToFrontend);
+                }
+            } catch {
+                // 容許 guests 表異常
+            }
+
+            const mappedProject = mapDbProjectToFrontend(project as DbProject, guests);
+
+            // 寫回 Redis 快取
+            try {
+                await redis.setex(`project:${projectId}`, 3600, JSON.stringify(mappedProject));
             } catch (cacheErr) {
                 console.warn("Redis setex 失敗:", cacheErr);
             }
 
-            return { success: true, data: project, source: 'database' };
+            return { success: true, data: mappedProject, source: 'database' };
         } catch (error) {
             console.error("查詢專案失敗:", error);
             return { success: false, error: "查詢操作失敗" };
+        }
+    }
+)
+
+// ----------------------------------------------------------------------
+// 4. 更新專案設定 (Update Project Config)
+// ----------------------------------------------------------------------
+export const updateProjectConfigAction = withRedisCheck(
+    async (redis, projectId: string, config: InvitationConfig) => {
+        if (!projectId) {
+            return { success: false, error: "無效的專案 ID" };
+        }
+
+        try {
+            const updatePayload = {
+                project_name: config.title,
+                groom_name: config.groomName,
+                bride_name: config.brideName,
+                wedding_date: config.weddingDate ? new Date(config.weddingDate).toISOString() : null,
+                slug: config.slug,
+                address: config.weddingVenue || config.address || null,
+                update_at: new Date().toISOString(),
+            };
+
+            const { error } = await supabase
+                .from(DB_TABLES.PROJECTS)
+                .update(updatePayload)
+                .eq('id', projectId);
+
+            if (error) {
+                return { success: false, error: error.message };
+            }
+
+            try {
+                await redis.del(`project:${projectId}`);
+            } catch (redisErr) {
+                console.warn("Redis del 失敗:", redisErr);
+            }
+
+            return { success: true };
+        } catch (error) {
+            console.error("更新專案失敗:", error);
+            return { success: false, error: "更新操作失敗" };
+        }
+    }
+)
+
+// ----------------------------------------------------------------------
+// 5. 更新賓客名冊 (Update Project Guests)
+// ----------------------------------------------------------------------
+export const updateProjectGuestsAction = withRedisCheck(
+    async (redis, projectId: string, guests: Guest[], deletedGuestIds: string[] = []) => {
+        if (!projectId) {
+            return { success: false, error: "無效的專案 ID" };
+        }
+
+        try {
+            if (guests.length > 0) {
+                const payload = guests.map((g) => ({
+                    id: g.id,
+                    project_id: projectId,
+                    name: g.name,
+                    phone: g.phone,
+                    email: g.email || null,
+                    status: g.status,
+                    attendees_count: g.attendeesCount,
+                    is_vegetarian: g.isVegetarian,
+                    vegetarian_count: g.vegetarianCount || 0,
+                    need_baby_chair: g.needBabyChair,
+                    baby_chair_count: g.babyChairCount || 0,
+                    relation: g.relation,
+                    table_number: g.tableNumber || null,
+                    message: g.message || null,
+                }));
+
+                const { error: upsertErr } = await supabase
+                    .from(DB_TABLES.GUESTS)
+                    .upsert(payload);
+
+                if (upsertErr) console.warn("Supabase upsertGuests 失敗:", upsertErr);
+            }
+
+            if (deletedGuestIds.length > 0) {
+                const { error: deleteErr } = await supabase
+                    .from(DB_TABLES.GUESTS)
+                    .delete()
+                    .in('id', deletedGuestIds);
+
+                if (deleteErr) console.warn("Supabase deleteGuests 失敗:", deleteErr);
+            }
+
+            try {
+                await redis.del(`project:${projectId}`);
+            } catch (redisErr) {
+                console.warn("Redis del 失敗:", redisErr);
+            }
+
+            return { success: true };
+        } catch (error) {
+            console.error("更新賓客名單失敗:", error);
+            return { success: false, error: "更新賓客名單失敗" };
         }
     }
 )

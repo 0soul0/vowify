@@ -20,7 +20,7 @@ import { UserMenu } from "@/shared/components/UserMenu";
 import { Portal } from "@/shared/components/Portal";
 import { ROUTES } from "@/constants/routes";
 import {
-  getProjects,
+  getProjectsAction,
   createProjectAction,
   deleteProjectAction,
 } from "@/actions/projects";
@@ -45,12 +45,13 @@ const ProjectItems = ({
   const { t } = useI18n();
   const router = useRouter();
 
-  if (isLoading)
+  if (isLoading){
     return (
       <div className="min-h-100 flex flex-col items-center justify-start pt-20 text-center p-6 select-none">
         <Loading />
       </div>
     );
+  }
 
   if (projects.length === 0) {
     return (
@@ -172,7 +173,7 @@ const DashboardPage = () => {
     try {
       const formData = new FormData();
       formData.append("user_id", userId);
-      const res = await getProjects(formData);
+      const res = await getProjectsAction(formData);
       if (res.success && res.datas) {
         setProjects(res.datas as VowifyProject[]);
       }

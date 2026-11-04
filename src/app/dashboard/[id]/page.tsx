@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { useProjects } from '@/shared/context/ProjectContext';
 import { Sidebar } from '@/features/dashboard/components/Sidebar';
 import { Header } from '@/features/dashboard/components/Header';
 import { OverviewTab } from '@/features/dashboard/components/OverviewTab';
@@ -20,27 +19,35 @@ import {
   Guest,
   ToastMessage,
   AttendanceStatus,
+  WeddingProject,
+  InvitationConfig,
 } from '@/features/dashboard/types';
 import { ROUTES } from '@/constants/routes';
 import Link from 'next/link';
 import { ArrowLeft, FolderHeart } from 'lucide-react';
 import { useI18n } from '@/shared/i18n/I18nContext';
 import { AuthGuard } from '@/shared/components/AuthGuard';
+import { useAuth } from '@/shared/context/AuthContext';
+import {
+  getProjectsAction,
+  getProjectByIdAction,
+  createProjectAction,
+  updateProjectConfigAction,
+  updateProjectGuestsAction,
+} from '@/actions/projects';
+import Loading from '@/shared/components/Loading';
+import { mapDbProjectToFrontend, type DbProject } from '@/lib/db/projects';
 
 export default function ProjectDashboardPage() {
   const { t } = useI18n();
   const params = useParams();
   const router = useRouter();
   const projectId = params?.id as string;
+  const { user } = useAuth();
 
-  const {
-    projects,
-    isLoading,
-    getProject,
-    createProject,
-    updateProjectConfig,
-    updateProjectGuests
-  } = useProjects();
+  const [currentProject, setCurrentProject] = useState<WeddingProject | null>(null);
+  const [projects, setProjects] = useState<WeddingProject[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   const [currentTab, setCurrentTab] = useState<DashboardTab>('overview');
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -48,8 +55,48 @@ export default function ProjectDashboardPage() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
-  // 取得當前專案
-  const currentProject = getProject(projectId);
+  // 1. 取得當前專案資料
+  const fetchCurrentProject = useCallback(async () => {
+    if (!projectId) return;
+    try {
+      const res = await getProjectByIdAction(projectId);
+      if (res.success && res.data) {
+        setCurrentProject(res.data as WeddingProject);
+      } else {
+        setCurrentProject(null);
+      }
+    } catch (err) {
+      console.error('取得專案失敗:', err);
+      setCurrentProject(null);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [projectId]);
+
+  // 2. 取得使用者專案列表（用於 Header 下拉選單切換專案）
+  const fetchUserProjects = useCallback(async () => {
+    if (!user?.id) return;
+    try {
+      const fd = new FormData();
+      fd.append('user_id', user.id);
+      const res = await getProjectsAction(fd);
+      if (res.success && res.datas) {
+        const mapped = (res.datas as DbProject[]).map((row) =>
+          mapDbProjectToFrontend(row, [])
+        );
+        setProjects(mapped);
+      }
+    } catch (err) {
+      console.error('取得專案列表失敗:', err);
+    }
+  }, [user?.id]);
+
+  useEffect(() => {
+    Promise.resolve().then(() => {
+      fetchCurrentProject();
+      fetchUserProjects();
+    });
+  }, [fetchCurrentProject, fetchUserProjects]);
 
   const addToast = (
     title: string,
@@ -70,9 +117,8 @@ export default function ProjectDashboardPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#F9F8F6] flex flex-col items-center justify-center p-6 text-center">
-        <div className="w-8 h-8 border-3 border-[#2D3B36] border-t-transparent rounded-full animate-spin mb-4" />
-        <p className="text-xs text-[#8E8A83]">{t('loading')}</p>
+      <div className="min-h-100 flex flex-col items-center justify-start pt-20 text-center p-6 select-none">
+        <Loading />
       </div>
     );
   }
@@ -130,10 +176,14 @@ export default function ProjectDashboardPage() {
   // 4. 切換發布狀態
   const handleTogglePublish = async () => {
     const nextState = !currentProject.isPublished;
-    await updateProjectConfig(currentProject.id, {
+    const newConfig: InvitationConfig = {
       ...currentProject.invitationConfig,
       isPublished: nextState,
-    });
+    };
+    setCurrentProject((prev) =>
+      prev ? { ...prev, isPublished: nextState, invitationConfig: newConfig } : prev
+    );
+    await updateProjectConfigAction(currentProject.id, newConfig);
     addToast(
       nextState ? t('published') : t('draft'),
       undefined,
@@ -141,31 +191,78 @@ export default function ProjectDashboardPage() {
     );
   };
 
-  // 5. 新增賓客
+  // 5. 更新專案設定 (EditorTab)
+  const handleUpdateConfig = async (newCfg: InvitationConfig) => {
+    setCurrentProject((prev) =>
+      prev
+        ? {
+            ...prev,
+            title: newCfg.title,
+            groomName: newCfg.groomName,
+            brideName: newCfg.brideName,
+            weddingDate: newCfg.weddingDate,
+            weddingVenue: newCfg.weddingVenue,
+            coverPhotoUrl: newCfg.coverPhotoUrl,
+            isPublished: newCfg.isPublished,
+            slug: newCfg.slug,
+            invitationConfig: newCfg,
+          }
+        : prev
+    );
+    await updateProjectConfigAction(currentProject.id, newCfg);
+  };
+
+  // 6. 新增賓客
   const handleAddGuest = async (newGuestData: Omit<Guest, 'id' | 'createdAt'>) => {
     const newGuest: Guest = {
       ...newGuestData,
       id: `gst-${Date.now()}`,
       createdAt: new Date().toISOString().replace('T', ' ').slice(0, 16),
     };
-    await updateProjectGuests(currentProject.id, (prev) => [newGuest, ...prev]);
+    const nextGuests = [newGuest, ...currentProject.guests];
+    setCurrentProject((prev) => (prev ? { ...prev, guests: nextGuests } : prev));
+    await updateProjectGuestsAction(currentProject.id, [newGuest], []);
     addToast(`${t('guestAdded')}：${newGuest.name}`, undefined, 'success');
   };
 
-  // 6. 更新賓客狀態
+  // 7. 更新賓客狀態
   const handleUpdateGuestStatus = async (guestId: string, status: AttendanceStatus) => {
-    await updateProjectGuests(currentProject.id, (prev) =>
-      prev.map((g) => (g.id === guestId ? { ...g, status } : g))
+    const nextGuests = currentProject.guests.map((g) =>
+      g.id === guestId ? { ...g, status } : g
     );
+    const updated = nextGuests.find((g) => g.id === guestId);
+    setCurrentProject((prev) => (prev ? { ...prev, guests: nextGuests } : prev));
+    if (updated) {
+      await updateProjectGuestsAction(currentProject.id, [updated], []);
+    }
     addToast(t('statusUpdated'), undefined, 'info');
   };
 
-  // 7. 刪除賓客
+  // 8. 刪除賓客
   const handleDeleteGuest = async (guestId: string) => {
-    await updateProjectGuests(currentProject.id, (prev) =>
-      prev.filter((g) => g.id !== guestId)
-    );
+    const nextGuests = currentProject.guests.filter((g) => g.id !== guestId);
+    setCurrentProject((prev) => (prev ? { ...prev, guests: nextGuests } : prev));
+    await updateProjectGuestsAction(currentProject.id, [], [guestId]);
     addToast(t('guestDeleted'), undefined, 'info');
+  };
+
+  // 9. 透過彈窗建立專案
+  const handleCreateNewProject = async (newP: WeddingProject) => {
+    if (!user?.id) return;
+    const fd = new FormData();
+    fd.append('user_id', user.id);
+    fd.append('project_name', newP.title);
+    fd.append('slug', newP.slug);
+    fd.append('groom_name', newP.groomName);
+    fd.append('bride_name', newP.brideName);
+    fd.append('wedding_date', newP.weddingDate);
+    fd.append('address', newP.weddingVenue);
+
+    const res = await createProjectAction(fd);
+    setIsCreateModalOpen(false);
+    if (res.success && res.data) {
+      router.push(ROUTES.DASHBOARD_DETAIL((res.data as { id: string }).id));
+    }
   };
 
   return (
@@ -219,7 +316,7 @@ export default function ProjectDashboardPage() {
             {currentTab === 'editor' && (
               <EditorTab
                 config={currentProject.invitationConfig}
-                onUpdateConfig={async (newCfg) => { await updateProjectConfig(currentProject.id, newCfg); }}
+                onUpdateConfig={handleUpdateConfig}
                 onSave={() => addToast(t('editorSaved'), undefined, 'success')}
                 onCopyLink={handleCopyLink}
               />
@@ -251,11 +348,7 @@ export default function ProjectDashboardPage() {
         <CreateProjectModal
           isOpen={isCreateModalOpen}
           onClose={() => setIsCreateModalOpen(false)}
-          onCreate={(newP) => {
-            createProject(newP);
-            setIsCreateModalOpen(false);
-            router.push(ROUTES.DASHBOARD_DETAIL(newP.id));
-          }}
+          onCreate={handleCreateNewProject}
         />
 
         {/* 全域 Toast 通知容器 */}
