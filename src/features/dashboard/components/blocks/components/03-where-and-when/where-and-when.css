@@ -1,0 +1,40 @@
+
+/* Venue image rendering */
+.venue-image-reveal {
+  will-change: clip-path;
+}
+
+.venue-image {
+  will-change: transform;
+  transform-origin: center center;
+}
+
+/* Location marker */
+.venue-marker {
+  will-change: transform;
+}
+
+/* Editorial text */
+.venue-text-reveal {
+  will-change: transform, opacity;
+}
+
+/* Gold divider */
+.venue-divider {
+  background: linear-gradient(
+    to right,
+    transparent,
+    #c7b29a,
+    transparent
+  );
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .venue-image,
+  .venue-marker,
+  .venue-text-reveal {
+    animation: none !important;
+    transform: none !important;
+  }
+}

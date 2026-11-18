@@ -1,0 +1,650 @@
+
+/* =========================================
+   WEDDING GALLERY
+   Editorial / Cinematic / Luxury
+========================================= */
+
+.wedding-gallery {
+  --gallery-bg: #f7f4ee;
+  --gallery-ink: #29251f;
+  --gallery-muted: #8d8378;
+  --gallery-gold: #a78c70;
+
+  position: relative;
+  overflow: hidden;
+  background: var(--gallery-bg);
+  color: var(--gallery-ink);
+  font-family: "DM Sans", sans-serif;
+}
+
+/* -----------------------------------------
+   Intro
+----------------------------------------- */
+
+.gallery-intro {
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 42px 7vw 34px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+
+.gallery-intro__top,
+.gallery-intro__bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  color: var(--gallery-muted);
+}
+
+.gallery-eyebrow {
+  color: var(--gallery-ink);
+  letter-spacing: 0.22em;
+}
+
+.gallery-intro__index {
+  opacity: 0.65;
+}
+
+.gallery-intro__content {
+  display: grid;
+  grid-template-columns: 1fr 260px;
+  align-items: end;
+  gap: 80px;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 80px 0;
+}
+
+.gallery-intro__overline {
+  display: block;
+  margin-bottom: 32px;
+  color: var(--gallery-gold);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+}
+
+.gallery-intro h2 {
+  margin: 0;
+  font-family: "Cormorant Garamond", serif;
+  font-weight: 400;
+  font-size: clamp(72px, 10.5vw, 158px);
+  line-height: 0.82;
+  letter-spacing: -0.055em;
+}
+
+.gallery-intro h2 em {
+  color: var(--gallery-gold);
+  font-weight: 400;
+  padding-left: 0.65em;
+}
+
+.gallery-intro__aside {
+  padding-bottom: 8px;
+}
+
+.gallery-intro__aside p {
+  margin: 0;
+  max-width: 260px;
+  font-size: 12px;
+  line-height: 2;
+  color: #786f65;
+  font-weight: 300;
+}
+
+.gallery-intro__scroll {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 44px;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  color: var(--gallery-ink);
+}
+
+/* -----------------------------------------
+   Horizontal Track
+----------------------------------------- */
+
+.gallery-track {
+  display: flex;
+  align-items: center;
+  gap: clamp(48px, 8vw, 140px);
+  width: max-content;
+  padding: 12vh 10vw 14vh;
+  box-sizing: border-box;
+  will-change: transform;
+}
+
+.gallery-card {
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(300px, 36vw, 560px);
+}
+
+.gallery-card--1 {
+  width: clamp(340px, 45vw, 680px);
+  margin-top: -8vh;
+}
+
+.gallery-card--2 {
+  width: clamp(260px, 30vw, 440px);
+  margin-top: 14vh;
+}
+
+.gallery-card--3 {
+  width: clamp(340px, 40vw, 600px);
+  margin-top: -10vh;
+}
+
+.gallery-card--4 {
+  width: clamp(280px, 33vw, 500px);
+  margin-top: 10vh;
+}
+
+.gallery-card--5 {
+  width: clamp(320px, 38vw, 560px);
+  margin-top: -6vh;
+}
+
+.gallery-card--6 {
+  width: clamp(280px, 34vw, 500px);
+  margin-top: 12vh;
+}
+
+.gallery-card__button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+  text-align: left;
+}
+
+.gallery-card__image-wrap {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: clamp(360px, 58vh, 760px);
+  background: #e6ded3;
+}
+
+.gallery-card--2 .gallery-card__image-wrap {
+  height: clamp(340px, 48vh, 620px);
+}
+
+.gallery-card--4 .gallery-card__image-wrap {
+  height: clamp(300px, 43vh, 560px);
+}
+
+.gallery-card--6 .gallery-card__image-wrap {
+  height: clamp(340px, 50vh, 620px);
+}
+
+.gallery-card__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.05);
+  transition:
+    transform 1.2s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.8s ease;
+  filter: saturate(0.82) sepia(0.06);
+  will-change: transform;
+}
+
+.gallery-card__button:hover .gallery-card__image {
+  transform: scale(1.08);
+  filter: saturate(1) sepia(0);
+}
+
+.gallery-card__open {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 50%;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease,
+    background 0.4s ease;
+}
+
+.gallery-card__button:hover .gallery-card__open,
+.gallery-card__button:focus-visible .gallery-card__open {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.gallery-card__open:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.gallery-card__caption {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-top: 22px;
+}
+
+.gallery-card__category {
+  display: block;
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: var(--gallery-gold);
+  margin-bottom: 8px;
+}
+
+.gallery-card__caption h3 {
+  margin: 0;
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(25px, 3vw, 38px);
+  line-height: 1;
+  font-weight: 400;
+}
+
+.gallery-card__number {
+  padding-top: 2px;
+  font-size: 9px;
+  color: var(--gallery-muted);
+  letter-spacing: 0.15em;
+}
+
+.gallery-card__side-note {
+  position: absolute;
+  top: 0;
+  right: -28px;
+  writing-mode: vertical-rl;
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: var(--gallery-muted);
+}
+
+/* -----------------------------------------
+   Ending Panel
+----------------------------------------- */
+
+.gallery-ending {
+  flex: 0 0 auto;
+  width: clamp(420px, 52vw, 760px);
+  min-height: 50vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 8vw;
+  box-sizing: border-box;
+}
+
+.gallery-ending__eyebrow {
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  color: var(--gallery-gold);
+}
+
+.gallery-ending h3 {
+  margin: 38px 0;
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(70px, 9vw, 132px);
+  line-height: 0.82;
+  font-weight: 400;
+  letter-spacing: -0.05em;
+}
+
+.gallery-ending h3 em {
+  color: var(--gallery-gold);
+  font-weight: 400;
+  padding-left: 0.6em;
+}
+
+.gallery-ending__signature {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--gallery-muted);
+}
+
+/* -----------------------------------------
+   Bottom bar
+----------------------------------------- */
+
+.gallery-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 7vw;
+  border-top: 1px solid rgba(167, 140, 112, 0.2);
+  font-size: 8px;
+  letter-spacing: 0.16em;
+  color: var(--gallery-muted);
+}
+
+.gallery-bottom__center {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* -----------------------------------------
+   Lightbox
+----------------------------------------- */
+
+.gallery-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 28px 5vw 32px;
+  box-sizing: border-box;
+  background: #1d1b18;
+  color: #f7f4ee;
+}
+
+.gallery-lightbox__top,
+.gallery-lightbox__bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.gallery-lightbox__top {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: rgba(247, 244, 238, 0.65);
+}
+
+.gallery-lightbox__close {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid rgba(247, 244, 238, 0.25);
+  border-radius: 50%;
+  background: transparent;
+  color: #f7f4ee;
+  cursor: pointer;
+  transition:
+    background 0.3s ease,
+    transform 0.3s ease;
+}
+
+.gallery-lightbox__close:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: rotate(90deg);
+}
+
+.gallery-lightbox__content {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+}
+
+.gallery-lightbox__image-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: min(78vw, 1250px);
+  height: 100%;
+  min-height: 0;
+}
+
+.gallery-lightbox__image {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.gallery-lightbox__arrow {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(247, 244, 238, 0.25);
+  border-radius: 50%;
+  background: transparent;
+  color: #f7f4ee;
+  cursor: pointer;
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.gallery-lightbox__arrow:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(247, 244, 238, 0.6);
+}
+
+.gallery-lightbox__bottom {
+  padding-top: 24px;
+}
+
+.gallery-lightbox__bottom > div > span {
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: #a78c70;
+}
+
+.gallery-lightbox__bottom h3 {
+  margin: 8px 0 4px;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 36px;
+  font-weight: 400;
+}
+
+.gallery-lightbox__bottom p {
+  margin: 0;
+  font-size: 11px;
+  color: rgba(247, 244, 238, 0.55);
+}
+
+.gallery-lightbox__count {
+  font-size: 12px;
+  letter-spacing: 0.15em;
+}
+
+.gallery-lightbox__count span {
+  color: rgba(247, 244, 238, 0.4);
+  padding: 0 6px;
+}
+
+/* -----------------------------------------
+   Responsive
+----------------------------------------- */
+
+@media (max-width: 767px) {
+  .gallery-intro {
+    min-height: 88svh;
+    padding: 28px 7vw 24px;
+  }
+
+  .gallery-intro__top,
+  .gallery-intro__bottom {
+    font-size: 8px;
+  }
+
+  .gallery-intro__content {
+    grid-template-columns: 1fr;
+    gap: 36px;
+    padding: 60px 0;
+  }
+
+  .gallery-intro__overline {
+    margin-bottom: 24px;
+  }
+
+  .gallery-intro h2 {
+    font-size: clamp(65px, 16vw, 105px);
+  }
+
+  .gallery-intro__aside {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+  }
+
+  .gallery-intro__aside p {
+    font-size: 11px;
+    max-width: 240px;
+  }
+
+  .gallery-intro__scroll {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 0;
+    white-space: nowrap;
+  }
+
+  /* Mobile becomes native horizontal swipe */
+  .gallery-track {
+    width: 100%;
+    padding: 40px 7vw 80px;
+    gap: 32px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .gallery-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .gallery-card {
+    width: 78vw;
+    margin-top: 0;
+    scroll-snap-align: center;
+  }
+
+  .gallery-card--1 {
+    width: 84vw;
+  }
+
+  .gallery-card--2,
+  .gallery-card--4,
+  .gallery-card--6 {
+    width: 72vw;
+  }
+
+  .gallery-card__image-wrap,
+  .gallery-card--2 .gallery-card__image-wrap,
+  .gallery-card--4 .gallery-card__image-wrap,
+  .gallery-card--6 .gallery-card__image-wrap {
+    height: 58vh;
+    min-height: 380px;
+    max-height: 600px;
+  }
+
+  .gallery-card__open {
+    opacity: 1;
+    transform: none;
+    width: 36px;
+    height: 36px;
+  }
+
+  .gallery-card__caption {
+    padding-top: 16px;
+  }
+
+  .gallery-card__caption h3 {
+    font-size: 30px;
+  }
+
+  .gallery-card__side-note {
+    display: none;
+  }
+
+  .gallery-ending {
+    width: 84vw;
+    min-height: 50vh;
+    padding: 0 4vw;
+    scroll-snap-align: center;
+  }
+
+  .gallery-ending h3 {
+    font-size: 78px;
+  }
+
+  .gallery-bottom {
+    padding: 18px 7vw;
+    font-size: 7px;
+  }
+
+  .gallery-bottom__center {
+    display: none;
+  }
+
+  /* Mobile lightbox */
+  .gallery-lightbox {
+    padding: 20px 5vw 26px;
+  }
+
+  .gallery-lightbox__content {
+    gap: 10px;
+  }
+
+  .gallery-lightbox__image-wrap {
+    width: calc(100% - 64px);
+  }
+
+  .gallery-lightbox__arrow {
+    width: 32px;
+    height: 32px;
+  }
+
+  .gallery-lightbox__bottom h3 {
+    font-size: 30px;
+  }
+
+  .gallery-lightbox__bottom p {
+    max-width: 220px;
+    line-height: 1.6;
+  }
+
+  .gallery-lightbox__count {
+    font-size: 10px;
+  }
+}
+
+/* -----------------------------------------
+   Reduced Motion
+----------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-card__image,
+  .gallery-card__open,
+  .gallery-lightbox__close,
+  .gallery-lightbox__arrow {
+    transition: none !important;
+  }
+
+  .gallery-track {
+    transform: none !important;
+  }
+}

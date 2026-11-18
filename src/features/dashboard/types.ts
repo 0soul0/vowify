@@ -1,4 +1,28 @@
-export type AttendanceStatus = 'attending' | 'declined' | 'pending';
+
+// #region Constants
+
+export const DASHBOARD_TABS = {
+  OVERVIEW: "overview",
+  EDITOR: "editor",
+  GUESTS: "guests",
+  SEATING: "seating",
+} as const;
+
+// #endregion
+
+// #region type
+
+export type DashboardTab = (typeof DASHBOARD_TABS)[keyof typeof DASHBOARD_TABS];
+
+export type AttendanceStatus = "attending" | "declined" | "pending";
+
+export type SectionKey =
+  | "cover"
+  | "venue"
+  | "story"
+  | "gallery"
+  | "rsvp"
+  | "audio";
 
 export interface Guest {
   id: string;
@@ -11,7 +35,7 @@ export interface Guest {
   vegetarianCount?: number;
   needBabyChair: boolean;
   babyChairCount?: number;
-  relation: 'groom' | 'bride' | 'mutual' | 'family';
+  relation: "groom" | "bride" | "mutual" | "family";
   tableNumber?: string;
   message?: string;
   createdAt: string;
@@ -45,7 +69,7 @@ export interface InvitationConfig {
   googleMapUrl: string;
   coverPhotoUrl: string;
   coverQuote: string;
-  themeStyle: 'champagne' | 'forest' | 'rose' | 'minimal';
+  themeStyle: "champagne" | "forest" | "rose" | "minimal";
   storyTitle: string;
   storyDescription: string;
   milestones: LoveStoryMilestone[];
@@ -57,6 +81,8 @@ export interface InvitationConfig {
   rsvpNotice: string;
   allowPlusOne: boolean;
   allowBabyChair: boolean;
+  sectionOrder?: SectionKey[];
+  hiddenSections?: SectionKey[];
 }
 
 export interface WeddingProject {
@@ -74,11 +100,12 @@ export interface WeddingProject {
   createdAt: string;
 }
 
-export type DashboardTab = 'overview' | 'editor' | 'guests' | 'seating';
-
 export interface ToastMessage {
   id: string;
   title: string;
   description?: string;
-  type?: 'success' | 'info' | 'error';
+  type?: "success" | "info" | "error";
 }
+
+
+// #endregion

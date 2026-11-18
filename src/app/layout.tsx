@@ -14,12 +14,14 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Vowify | 電子喜帖 SaaS 新人管理後台 (Bride & Groom Dashboard)",
-  description: "極簡奢華的電子喜帖 SaaS 平台，即時視覺化喜帖編輯器、婚禮倒數與 RSVP 賓客名冊 CRM。",
+  description:
+    "極簡奢華的電子喜帖 SaaS 平台，即時視覺化喜帖編輯器、婚禮倒數與 RSVP 賓客名冊 CRM。",
 };
 
 import { I18nProvider } from "@/shared/i18n/I18nContext";
 import { AuthProvider } from "@/shared/context/AuthContext";
 import { ProjectProvider } from "@/shared/context/ProjectContext";
+import { MobileProvider } from "@/shared/context/MobileContext";
 
 export default function RootLayout({
   children,
@@ -32,11 +34,11 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col" suppressHydrationWarning>
+      <body  className="min-h-full flex flex-col">
         <I18nProvider>
-          <AuthProvider>
-            {children}
-          </AuthProvider>
+          <MobileProvider>
+            <AuthProvider>{children}</AuthProvider>
+          </MobileProvider>
         </I18nProvider>
       </body>
     </html>

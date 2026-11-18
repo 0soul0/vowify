@@ -1,0 +1,47 @@
+
+/* Wedding timeline */
+.timeline-progress {
+  transform-origin: top center;
+  will-change: transform;
+}
+
+.timeline-item {
+  position: relative;
+}
+
+.timeline-dot {
+  will-change: transform, opacity;
+}
+
+.timeline-image-reveal {
+  will-change: clip-path;
+}
+
+.timeline-image-inner {
+  will-change: transform;
+}
+
+.timeline-image-inner img {
+  display: block;
+  transition: filter 0.8s ease;
+}
+
+.timeline-image-reveal:hover img {
+  filter: brightness(1.04);
+}
+
+/* Fine editorial details */
+.timeline-content {
+  will-change: transform, opacity;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .timeline-progress,
+  .timeline-dot,
+  .timeline-image-inner,
+  .timeline-content {
+    animation: none !important;
+    transform: none !important;
+  }
+}

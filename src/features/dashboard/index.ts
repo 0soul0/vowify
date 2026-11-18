@@ -4,7 +4,7 @@ export * from './mockData';
 export * from './components/Sidebar';
 export * from './components/Header';
 export * from './components/OverviewTab';
-export * from './components/EditorTab';
+export * from './components/tab/EditorTab';
 export * from './components/GuestsTab';
 export * from './components/SeatingTab';
 export * from './components/Toast';

@@ -1,11 +1,17 @@
 @import "tailwindcss";
 
 
+
 /* ─────────────────────────────────────────────
    Semantic color tokens  (light theme default)
    ───────────────────────────────────────────── */
 :root {
  
+  --bg: #08071100;
+  --text: #f8f2f7;
+  --muted: #aaa1b8;
+  --accent: #d8b4e2;
+
   /*Backgrounds*/
   --c-background: #faf9f5;
   --c-surface:#2d3b36;
@@ -124,23 +130,6 @@
   
 }
 
-/* ─────────────────────────────────────────────
-   Base
-   ───────────────────────────────────────────── */
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(
-    --font-sans,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Roboto,
-    sans-serif
-  );
-  -webkit-font-smoothing: antialiased;
-}
-
 /* Custom chic scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
@@ -158,4 +147,9 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--c-border);
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
 }

@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/rules-of-hooks */
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
@@ -13,7 +14,6 @@ import {
   X,
   Sparkles,
 } from "lucide-react";
-import { AuthGuard } from "@/shared/components/AuthGuard";
 import { useAuth } from "@/shared/context/AuthContext";
 import { useI18n, LanguageSwitcher } from "@/shared/i18n/I18nContext";
 import { UserMenu } from "@/shared/components/UserMenu";
@@ -30,6 +30,7 @@ import { DeleteConfirmModal } from "@/shared/components/DeleteConfirmModal";
 import { CreateProjectSchema } from "@/shared/schemas/projectSchema";
 import { formDataToObject, getErrorMsg } from "@/shared/utils/formHelper";
 import { AuthErrorAlert } from "@/features/auth";
+import TypewriterInvitation from "@/features/dashboard/components/blocks/components/00-invitation/typewriter/TypewriterInvitation";
 
 const ProjectItems = ({
   projects,
@@ -45,7 +46,7 @@ const ProjectItems = ({
   const { t } = useI18n();
   const router = useRouter();
 
-  if (isLoading){
+  if (isLoading) {
     return (
       <div className="min-h-100 flex flex-col items-center justify-start pt-20 text-center p-6 select-none">
         <Loading />
@@ -433,4 +434,52 @@ const DashboardPage = () => {
   );
 };
 
-export default DashboardPage;
+const text = () => {
+  const [isOpeningFinished, setIsOpeningFinished] = useState(false);
+
+  const handleOpeningComplete = useCallback(() => {
+    setIsOpeningFinished(true);
+    console.log("電子喜帖開啟動畫完成，已無縫載入落地頁！");
+  }, []);
+  // #242039   "radial-gradient(ellipse at 50% 45%, #242039 0%, #11101e 45%, #080711 100%)",
+  const getBgStyle = {
+    background:
+      "radial-gradient(ellipse at 50% 45%, #242039 0%, #11101e 45%, #080711 100%)",
+  };
+
+  return (
+    <>
+      {/* <main className="min-h-screen w-full">
+        <WeddingTypewriterLanding />
+      </main> */}
+      <TypewriterInvitation />;
+      {/* <div className="fixed inset-0 z-0" style={getBgStyle} />
+      <GoldGlowSplash
+          onComplete={handleOpeningComplete}
+          details={{
+            monogram: "H & S",
+            isShowBgWatermark: false,
+          }}
+        ></GoldGlowSplash>
+
+        {isOpeningFinished && (
+          <main>
+            <StarryHero type={PHOTO_TYPE.SPHERE} />
+            <div style={{ height: 10, backgroundColor: "green" }}></div>
+            <BrideGroomCI />
+            <div style={{ height: 10, backgroundColor: "green" }}></div>
+            <WhereWhenSection />
+            <div style={{ height: 10, backgroundColor: "green" }}></div>
+            <WeddingTimelineSection />
+            <div style={{ height: 10, backgroundColor: "green" }}></div>
+            <WeddingGallerySection />
+            <div style={{ height: 10, backgroundColor: "green" }}></div>
+            <WeddingRSVPSection />
+            <div style={{ height: 10, backgroundColor: "green" }}></div>
+          </main>
+        )} */}
+    </>
+  );
+};
+
+export default text;

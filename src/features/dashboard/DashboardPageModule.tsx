@@ -4,7 +4,6 @@ import React, { useState, useMemo } from 'react';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { OverviewTab } from './components/OverviewTab';
-import { EditorTab } from './components/EditorTab';
 import { GuestsTab } from './components/GuestsTab';
 import { SeatingTab } from './components/SeatingTab';
 import { ProjectHub } from './components/ProjectHub';
@@ -19,6 +18,7 @@ import {
   ToastMessage,
   AttendanceStatus
 } from './types';
+import EditorTab from './components/tab/EditorTab';
 
 export function DashboardPageModule() {
   // 專案清單與當前選中專案 (預設先在 Hub，需選擇或建立專案才進入 Dashboard)
@@ -266,7 +266,7 @@ export function DashboardPageModule() {
             config={currentProject.invitationConfig}
             daysRemaining={daysRemaining}
             onPreviewClick={handlePreview}
-            onBackToHub={() => setCurrentProjectId(null)}
+            // onBackToHub={() => setCurrentProjectId(null)}
           />
 
           {/* 主要區域 Main Area */}
@@ -301,14 +301,14 @@ export function DashboardPageModule() {
                 />
               )}
 
-              {currentTab === 'editor' && (
+              {/* {currentTab === 'editor' && (
                 <EditorTab
                   config={currentProject.invitationConfig}
                   onUpdateConfig={handleUpdateConfig}
                   onSave={() => addToast('喜帖內容儲存成功', undefined, 'success')}
                   onCopyLink={handleCopyLink}
                 />
-              )}
+              )} */}
 
               {currentTab === 'guests' && (
                 <GuestsTab

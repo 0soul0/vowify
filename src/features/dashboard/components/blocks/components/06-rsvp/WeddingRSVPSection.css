@@ -1,0 +1,721 @@
+
+/* =========================================
+   WEDDING RSVP
+   Luxury Invitation / Editorial
+========================================= */
+
+.wedding-rsvp {
+  --rsvp-bg: #f7f4ee;
+  --rsvp-ink: #302921;
+  --rsvp-muted: #96897c;
+  --rsvp-gold: #a78c70;
+  --rsvp-line: rgba(167, 140, 112, 0.3);
+
+  position: relative;
+  overflow: hidden;
+  background: var(--rsvp-bg);
+  color: var(--rsvp-ink);
+  font-family: "DM Sans", sans-serif;
+  padding: 38px 7vw 28px;
+}
+
+/* -----------------------------------------
+   Background details
+----------------------------------------- */
+
+.rsvp-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.12;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+}
+
+.rsvp-decoration {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(85vw, 1100px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0.22;
+}
+
+.rsvp-decoration span {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(167, 140, 112, 0.2);
+  border-radius: 50%;
+}
+
+.rsvp-decoration span:nth-child(2) {
+  inset: 8%;
+}
+
+.rsvp-decoration span:nth-child(3) {
+  inset: 16%;
+}
+
+/* -----------------------------------------
+   Header
+----------------------------------------- */
+
+.rsvp-header,
+.rsvp-footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  color: var(--rsvp-muted);
+}
+
+.rsvp-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--rsvp-ink);
+}
+
+.rsvp-header__brand svg {
+  color: var(--rsvp-gold);
+}
+
+.rsvp-header__edition {
+  text-align: right;
+}
+
+/* -----------------------------------------
+   Main layout
+----------------------------------------- */
+
+.rsvp-layout {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(60px, 10vw, 160px);
+  max-width: 1320px;
+  min-height: 850px;
+  margin: 0 auto;
+  padding: 100px 0 110px;
+}
+
+/* -----------------------------------------
+   Invitation
+----------------------------------------- */
+
+.rsvp-invitation {
+  position: relative;
+  padding: 20px 0;
+}
+
+.rsvp-overline {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  color: var(--rsvp-gold);
+  margin-bottom: 34px;
+}
+
+.rsvp-invitation h2 {
+  margin: 0;
+  font-family: "Cormorant Garamond", serif;
+  font-weight: 400;
+  font-size: clamp(70px, 8.5vw, 128px);
+  line-height: 0.82;
+  letter-spacing: -0.055em;
+}
+
+.rsvp-invitation h2 em {
+  display: inline-block;
+  padding-left: 0.5em;
+  color: var(--rsvp-gold);
+  font-weight: 400;
+}
+
+.rsvp-invitation__divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 150px;
+  margin: 38px 0 28px;
+  color: var(--rsvp-gold);
+}
+
+.rsvp-invitation__divider span {
+  flex: 1;
+  height: 1px;
+  background: var(--rsvp-line);
+}
+
+.rsvp-invitation__description {
+  max-width: 350px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 2.1;
+  font-weight: 300;
+  color: #756a5f;
+}
+
+.rsvp-invitation__details {
+  margin-top: 44px;
+}
+
+.rsvp-invitation__details > span {
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: var(--rsvp-gold);
+}
+
+.rsvp-invitation__details p {
+  margin: 12px 0 0;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 25px;
+  line-height: 1.3;
+}
+
+.rsvp-invitation__signature {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 50px;
+}
+
+.rsvp-invitation__signature span {
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: 18px;
+  color: var(--rsvp-muted);
+}
+
+.rsvp-invitation__signature strong {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 35px;
+  font-weight: 400;
+  color: var(--rsvp-ink);
+}
+
+/* Decorative seal */
+
+.rsvp-stamp {
+  position: absolute;
+  right: 8%;
+  bottom: 0;
+  width: 82px;
+  height: 82px;
+  border: 1px solid var(--rsvp-line);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  color: var(--rsvp-gold);
+  transform: rotate(-12deg);
+}
+
+.rsvp-stamp span {
+  font-size: 6px;
+  letter-spacing: 0.2em;
+}
+
+/* -----------------------------------------
+   Form
+----------------------------------------- */
+
+.rsvp-form-area {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.rsvp-form {
+  width: 100%;
+}
+
+.rsvp-form__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.rsvp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  min-width: 0;
+}
+
+.rsvp-field label,
+.rsvp-attendance legend {
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: var(--rsvp-muted);
+  font-weight: 400;
+}
+
+.rsvp-field label span,
+.rsvp-attendance legend span {
+  color: var(--rsvp-gold);
+}
+
+.rsvp-field input,
+.rsvp-field select,
+.rsvp-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 0;
+  border-bottom: 1px solid var(--rsvp-line);
+  border-radius: 0;
+  outline: none;
+  padding: 13px 0;
+  background: transparent;
+  color: var(--rsvp-ink);
+  font-family: "DM Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 300;
+  transition:
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+.rsvp-field input::placeholder,
+.rsvp-field textarea::placeholder {
+  color: #b2a69a;
+  font-weight: 300;
+}
+
+.rsvp-field input:focus,
+.rsvp-field select:focus,
+.rsvp-field textarea:focus {
+  border-color: var(--rsvp-gold);
+  box-shadow: 0 1px 0 var(--rsvp-gold);
+}
+
+.rsvp-field select {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 12 12' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' fill='none' stroke='%23A78C70' stroke-width='1'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 2px center;
+}
+
+.rsvp-field select:invalid {
+  color: #b2a69a;
+}
+
+.rsvp-field select option {
+  color: var(--rsvp-ink);
+  background: var(--rsvp-bg);
+}
+
+.rsvp-field textarea {
+  resize: vertical;
+  min-height: 70px;
+  line-height: 1.8;
+}
+
+/* -----------------------------------------
+   Attendance
+----------------------------------------- */
+
+.rsvp-attendance {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.rsvp-attendance legend {
+  margin-bottom: 18px;
+  padding: 0;
+}
+
+.rsvp-attendance__options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.rsvp-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 12px;
+  border: 1px solid var(--rsvp-line);
+  background: transparent;
+  color: #807569;
+  font-family: "DM Sans", sans-serif;
+  font-size: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.35s ease,
+    background 0.35s ease,
+    color 0.35s ease;
+}
+
+.rsvp-choice:hover {
+  border-color: var(--rsvp-gold);
+}
+
+.rsvp-choice.is-selected {
+  border-color: var(--rsvp-gold);
+  background: rgba(167, 140, 112, 0.06);
+  color: var(--rsvp-ink);
+}
+
+.rsvp-choice__icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border: 1px solid var(--rsvp-line);
+  border-radius: 50%;
+  color: var(--rsvp-gold);
+  transition:
+    border-color 0.3s ease,
+    background 0.3s ease;
+}
+
+.rsvp-choice.is-selected .rsvp-choice__icon {
+  border-color: var(--rsvp-gold);
+}
+
+/* -----------------------------------------
+   Conditional fields
+----------------------------------------- */
+
+.rsvp-conditional {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  overflow: hidden;
+}
+
+/* -----------------------------------------
+   Error
+----------------------------------------- */
+
+.rsvp-error {
+  margin: -12px 0 0;
+  color: #9d5c4b;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* -----------------------------------------
+   Submit
+----------------------------------------- */
+
+.rsvp-submit {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 19px 0;
+  border: 0;
+  border-bottom: 1px solid var(--rsvp-gold);
+  background: transparent;
+  color: var(--rsvp-ink);
+  font-family: "DM Sans", sans-serif;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  cursor: pointer;
+  overflow: hidden;
+  transition: color 0.4s ease;
+}
+
+.rsvp-submit::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--rsvp-gold);
+  transform: translateY(100%);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: -1;
+}
+
+.rsvp-submit:hover::before,
+.rsvp-submit:focus-visible::before {
+  transform: translateY(0);
+}
+
+.rsvp-submit:hover,
+.rsvp-submit:focus-visible {
+  color: #fff;
+}
+
+.rsvp-submit:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.rsvp-submit__icon {
+  display: grid;
+  place-items: center;
+  transition: transform 0.4s ease;
+}
+
+.rsvp-submit:hover .rsvp-submit__icon {
+  transform: translateX(5px);
+}
+
+.rsvp-form__footnote {
+  margin: 15px 0 0;
+  text-align: right;
+  font-size: 7px;
+  letter-spacing: 0.15em;
+  color: var(--rsvp-muted);
+}
+
+/* -----------------------------------------
+   Success
+----------------------------------------- */
+
+.rsvp-success {
+  min-height: 550px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.rsvp-success__icon {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border: 1px solid var(--rsvp-line);
+  border-radius: 50%;
+  color: var(--rsvp-gold);
+  margin-bottom: 30px;
+}
+
+.rsvp-success__eyebrow {
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: var(--rsvp-gold);
+}
+
+.rsvp-success h3 {
+  margin: 25px 0;
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(55px, 7vw, 88px);
+  font-weight: 400;
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+}
+
+.rsvp-success h3 em {
+  color: var(--rsvp-gold);
+  font-weight: 400;
+}
+
+.rsvp-success__divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 120px;
+  margin: 12px 0 24px;
+  color: var(--rsvp-gold);
+}
+
+.rsvp-success__divider span {
+  flex: 1;
+  height: 1px;
+  background: var(--rsvp-line);
+}
+
+.rsvp-success > p {
+  max-width: 350px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 2;
+  color: #756a5f;
+}
+
+.rsvp-success__signature {
+  margin-top: 36px;
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  color: var(--rsvp-gold);
+}
+
+.rsvp-success__edit {
+  margin-top: 40px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--rsvp-line);
+  background: transparent;
+  color: var(--rsvp-muted);
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.rsvp-success__edit:hover {
+  color: var(--rsvp-ink);
+}
+
+/* -----------------------------------------
+   Footer
+----------------------------------------- */
+
+.rsvp-footer {
+  border-top: 1px solid var(--rsvp-line);
+  padding-top: 24px;
+}
+
+.rsvp-footer__center {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--rsvp-gold);
+}
+
+/* -----------------------------------------
+   Responsive
+----------------------------------------- */
+
+@media (max-width: 900px) {
+  .rsvp-layout {
+    grid-template-columns: 1fr;
+    gap: 80px;
+    min-height: auto;
+    padding: 90px 0;
+  }
+
+  .rsvp-invitation h2 {
+    font-size: clamp(80px, 14vw, 120px);
+  }
+
+  .rsvp-invitation__description {
+    max-width: 420px;
+  }
+
+  .rsvp-stamp {
+    right: 10%;
+    bottom: -10px;
+  }
+
+  .rsvp-form-area {
+    max-width: 620px;
+  }
+
+  .rsvp-success {
+    min-height: 400px;
+  }
+}
+
+@media (max-width: 600px) {
+  .wedding-rsvp {
+    padding: 26px 7vw 24px;
+  }
+
+  .rsvp-header,
+  .rsvp-footer {
+    font-size: 7px;
+    letter-spacing: 0.12em;
+  }
+
+  .rsvp-header__edition {
+    max-width: 120px;
+  }
+
+  .rsvp-layout {
+    gap: 65px;
+    padding: 75px 0;
+  }
+
+  .rsvp-overline {
+    font-size: 8px;
+    margin-bottom: 28px;
+  }
+
+  .rsvp-invitation h2 {
+    font-size: clamp(72px, 17vw, 100px);
+  }
+
+  .rsvp-invitation__description {
+    font-size: 11px;
+  }
+
+  .rsvp-invitation__details {
+    margin-top: 35px;
+  }
+
+  .rsvp-invitation__signature {
+    margin-top: 35px;
+  }
+
+  .rsvp-stamp {
+    width: 65px;
+    height: 65px;
+    right: 0;
+    bottom: -5px;
+  }
+
+  .rsvp-stamp span {
+    font-size: 5px;
+  }
+
+  .rsvp-form__fields {
+    gap: 27px;
+  }
+
+  .rsvp-attendance__options {
+    grid-template-columns: 1fr;
+  }
+
+  .rsvp-choice {
+    padding: 15px;
+  }
+
+  .rsvp-success {
+    min-height: 420px;
+  }
+
+  .rsvp-success h3 {
+    font-size: 68px;
+  }
+
+  .rsvp-footer {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .rsvp-footer__center {
+    order: -1;
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* -----------------------------------------
+   Reduced Motion
+----------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .rsvp-field input,
+  .rsvp-field select,
+  .rsvp-field textarea,
+  .rsvp-choice,
+  .rsvp-submit,
+  .rsvp-submit::before,
+  .rsvp-submit__icon,
+  .rsvp-success__edit {
+    transition: none !important;
+  }
+}

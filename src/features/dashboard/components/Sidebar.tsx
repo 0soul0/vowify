@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import { useState } from 'react';
 import {
   LayoutDashboard,
   Palette,
@@ -12,10 +12,9 @@ import {
   ChevronRight,
   LogOut,
   CalendarDays,
-  FolderHeart,
   X
 } from 'lucide-react';
-import { DashboardTab, InvitationConfig } from '../types';
+import { DASHBOARD_TABS, DashboardTab, InvitationConfig } from '../types';
 import { useI18n } from '../../../shared/i18n/I18nContext';
 import { useAuth } from '@/shared/context/AuthContext';
 import { LogoutModal } from '@/shared/components/LogoutModal';
@@ -26,7 +25,7 @@ interface SidebarProps {
   config: InvitationConfig;
   daysRemaining: number;
   onPreviewClick: () => void;
-  onBackToHub?: () => void;
+   onBackToHub?: () => void;
   isOpenOnMobile?: boolean;
   onCloseMobile?: () => void;
 }
@@ -37,40 +36,40 @@ export function Sidebar({
   config,
   daysRemaining,
   onPreviewClick,
-  onBackToHub,
+    onBackToHub,
   isOpenOnMobile,
   onCloseMobile,
 }: SidebarProps) {
   const { t } = useI18n();
   const { user, logout } = useAuth();
-  const [showLogoutModal, setShowLogoutModal] = React.useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
 
   const navItems = [
     {
-      id: 'overview' as DashboardTab,
+      id: DASHBOARD_TABS.OVERVIEW,
       label: t('overview'),
       subLabel: 'Overview & Analytics',
       icon: LayoutDashboard,
     },
     {
-      id: 'editor' as DashboardTab,
+      id: DASHBOARD_TABS.EDITOR,
       label: t('editor'),
       subLabel: 'Visual Builder',
       icon: Palette,
-      badge: t('liveBadge'),
+      // badge: t('liveBadge'),
     },
     {
-      id: 'guests' as DashboardTab,
+      id: DASHBOARD_TABS.GUESTS,
       label: t('guests'),
       subLabel: 'Guest CRM',
       icon: Users2,
     },
     {
-      id: 'seating' as DashboardTab,
+      id: DASHBOARD_TABS.SEATING,
       label: t('seating'),
       subLabel: 'Seating Planner',
       icon: Grid2X2,
-      badge: 'Beta',
+      // badge: 'Beta',
     },
   ];
 
@@ -79,9 +78,10 @@ export function Sidebar({
     if (onCloseMobile) onCloseMobile();
   };
 
+
   const handleBackToHub = () => {
-    if (onCloseMobile) onCloseMobile();
-    if (onBackToHub) onBackToHub();
+    // if (onCloseMobile) onCloseMobile();
+    // if (onBackToHub) onBackToHub();
   };
 
   const renderContent = () => (
@@ -122,19 +122,20 @@ export function Sidebar({
             </div>
           </div>
 
-          {/* Back to Projects Hub */}
-          {onBackToHub && (
+                    {/* Back to Projects Hub */}
+          {false && (
             <button
               onClick={handleBackToHub}
               className="mt-3 w-full flex items-center justify-between px-3 py-2 rounded-xl bg-white border border-[#E8E5DF] hover:border-[#C5A880] text-xs font-medium text-[#2D3B36] transition-colors shadow-2xs"
             >
-              <span className="flex items-center gap-2">
+              {/* <span className="flex items-center gap-2">
                 <FolderHeart className="w-3.5 h-3.5 text-[#C5A880]" />
                 {t('allProjects')}
               </span>
-              <ChevronRight className="w-3.5 h-3.5 text-stone-400" />
+              <ChevronRight className="w-3.5 h-3.5 text-stone-400" /> */}
             </button>
           )}
+
         </div>
 
         {/* Navigation Tabs */}
