@@ -30,6 +30,14 @@ import { DeleteConfirmModal } from "@/shared/components/DeleteConfirmModal";
 import { CreateProjectSchema } from "@/shared/schemas/projectSchema";
 import { formDataToObject, getErrorMsg } from "@/shared/utils/formHelper";
 import { AuthErrorAlert } from "@/features/auth";
+import VintageGalleryMagnifier from "@/features/dashboard/components/blocks/components/05-gallery/vintage/VintageGalleryMagnifier";
+import VintageGoogleMap from "@/features/dashboard/components/blocks/components/03-where-and-when/google-map/GoogleMap";
+import { title } from "process";
+import AgedRelicMap from "@/features/dashboard/components/blocks/components/03-where-and-when/google-map/GoogleMap";
+import PolaroidBoardMap from "@/features/dashboard/components/blocks/components/03-where-and-when/google-map/GoogleMap";
+import { VintageScheduleModule } from "@/features/dashboard/components/blocks/components/04-timeline/schedule/VintageScheduleModule";
+import VintageWeddingFrame from "@/features/dashboard/components/blocks/components/01-hero-section/vintage/VintageWeddingHero";
+import { RsvpCardModule } from "@/features/dashboard/components/blocks/components/06-rsvp/wax-seal/RsvpCardModule";
 import TypewriterInvitation from "@/features/dashboard/components/blocks/components/00-invitation/typewriter/TypewriterInvitation";
 
 const ProjectItems = ({
@@ -449,35 +457,34 @@ const text = () => {
 
   return (
     <>
-      {/* <main className="min-h-screen w-full">
-        <WeddingTypewriterLanding />
-      </main> */}
-      <TypewriterInvitation />;
-      {/* <div className="fixed inset-0 z-0" style={getBgStyle} />
-      <GoldGlowSplash
-          onComplete={handleOpeningComplete}
-          details={{
-            monogram: "H & S",
-            isShowBgWatermark: false,
+      <main className="min-h-screen w-full">
+        <TypewriterInvitation />;
+        <VintageWeddingFrame
+          photoUrl="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&q=80&w=1200"
+          altText="復古婚禮紀念照"
+        />
+        <VintageScheduleModule
+          weddingSlug="lin-chen-2024"
+          theme="parchment"
+          enableTypewriter={true}
+          onRsvpSuccess={(guestName: any) => {
+            console.log(`賓客 ${guestName} 已完成回覆`);
           }}
-        ></GoldGlowSplash>
+        />
+        <PolaroidBoardMap
+          query="台北市大同區迪化街一段"
+          caption="大稻埕 · 舊日相聚之地"
+          subCaption="ARCHIVE · 01"
+          zoom={16}
+        />
+        <VintageGalleryMagnifier
+          title="GALLERY"
+          magnification={2.1}
+          lensSize={260}
+        />
 
-        {isOpeningFinished && (
-          <main>
-            <StarryHero type={PHOTO_TYPE.SPHERE} />
-            <div style={{ height: 10, backgroundColor: "green" }}></div>
-            <BrideGroomCI />
-            <div style={{ height: 10, backgroundColor: "green" }}></div>
-            <WhereWhenSection />
-            <div style={{ height: 10, backgroundColor: "green" }}></div>
-            <WeddingTimelineSection />
-            <div style={{ height: 10, backgroundColor: "green" }}></div>
-            <WeddingGallerySection />
-            <div style={{ height: 10, backgroundColor: "green" }}></div>
-            <WeddingRSVPSection />
-            <div style={{ height: 10, backgroundColor: "green" }}></div>
-          </main>
-        )} */}
+       <RsvpCardModule />
+      </main>
     </>
   );
 };
