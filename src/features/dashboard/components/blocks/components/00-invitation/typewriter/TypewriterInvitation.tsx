@@ -1,26 +1,27 @@
 // components/TypewriterInvitation.tsx
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  Volume2,
-  VolumeX,
-  ChevronDown,
-  Calendar,
-  MapPin,
-} from "lucide-react";
+import { Volume2, VolumeX, ChevronDown, Calendar, MapPin } from "lucide-react";
 import { soundEngine } from "./typewriterAudio";
 import { seededRandom } from "three/src/math/MathUtils.js";
+import {
+  InvaitationStage,
+  INVITATION_STATUS,
+  InvitationPros,
+} from "../invitation.type";
+import React from "react";
+import { HeroConfig } from "../../01-hero-section/hero.type";
 
-const INVITATION_TYPING_LINES = [
-  "TOGETHER WITH THEIR FAMILIES",
-  "陳子軒 · Liam",
-  "&",
-  "林語嫣 · Chloe",
-  "2026 . 11 . 28  |  SAT 17:30",
-  "台北文華東方酒店 · 大宴會廳",
-];
+// const INVITATION_TYPING_LINES = [
+//   "TOGETHER WITH THEIR FAMILIES",
+//   "陳子軒 · Liam",
+//   "&",
+//   "林語嫣 · Chloe",
+//   "2026 . 11 . 28  |  SAT 17:30",
+//   "台北文華東方酒店 · 大宴會廳",
+// ];
 
 const KEYBOARD_ROWS = [
   ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
@@ -35,25 +36,55 @@ type windowSize = {
   height: number;
 };
 
-export default function TypewriterInvitation({ onComplete }: { onComplete?: () => void }) {
-  const [stage, setStage] = useState<AnimationStage>("IDLE");
+export default function TypewriterInvitation({
+  invitationConfig,
+  heroConfig,
+  children,
+}: InvitationPros & { children?: React.ReactNode }) {
+  const { onComplete } = invitationConfig;
+  const [stage, setStage] = useState<InvaitationStage>(INVITATION_STATUS.IDLE);
   const [muted, setMuted] = useState(false);
-  const [typedLines, setTypedLines] = useState<string[]>([""]);
+  const [typedLines, setTypedLines] = useState<string[][]>([]);
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const [carriageOffset, setCarriageOffset] = useState(0);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const [windowSize, setWindowSize] = useState<windowSize>({
-    width: typeof window !== "undefined" ? window.innerWidth : 1200,
-    height: typeof window !== "undefined" ? window.innerHeight : 800,
+    width: 1200,
+    height: 800,
   });
 
+  const messageTextSize = heroConfig.invitationMessageTextSize || 18;
+  // 精確對齊手機版文字排版寬度（18px 字級時每行剛好 16 字，維持 3 行對稱排版）
+  const charsPerLine = Math.max(8, Math.floor(290 / messageTextSize));
+
+  const segments = useMemo(() => {
+    if (!heroConfig.invitationMessage) return [];
+    const regex = new RegExp(`.{1,${charsPerLine}}`, "g");
+    return heroConfig.invitationMessage.match(regex) ?? [];
+  }, [heroConfig.invitationMessage, charsPerLine]);
+
+  const INVITATION_TYPING_LINES: [string, string | number][] = [
+    [
+      `${heroConfig.displayCouple} `,
+      heroConfig.displayCoupleTextSize.toString(),
+    ],
+    ...segments.map(
+      (seg) =>
+        [seg, heroConfig.invitationMessageTextSize.toString()] as [
+          string,
+          string | number,
+        ],
+    ),
+  ];
+
   const handleStart = () => {
-    if (stage !== "IDLE") return;
+    if (stage !== INVITATION_STATUS.IDLE) return;
     if (!muted) {
       soundEngine.init();
       soundEngine.playKeystroke();
     }
-    setStage("START");
+    setTypedLines([["", String(INVITATION_TYPING_LINES[0]?.[1] ?? 14)]]);
+    setStage(INVITATION_STATUS.START);
   };
 
   const handleResize = () => {
@@ -76,10 +107,9 @@ export default function TypewriterInvitation({ onComplete }: { onComplete?: () =
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-
   // 打字時序控制
   useEffect(() => {
-    if (stage !== "START") return;
+    if (stage !== INVITATION_STATUS.START) return;
 
     let lineIdx = 0;
     let charIdx = 0;
@@ -89,15 +119,15 @@ export default function TypewriterInvitation({ onComplete }: { onComplete?: () =
         setActiveKey(null);
         setTimeout(() => {
           if (!muted) soundEngine.playCarriageReturn();
-          setStage("TRANSITIONING");
+          setStage(INVITATION_STATUS.TRANSITIONING);
         }, 250);
         return;
       }
 
       const currentLine = INVITATION_TYPING_LINES[lineIdx];
 
-      if (charIdx < currentLine.length) {
-        const char = currentLine[charIdx];
+      if (charIdx < currentLine[0].length) {
+        const char = currentLine[0][charIdx];
         const upperChar = char.toUpperCase();
 
         setActiveKey(/[A-Z]/.test(upperChar) ? upperChar : "SPACE");
@@ -108,8 +138,12 @@ export default function TypewriterInvitation({ onComplete }: { onComplete?: () =
         }
 
         setTypedLines((prev) => {
-          const updated = [...prev];
-          updated[lineIdx] = currentLine.slice(0, charIdx + 1);
+          const updated = prev.map((item) => [...item]);
+          if (!updated[lineIdx]) {
+            updated[lineIdx] = ["", String(currentLine[1])];
+          }
+          updated[lineIdx][0] = currentLine[0].slice(0, charIdx + 1);
+          updated[lineIdx][1] = String(currentLine[1]);
           return updated;
         });
 
@@ -125,7 +159,16 @@ export default function TypewriterInvitation({ onComplete }: { onComplete?: () =
         charIdx = 0;
 
         if (lineIdx < INVITATION_TYPING_LINES.length) {
-          setTypedLines((prev) => [...prev, ""]);
+          setTypedLines((prev) => {
+            const updated = prev.map((item) => [...item]);
+            if (!updated[lineIdx]) {
+              updated[lineIdx] = [
+                "",
+                String(INVITATION_TYPING_LINES[lineIdx][1]),
+              ];
+            }
+            return updated;
+          });
           timerRef.current = setTimeout(typeNextChar, 260);
         } else {
           timerRef.current = setTimeout(typeNextChar, 120);
@@ -140,34 +183,57 @@ export default function TypewriterInvitation({ onComplete }: { onComplete?: () =
     };
   }, [stage, muted]);
 
+  const typedHeroConfig = useMemo<HeroConfig | undefined>(() => {
+    if (stage === INVITATION_STATUS.IDLE) return undefined;
+
+    const [displayCoupleLine, ...messageLines] = typedLines;
+    const displayCouple = displayCoupleLine?.[0] ?? "";
+    const invitationMessage = messageLines
+      .map((line) => line?.[0] ?? "")
+      .join("\n");
+
+    return {
+      ...heroConfig,
+      displayCouple,
+      invitationMessage,
+    };
+  }, [stage, typedLines, heroConfig]);
+
   // 展開動畫結束後切換為 COMPLETED 並通知外層順暢切換到落地頁
   useEffect(() => {
-    if (stage === "TRANSITIONING") {
+    if (stage === INVITATION_STATUS.TRANSITIONING) {
       const timer = setTimeout(() => {
-        setStage("COMPLETED");
+        setStage(INVITATION_STATUS.COMPLETED);
         onComplete?.();
       }, 1250);
       return () => clearTimeout(timer);
     }
   }, [stage, onComplete]);
 
-  const getLineStyle = (index: number) => {
-    switch (index) {
-      case 0:
-        return "text-[9px] sm:text-xs tracking-[0.24em] sm:tracking-[0.3em] uppercase text-[#7E5B34] font-bold mb-1.5 sm:mb-2.5";
-      case 1:
-      case 3:
-        return "text-[18px] sm:text-[32px] font-bold tracking-[0.05em] text-[#261A14] leading-snug";
-      case 2:
-        return "text-sm sm:text-xl italic text-[#9A743B] my-0.5";
-      case 4:
-        return "text-[11px] sm:text-[13px] tracking-[0.14em] sm:tracking-[0.18em] font-bold text-[#6E4E2B] mt-2.5 sm:mt-3.5 pt-2 border-t border-[#C9B496]/60 w-full";
-      case 5:
-        return "text-[10px] sm:text-xs tracking-[0.12em] text-[#6B5749] mt-0.5";
-      default:
-        return "";
+  const enhancedChildren = React.Children.map(children, (child) => {
+    if (
+      React.isValidElement<{
+        heroConfig?: HeroConfig;
+        isPreview: boolean;
+      }>(child)
+    ) {
+      return React.cloneElement(child, {
+        heroConfig: typedHeroConfig,
+        isPreview: true,
+      });
     }
-  };
+    return child;
+  });
+
+  const totalLineVh = typedLines.reduce((sum, line) => {
+    const rawFontSize = Number(line?.[1]);
+    const fontSize =
+      Number.isFinite(rawFontSize) && rawFontSize > 0 ? rawFontSize : 14;
+    const perLineVh = fontSize * (3 / 14);
+    return sum + perLineVh;
+  }, 0);
+
+  const activeY = `calc(22vh - ${totalLineVh.toFixed(2)}vh)`;
 
   return (
     <div className="relative w-full min-h-screen overflow-x-hidden overflow-y-auto bg-[#120D09] text-[#2C221A] select-none font-serif flex items-center justify-center">
@@ -221,7 +287,7 @@ export default function TypewriterInvitation({ onComplete }: { onComplete?: () =
       </button>
 
       {/* 暖調書房背景 */}
-      {stage !== "COMPLETED" && (
+      {stage !== INVITATION_STATUS.COMPLETED && (
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
@@ -239,7 +305,8 @@ export default function TypewriterInvitation({ onComplete }: { onComplete?: () =
         <motion.div
           initial={{ scale: 0.7 }}
           animate={
-            stage === "COMPLETED" || stage === "TRANSITIONING"
+            stage === INVITATION_STATUS.COMPLETED ||
+            stage === INVITATION_STATUS.TRANSITIONING
               ? {
                   scale: 1,
                 }
@@ -253,7 +320,7 @@ export default function TypewriterInvitation({ onComplete }: { onComplete?: () =
           }}
           style={{ transformOrigin: "50% 40%" }}
           className={`flex flex-col items-center transform-gpu ${
-            stage === "COMPLETED"
+            stage === INVITATION_STATUS.COMPLETED
               ? "fixed inset-0 z-40 overflow-y-auto"
               : "relative z-20 w-full max-w-4xl"
           }`}
@@ -266,7 +333,8 @@ export default function TypewriterInvitation({ onComplete }: { onComplete?: () =
               y: "calc(20vh)",
             }}
             animate={
-              stage === "COMPLETED" || stage === "TRANSITIONING"
+              stage === INVITATION_STATUS.COMPLETED ||
+              stage === INVITATION_STATUS.TRANSITIONING
                 ? {
                     height: "100vh",
                     width: "100vw",
@@ -276,7 +344,7 @@ export default function TypewriterInvitation({ onComplete }: { onComplete?: () =
                     height: `${windowSize.height * 0.8}px`,
                     width: `${windowSize.height * 0.7}px`,
                     //  y: "15vh",
-                    y: `calc(22vh - ${typedLines.length * 3}vh)`,
+                    y: activeY,
                   }
             }
             transition={{
@@ -285,73 +353,33 @@ export default function TypewriterInvitation({ onComplete }: { onComplete?: () =
             }}
             style={{
               transformOrigin: "50% 40%",
-              backgroundColor: "var(--paper-bg)",
-              backgroundImage: `
-                radial-gradient(circle at 50% 35%, rgba(254, 250, 240, 0.85) 0%, rgba(217, 201, 168, 0.85) 60%, rgba(190, 168, 130, 0.95) 100%),
-                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65 0.75' numOctaves='4' seed='8' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23FDF8EE' surfaceScale='0.8'%3E%3CfeDistantLight azimuth='45' elevation='70'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0 0 0.95 0 0 0 0 0 0.85 0 0 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23p)' opacity='1'/%3E%3C/svg%3E")
-              `,
+              // backgroundColor: "var(--paper-bg)",
+              // backgroundImage: `
+              //   radial-gradient(circle at 50% 35%, rgba(254, 250, 240, 0.85) 0%, rgba(217, 201, 168, 0.85) 60%, rgba(190, 168, 130, 0.95) 100%),
+              //   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65 0.75' numOctaves='4' seed='8' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23FDF8EE' surfaceScale='0.8'%3E%3CfeDistantLight azimuth='45' elevation='70'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0 0 0.95 0 0 0 0 0 0.85 0 0 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23p)' opacity='1'/%3E%3C/svg%3E")
+              // `,
               backgroundSize: "auto, 300px 300px",
               backgroundBlendMode: "normal, multiply",
             }}
             className="relative flex flex-col items-center overflow-hidden transform-gpu shadow-2xl justify-center text-center rounded-sm"
           >
             {/* 棉紙纖維微粒層 */}
-            {stage !== "TRANSITIONING" && (
+            {stage !== INVITATION_STATUS.TRANSITIONING && (
               <div
                 style={{ filter: "url(#luxury-cotton-paper)" }}
                 className="absolute inset-0 w-full h-full opacity-80 mix-blend-multiply pointer-events-none"
               />
             )}
-
             {/* 信紙文字（排版與字體完全對齊 VintageWeddingFrame 古典信箋） */}
-            <div className="relative z-10 w-full h-full flex flex-col justify-center items-center px-4 sm:px-8">
-              <div
-                className="relative w-full max-w-[380px] sm:max-w-md rounded-xl bg-[#FBF7F0]/90 backdrop-blur-md border border-[#C6B090]/85 px-4 py-5 sm:px-8 sm:py-7 shadow-[0_10px_28px_rgba(46,31,18,0.08)]"
-                style={{
-                  fontFamily:
-                    '"Courier Prime", "Courier New", var(--font-serif-tc), Georgia, serif',
-                  backgroundImage: `
-                    radial-gradient(circle at 10% 10%, rgba(168, 130, 70, 0.08) 0%, transparent 35%),
-                    radial-gradient(circle at 90% 90%, rgba(120, 88, 50, 0.08) 0%, transparent 40%)
-                  `,
-                }}
-              >
-                {/* 古董信箋雙層細框線 */}
-                <div className="pointer-events-none absolute inset-2 sm:inset-2.5 rounded-lg border border-[#B89456]/35" />
-
-                {/* 四角復古小花押字角飾 */}
-                <span className="pointer-events-none absolute top-3 left-3 text-[10px] text-[#9A743B]/70">
-                  ✦
-                </span>
-                <span className="pointer-events-none absolute top-3 right-3 text-[10px] text-[#9A743B]/70">
-                  ✦
-                </span>
-                <span className="pointer-events-none absolute bottom-3 left-3 text-[10px] text-[#9A743B]/70">
-                  ✦
-                </span>
-                <span className="pointer-events-none absolute bottom-3 right-3 text-[10px] text-[#9A743B]/70">
-                  ✦
-                </span>
-
-                <div className="w-full flex flex-col items-center justify-center text-center">
-                  {typedLines.map((line, i) => (
-                    <p
-                      key={i}
-                      className={`min-h-[16px] sm:min-h-[22px] ${getLineStyle(i)}`}
-                    >
-                      {line}
-                      {stage === "START" && i === typedLines.length - 1 && (
-                        <span className="inline-block w-[2px] h-3.5 sm:h-5 ml-1 bg-[#523F2E] animate-pulse align-middle" />
-                      )}
-                    </p>
-                  ))}
-                </div>
+            <div className="relative z-10 w-full h-dvh overflow-hidden flex flex-col justify-start items-center">
+              <div className="w-full flex flex-col items-center text-center origin-top ">
+                {enhancedChildren}
               </div>
             </div>
           </motion.div>
 
           {/* ================= 2. 打字機本體 (滑架與機身無縫貼合且各佔一半高度) ================= */}
-          {stage !== "COMPLETED" && (
+          {stage !== INVITATION_STATUS.COMPLETED && (
             <motion.div
               initial={{
                 height: `${windowSize.height * 0.7 * 1.2 * 0.75}px`,
@@ -361,7 +389,7 @@ export default function TypewriterInvitation({ onComplete }: { onComplete?: () =
               }}
               onClick={handleStart}
               animate={
-                stage === "TRANSITIONING"
+                stage === INVITATION_STATUS.TRANSITIONING
                   ? {
                       height: `${windowSize.height * 0.7 * 1.2 * 0.75 * 1.25}px`,
                       width: `${windowSize.height * 0.7 * 1.2 * 1.25}px`,
@@ -379,7 +407,7 @@ export default function TypewriterInvitation({ onComplete }: { onComplete?: () =
               }
               transition={{ duration: 3, ease: [0.22, 1, 0.36, 1] }}
               className={`absolute z-35 flex flex-col items-center justify-center origin-top  ${
-                stage === "IDLE"
+                stage === INVITATION_STATUS.IDLE
                   ? "cursor-pointer group"
                   : "pointer-events-none"
               }`}
@@ -527,23 +555,33 @@ export default function TypewriterInvitation({ onComplete }: { onComplete?: () =
                 </div>
 
                 {/* 單次點擊啟動遮罩 */}
-                {stage === "IDLE" && (
+                {stage === INVITATION_STATUS.IDLE && (
                   <motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    className="absolute inset-0 rounded-t-[52px] rounded-b-[32px] bg-black/45 backdrop-blur-[1px] flex flex-col items-center justify-center gap-2 group-hover:bg-black/25 transition"
+                    className="absolute inset-0 z-40 rounded-t-[52px] rounded-b-[32px] bg-black/50 backdrop-blur-[2px] flex flex-col items-center justify-center gap-2.5 -translate-y-3 sm:-translate-y-5 group-hover:bg-black/35 transition"
                   >
                     <span className="relative flex h-11 w-11 items-center justify-center">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#D4AF37] opacity-65" />
                       <span className="relative inline-flex rounded-full h-4 w-4 bg-[#F6EFEA] shadow" />
                     </span>
-                    <span className="px-4 py-1.5 rounded-full bg-[#140F0B]/90 text-[#F2E6D0] text-xs tracking-widest border border-[#C5A059] shadow-xl">
+                    <span className="px-5 py-2 rounded-full bg-[#140F0B]/95 text-[#F2E6D0] text-sm sm:text-base font-medium tracking-widest border border-[#C5A059] shadow-2xl">
                       點擊打字機開啟情書
                     </span>
                   </motion.div>
                 )}
               </div>
+
+              {/* 機身底部遮罩：完美遮蔽打字機下方露出的信紙底邊 */}
+              <div
+                className="absolute top-[85%] -left-[100vw] -right-[100vw] h-[120vh] pointer-events-none -z-10"
+                style={{
+                  background:
+                    "linear-gradient(to bottom, #130D09 0%, #0B0705 25%, #0B0705 100%)",
+                }}
+              />
             </motion.div>
+
           )}
         </motion.div>
       </div>

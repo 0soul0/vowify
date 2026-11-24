@@ -1,5 +1,5 @@
 export type HeroProps = {
-  heroConfig: HeroConfig;
+  heroConfig?: HeroConfig;
 };
 
 export type TimeLeft = {
@@ -10,9 +10,10 @@ export type TimeLeft = {
 };
 
 export type HeroConfig = {
-  groomName: string;
-  brideName: string;
+  displayCouple: string;
+  displayCoupleTextSize: number;
   photoUrl?: string;
   invitationMessage?: string;
+  invitationMessageTextSize: number;
   targetDate?: string;
 };

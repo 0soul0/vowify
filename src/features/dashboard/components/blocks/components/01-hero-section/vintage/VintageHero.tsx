@@ -140,7 +140,10 @@ function padTwo(n: number): string {
   return String(n).padStart(2, "0");
 }
 
-export default function VintageHero({ heroConfig }: HeroProps) {
+export default function VintageHero({
+  heroConfig,
+  isPreview = false,
+}: HeroProps & { isPreview?: boolean }) {
   // 初始角度：後仰 10 度 (X = 10)，順時針傾斜 10 度 (Z = 10)
   const INITIAL_QUATERNION = useMemo(() => eulerToQuaternion(5, 5, 0), []);
   const [isFrameFadingIn, setIsFrameFadingIn] = useState(false);
@@ -152,8 +155,14 @@ export default function VintageHero({ heroConfig }: HeroProps) {
 
   const lastPointerRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const currentQuatRef = useRef<Quaternion>(INITIAL_QUATERNION);
-  const { targetDate, invitationMessage, photoUrl, brideName, groomName } =
-    heroConfig || {};
+  const {
+    targetDate,
+    invitationMessage,
+    photoUrl,
+    displayCouple,
+    displayCoupleTextSize,
+    invitationMessageTextSize,
+  } = heroConfig || {};
 
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(() =>
     targetDate != null ? calculateTimeLeft(targetDate) : EMPTY_TIME_LEFT,
@@ -245,148 +254,175 @@ export default function VintageHero({ heroConfig }: HeroProps) {
     { label: "SEC", value: padTwo(timeLeft.seconds) },
   ];
 
+  const displayCoupleTextbasePx = displayCoupleTextSize ?? 28;
+  const displayCoupleTextminPx = Math.max(
+    15,
+    Math.round(displayCoupleTextbasePx * 0.85),
+  );
+
+  const invitationMessageTextSizebasePx = invitationMessageTextSize ?? 28;
+  const invitationMessageTextSizeminPx = Math.max(
+    15,
+    Math.round(invitationMessageTextSizebasePx * 0.85),
+  );
+
+  const formattedMessageLines = useMemo(() => {
+    if (!invitationMessage) return [];
+    if (invitationMessage.includes("\n")) {
+      return invitationMessage.split("\n").filter(Boolean);
+    }
+    const charsPerLine = Math.max(
+      8,
+      Math.floor(290 / (invitationMessageTextSize || 18)),
+    );
+    const regex = new RegExp(`.{1,${charsPerLine}}`, "g");
+    return invitationMessage.match(regex) ?? [invitationMessage];
+  }, [invitationMessage, invitationMessageTextSize]);
+
   return (
-    <section className="relative w-full bg-transparent mx-auto max-w-6xl overflow-hidden flex items-center justify-center px-6 py-10 select-none">
+    <section className="relative bg-red-600 w-full  mx-auto max-w-6xl overflow-hidden flex items-center justify-center px-6 py-10 select-none">
       {/* =========================================================
           1. 滿版背景層：3D 復古歲月感相框（motion.div 控制淡出）
          ========================================================= */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: isFrameFadingIn ? 1 : 0 }}
-        transition={{ duration: 0.75, ease: "easeOut" }}
-        className={`absolute inset-0 z-0 flex items-center justify-center touch-none p-2 sm:p-4 lg:p-6 ${
-          isFrameFadingIn ? "" : "pointer-events-none"
-        }`}
-        style={{ perspective: "1600px" }}
-      >
-        {/* 可任意 360 度 3D 旋轉的實心相框主體 */}
-        <div
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-          onDoubleClick={handleDoubleClick}
-          className={`relative w-full h-full ${
-            isDragging ? "cursor-grabbing" : "cursor-grab"
-          } ${!isDragging ? "transition-transform duration-300 ease-out" : ""}`}
-          style={{
-            transform: matrix3dTransform,
-            transformStyle: "preserve-3d",
-          }}
+      {photoUrl && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: isFrameFadingIn ? 1 : 0 }}
+          transition={{ duration: 0.75, ease: "easeOut" }}
+          className={`absolute inset-0 z-0 flex items-center justify-center touch-none p-2 sm:p-4 lg:p-6 ${
+            isFrameFadingIn ? "" : "pointer-events-none"
+          }`}
+          style={{ perspective: "1600px" }}
         >
-          {/* 底部投射環境陰影 */}
+          {/* 可任意 360 度 3D 旋轉的實心相框主體 */}
           <div
-            className="pointer-events-none absolute inset-2 bg-black/35 blur-2xl"
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
+            onDoubleClick={handleDoubleClick}
+            className={`relative w-full h-full ${
+              isDragging ? "cursor-grabbing" : "cursor-grab"
+            } ${!isDragging ? "transition-transform duration-300 ease-out" : ""}`}
             style={{
-              transform: `translateZ(-${FRAME_DEPTH + 18}px) translateY(22px)`,
-            }}
-          />
-
-          {/* 1. 左側木條 */}
-          <div
-            className="pointer-events-none absolute top-0 left-0 h-full origin-left"
-            style={{
-              width: `${FRAME_DEPTH}px`,
-              transform: "rotateY(90deg)",
-              background:
-                "linear-gradient(180deg, #523920 0%, #382513 45%, #24160A 100%)",
-              boxShadow: "inset 0 0 8px rgba(0,0,0,0.65)",
-              borderTop: "1px solid #6E5032",
-              borderBottom: "1px solid #1C1006",
+              transform: matrix3dTransform,
+              transformStyle: "preserve-3d",
             }}
           >
+            {/* 底部投射環境陰影 */}
             <div
-              className="w-full h-full opacity-30"
+              className="pointer-events-none absolute inset-2 bg-black/35 blur-2xl"
               style={{
-                backgroundImage:
-                  "repeating-linear-gradient(90deg, transparent 0px, transparent 3px, rgba(0,0,0,0.35) 3px, rgba(0,0,0,0.35) 5px)",
+                transform: `translateZ(-${FRAME_DEPTH + 18}px) translateY(22px)`,
               }}
             />
-          </div>
 
-          {/* 2. 右側木條 */}
-          <div
-            className="pointer-events-none absolute top-0 right-0 h-full origin-right"
-            style={{
-              width: `${FRAME_DEPTH}px`,
-              transform: "rotateY(-90deg)",
-              background:
-                "linear-gradient(180deg, #47311B 0%, #2E1E0F 50%, #1D1107 100%)",
-              boxShadow: "inset 0 0 8px rgba(0,0,0,0.75)",
-              borderTop: "1px solid #63472B",
-              borderBottom: "1px solid #140B04",
-            }}
-          >
+            {/* 1. 左側木條 */}
             <div
-              className="w-full h-full opacity-30"
+              className="pointer-events-none absolute top-0 left-0 h-full origin-left"
               style={{
-                backgroundImage:
-                  "repeating-linear-gradient(90deg, transparent 0px, transparent 3px, rgba(0,0,0,0.35) 3px, rgba(0,0,0,0.35) 5px)",
+                width: `${FRAME_DEPTH}px`,
+                transform: "rotateY(90deg)",
+                background:
+                  "linear-gradient(180deg, #523920 0%, #382513 45%, #24160A 100%)",
+                boxShadow: "inset 0 0 8px rgba(0,0,0,0.65)",
+                borderTop: "1px solid #6E5032",
+                borderBottom: "1px solid #1C1006",
               }}
-            />
-          </div>
-
-          {/* 3. 頂部木條 */}
-          <div
-            className="pointer-events-none absolute top-0 left-0 w-full origin-top"
-            style={{
-              height: `${FRAME_DEPTH}px`,
-              transform: "rotateX(-90deg)",
-              background:
-                "linear-gradient(90deg, #5C4126 0%, #755535 50%, #4A331C 100%)",
-              boxShadow: "inset 0 2px 6px rgba(255,225,180,0.2)",
-            }}
-          />
-
-          {/* 4. 底部木條 */}
-          <div
-            className="pointer-events-none absolute bottom-0 left-0 w-full origin-bottom"
-            style={{
-              height: `${FRAME_DEPTH}px`,
-              transform: "rotateX(90deg)",
-              background:
-                "linear-gradient(90deg, #24160A 0%, #362211 50%, #1A0F06 100%)",
-              boxShadow: "inset 0 -2px 8px rgba(0,0,0,0.8)",
-            }}
-          />
-
-          {/* 5. 相框背面背板 */}
-          <div
-            className="absolute inset-0 bg-[#291B0F] border border-[#47321F]"
-            style={{
-              transform: `translateZ(-${FRAME_DEPTH}px) rotateY(180deg)`,
-              backfaceVisibility: "hidden",
-              backgroundImage:
-                "repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 8px)",
-            }}
-          >
-            <div className="absolute inset-6 sm:inset-10 border border-[#5A422E]/45 flex items-center justify-center">
-              <div className="w-1/3 h-3/5 bg-[#1F130A] border border-[#4A3523]/70 rounded-b-md shadow-inner" />
+            >
+              <div
+                className="w-full h-full opacity-30"
+                style={{
+                  backgroundImage:
+                    "repeating-linear-gradient(90deg, transparent 0px, transparent 3px, rgba(0,0,0,0.35) 3px, rgba(0,0,0,0.35) 5px)",
+                }}
+              />
             </div>
-          </div>
 
-          {/* 6. 相框正面 */}
-          <div
-            className="relative w-full h-full p-3 sm:p-5 lg:p-7"
-            style={{
-              transform: "translateZ(0px)",
-              backfaceVisibility: "hidden",
-              background:
-                "linear-gradient(135deg, #6E5233 0%, #4A341E 35%, #332212 75%, #4F3822 100%)",
-              boxShadow: `
+            {/* 2. 右側木條 */}
+            <div
+              className="pointer-events-none absolute top-0 right-0 h-full origin-right"
+              style={{
+                width: `${FRAME_DEPTH}px`,
+                transform: "rotateY(-90deg)",
+                background:
+                  "linear-gradient(180deg, #47311B 0%, #2E1E0F 50%, #1D1107 100%)",
+                boxShadow: "inset 0 0 8px rgba(0,0,0,0.75)",
+                borderTop: "1px solid #63472B",
+                borderBottom: "1px solid #140B04",
+              }}
+            >
+              <div
+                className="w-full h-full opacity-30"
+                style={{
+                  backgroundImage:
+                    "repeating-linear-gradient(90deg, transparent 0px, transparent 3px, rgba(0,0,0,0.35) 3px, rgba(0,0,0,0.35) 5px)",
+                }}
+              />
+            </div>
+
+            {/* 3. 頂部木條 */}
+            <div
+              className="pointer-events-none absolute top-0 left-0 w-full origin-top"
+              style={{
+                height: `${FRAME_DEPTH}px`,
+                transform: "rotateX(-90deg)",
+                background:
+                  "linear-gradient(90deg, #5C4126 0%, #755535 50%, #4A331C 100%)",
+                boxShadow: "inset 0 2px 6px rgba(255,225,180,0.2)",
+              }}
+            />
+
+            {/* 4. 底部木條 */}
+            <div
+              className="pointer-events-none absolute bottom-0 left-0 w-full origin-bottom"
+              style={{
+                height: `${FRAME_DEPTH}px`,
+                transform: "rotateX(90deg)",
+                background:
+                  "linear-gradient(90deg, #24160A 0%, #362211 50%, #1A0F06 100%)",
+                boxShadow: "inset 0 -2px 8px rgba(0,0,0,0.8)",
+              }}
+            />
+
+            {/* 5. 相框背面背板 */}
+            <div
+              className="absolute inset-0 bg-[#291B0F] border border-[#47321F]"
+              style={{
+                transform: `translateZ(-${FRAME_DEPTH}px) rotateY(180deg)`,
+                backfaceVisibility: "hidden",
+                backgroundImage:
+                  "repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 8px)",
+              }}
+            >
+              <div className="absolute inset-6 sm:inset-10 border border-[#5A422E]/45 flex items-center justify-center">
+                <div className="w-1/3 h-3/5 bg-[#1F130A] border border-[#4A3523]/70 rounded-b-md shadow-inner" />
+              </div>
+            </div>
+
+            {/* 6. 相框正面 */}
+
+            <div
+              className="relative w-full h-full p-3 sm:p-5 lg:p-7"
+              style={{
+                transform: "translateZ(0px)",
+                backfaceVisibility: "hidden",
+                background:
+                  "linear-gradient(135deg, #6E5233 0%, #4A341E 35%, #332212 75%, #4F3822 100%)",
+                boxShadow: `
                 inset 0 2px 3px rgba(235, 205, 155, 0.35),
                 inset 0 -3px 6px rgba(15, 9, 4, 0.85),
                 inset 3px 0 5px rgba(215, 180, 130, 0.2),
                 inset -3px 0 6px rgba(15, 9, 4, 0.75)
               `,
-              border: "1px solid #7C5E3C",
-            }}
-          >
-            {/* 歲月木紋與氧化斑駁紋理 */}
-            <div
-              className="pointer-events-none absolute inset-0 opacity-35 mix-blend-overlay"
-              style={{
-                backgroundImage: `
+                border: "1px solid #7C5E3C",
+              }}
+            >
+              {/* 歲月木紋與氧化斑駁紋理 */}
+              <div
+                className="pointer-events-none absolute inset-0 opacity-35 mix-blend-overlay"
+                style={{
+                  backgroundImage: `
                   repeating-linear-gradient(
                     45deg,
                     rgba(0, 0, 0, 0.15) 0px,
@@ -397,76 +433,77 @@ export default function VintageHero({ heroConfig }: HeroProps) {
                   radial-gradient(circle at 15% 20%, rgba(255, 225, 170, 0.4) 0%, transparent 45%),
                   radial-gradient(circle at 85% 80%, rgba(20, 12, 5, 0.6) 0%, transparent 50%)
                 `,
-              }}
-            />
-
-            {/* 四角復古黃銅護角 */}
-            <div className="pointer-events-none absolute top-1.5 left-1.5 w-5 h-5 sm:w-8 sm:h-8 border-t-2 border-l-2 border-[#B89456]/80 rounded-tl-[2px]" />
-            <div className="pointer-events-none absolute top-1.5 right-1.5 w-5 h-5 sm:w-8 sm:h-8 border-t-2 border-r-2 border-[#9E7B42]/80 rounded-tr-[2px]" />
-            <div className="pointer-events-none absolute bottom-1.5 left-1.5 w-5 h-5 sm:w-8 sm:h-8 border-b-2 border-l-2 border-[#9E7B42]/80 rounded-bl-[2px]" />
-            <div className="pointer-events-none absolute bottom-1.5 right-1.5 w-5 h-5 sm:w-8 sm:h-8 border-b-2 border-r-2 border-[#7D5E2E]/80 rounded-br-[2px]" />
-
-            {/* 內框金箔線條與泛黃卡紙 */}
-            <div
-              className="relative w-full h-full border border-[#C49E59]/55 p-2 sm:p-3.5 lg:p-4"
-              style={{
-                background:
-                  "radial-gradient(circle at 50% 50%, #F4ECE0 0%, #E6D8C3 78%, #D4C2A6 100%)",
-                boxShadow:
-                  "inset 0 0 18px rgba(92, 68, 42, 0.28), 0 1px 2px rgba(255, 240, 210, 0.25)",
-              }}
-            >
-              {/* 卡紙歲月水漬與泛黃邊緣 */}
-              <div
-                className="pointer-events-none absolute inset-0 opacity-40"
-                style={{
-                  backgroundImage: `
-                    radial-gradient(circle at 12% 10%, rgba(139, 105, 65, 0.28) 0%, transparent 25%),
-                    radial-gradient(circle at 90% 88%, rgba(120, 88, 50, 0.32) 0%, transparent 30%)
-                  `,
                 }}
               />
 
-              {/* 卡紙內凹框口 */}
+              {/* 四角復古黃銅護角 */}
+              <div className="pointer-events-none absolute top-1.5 left-1.5 w-5 h-5 sm:w-8 sm:h-8 border-t-2 border-l-2 border-[#B89456]/80 rounded-tl-[2px]" />
+              <div className="pointer-events-none absolute top-1.5 right-1.5 w-5 h-5 sm:w-8 sm:h-8 border-t-2 border-r-2 border-[#9E7B42]/80 rounded-tr-[2px]" />
+              <div className="pointer-events-none absolute bottom-1.5 left-1.5 w-5 h-5 sm:w-8 sm:h-8 border-b-2 border-l-2 border-[#9E7B42]/80 rounded-bl-[2px]" />
+              <div className="pointer-events-none absolute bottom-1.5 right-1.5 w-5 h-5 sm:w-8 sm:h-8 border-b-2 border-r-2 border-[#7D5E2E]/80 rounded-br-[2px]" />
+
+              {/* 內框金箔線條與泛黃卡紙 */}
               <div
-                className="relative w-full h-full overflow-hidden bg-[#D8CBB8] border border-[#B8A488]"
+                className="relative w-full h-full border border-[#C49E59]/55 p-2 sm:p-3.5 lg:p-4"
                 style={{
+                  background:
+                    "radial-gradient(circle at 50% 50%, #F4ECE0 0%, #E6D8C3 78%, #D4C2A6 100%)",
                   boxShadow:
-                    "inset 3px 3px 9px rgba(45, 30, 15, 0.42), inset -1px -1px 3px rgba(255, 250, 240, 0.85)",
+                    "inset 0 0 18px rgba(92, 68, 42, 0.28), 0 1px 2px rgba(255, 240, 210, 0.25)",
                 }}
               >
-                {/* 老照片本體 */}
-                <img
-                  src={photoUrl}
-                  alt="altText"
-                  draggable={false}
-                  className="w-full h-full object-cover sepia-[0.34] contrast-[0.92] brightness-[0.92] saturate-[0.82]"
-                />
-
-                {/* 暗角 */}
+                {/* 卡紙歲月水漬與泛黃邊緣 */}
                 <div
-                  className="pointer-events-none absolute inset-0"
+                  className="pointer-events-none absolute inset-0 opacity-40"
                   style={{
-                    background:
-                      "radial-gradient(circle at 50% 50%, transparent 52%, rgba(56, 39, 22, 0.38) 100%)",
+                    backgroundImage: `
+                    radial-gradient(circle at 12% 10%, rgba(139, 105, 65, 0.28) 0%, transparent 25%),
+                    radial-gradient(circle at 90% 88%, rgba(120, 88, 50, 0.32) 0%, transparent 30%)
+                  `,
                   }}
                 />
 
-                {/* 陳年玻璃反光 */}
+                {/* 卡紙內凹框口 */}
                 <div
-                  className="pointer-events-none absolute inset-0"
+                  className="relative w-full h-full overflow-hidden bg-[#D8CBB8] border border-[#B8A488]"
                   style={{
-                    background: `
+                    boxShadow:
+                      "inset 3px 3px 9px rgba(45, 30, 15, 0.42), inset -1px -1px 3px rgba(255, 250, 240, 0.85)",
+                  }}
+                >
+                  {/* 老照片本體 */}
+                  <img
+                    src={photoUrl}
+                    alt="altText"
+                    draggable={false}
+                    className="w-full h-full object-cover sepia-[0.34] contrast-[0.92] brightness-[0.92] saturate-[0.82]"
+                  />
+
+                  {/* 暗角 */}
+                  <div
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                      background:
+                        "radial-gradient(circle at 50% 50%, transparent 52%, rgba(56, 39, 22, 0.38) 100%)",
+                    }}
+                  />
+
+                  {/* 陳年玻璃反光 */}
+                  <div
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                      background: `
                       linear-gradient(125deg, rgba(255, 250, 240, 0.26) 0%, rgba(255, 250, 240, 0.06) 36%, transparent 58%),
                       linear-gradient(315deg, rgba(255, 245, 225, 0.1) 0%, transparent 40%)
                     `,
-                  }}
-                />
+                    }}
+                  />
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </motion.div>
+        </motion.div>
+      )}
 
       {/* =========================================================
           2. 前景資訊層
@@ -481,25 +518,33 @@ export default function VintageHero({ heroConfig }: HeroProps) {
           }}
         >
           <div className="w-full max-w-90 sm:max-w-110 flex items-center justify-center gap-2.5 sm:gap-3.5 text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)]">
-            <h1 className="text-xl sm:text-3xl font-bold tracking-[0.06em] truncate">
-              {groomName}
-            </h1>
-            <span className="shrink-0 text-base sm:text-xl italic text-[#E3C17D]">
-              &
-            </span>
-            <h1 className="text-xl sm:text-3xl font-bold tracking-[0.06em] truncate">
-              {brideName}
+            <h1
+              style={{
+                fontSize: `clamp(${displayCoupleTextminPx}px, 3vw, ${displayCoupleTextbasePx}px)`,
+              }}
+              className="font-bold tracking-[0.06em] truncate"
+            >
+              {displayCouple}
             </h1>
           </div>
 
-          <div className="flex items-center justify-center gap-2.5 my-2">
+          {/* <div className="flex items-center justify-center gap-2.5 my-2">
             <span className="h-[1px] w-10 bg-gradient-to-r from-transparent to-[#E3C17D]/80" />
             <span className="text-[11px] text-[#E3C17D]">❖</span>
             <span className="h-[1px] w-10 bg-gradient-to-l from-transparent to-[#E3C17D]/80" />
-          </div>
+          </div> */}
 
-          <p className="text-[13px] sm:text-[14.5px] leading-[1.7] text-white/95 tracking-[0.06em] max-w-md drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)]">
-            {invitationMessage}
+          <p
+            style={{
+              fontSize: `clamp(${invitationMessageTextSizeminPx}px, 3vw, ${invitationMessageTextSizebasePx}px)`,
+            }}
+            className="leading-[1.7] text-white/95 tracking-[0.06em] max-w-md drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)] text-center mx-auto"
+          >
+            {formattedMessageLines.map((line, idx) => (
+              <span key={idx} className="block whitespace-nowrap">
+                {line}
+              </span>
+            ))}
           </p>
         </header>
 
@@ -577,7 +622,7 @@ export default function VintageHero({ heroConfig }: HeroProps) {
                 }
           }
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className={`hidden lg:flex pointer-events-auto fixed w-full max-w-md flex-col select-text lg:px-6 lg:py-5 ${
+          className={`hidden lg:flex pointer-events-auto absolute w-full max-w-md flex-col select-text lg:px-6 lg:py-5 ${
             isDesktopSettled
               ? "items-end text-right"
               : "items-center text-center"
@@ -593,14 +638,13 @@ export default function VintageHero({ heroConfig }: HeroProps) {
               isDesktopSettled ? "justify-end" : "justify-center"
             }`}
           >
-            <h1 className="text-[28px] xl:text-[34px] font-bold tracking-[0.06em] leading-none">
-              {groomName}
-            </h1>
-            <span className="h-px w-4 bg-[#D4AF6A]/75" />
-            <span className="text-lg italic text-[#E3C17D]">&</span>
-            <span className="h-px w-4 bg-[#D4AF6A]/75" />
-            <h1 className="text-[28px] xl:text-[34px] font-bold tracking-[0.06em] leading-none">
-              {brideName}
+            <h1
+              style={{
+                fontSize: `clamp(${displayCoupleTextminPx}px, 3vw, ${displayCoupleTextbasePx}px)`,
+              }}
+              className="font-bold tracking-[0.06em] leading-none"
+            >
+              {displayCouple}
             </h1>
           </div>
 
@@ -615,7 +659,7 @@ export default function VintageHero({ heroConfig }: HeroProps) {
             )}
             <span className="text-xs text-[#E3C17D]">❖</span>
             <span
-              className={`h-[1px] ${
+              className={`h-px ${
                 isDesktopSettled
                   ? "w-28 bg-gradient-to-l from-[#E3C17D]/80 to-transparent"
                   : "w-16 bg-gradient-to-l from-transparent to-[#E3C17D]/80"
@@ -624,8 +668,19 @@ export default function VintageHero({ heroConfig }: HeroProps) {
           </div>
 
           {/* 電腦版誠摯邀請內文 */}
-          <p className="text-[14px] leading-[1.75] text-white/95 tracking-[0.06em] drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)]">
-            {invitationMessage}
+          <p
+            style={{
+              fontSize: `clamp(${invitationMessageTextSizeminPx}px, 3vw, ${invitationMessageTextSizebasePx}px)`,
+            }}
+            className={`leading-[1.75] text-white/95 tracking-[0.06em] drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)] ${
+              isDesktopSettled ? "text-right" : "text-center"
+            }`}
+          >
+            {formattedMessageLines.map((line, idx) => (
+              <span key={idx} className="block whitespace-nowrap">
+                {line}
+              </span>
+            ))}
           </p>
 
           {/* 復古歲月感婚禮倒數器：文字移動到右下角後才由 motion.div 淡出顯示 */}
@@ -692,6 +747,7 @@ export default function VintageHero({ heroConfig }: HeroProps) {
           </motion.p>
         </motion.aside>
       </div>
+
     </section>
   );
 }

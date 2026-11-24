@@ -453,31 +453,45 @@ const text = () => {
   return (
     <>
       <main className="min-h-screen w-full">
-        <AnimatePresence mode="wait">
+        <AnimatePresence>
           {!isTypewriterDone && (
-            <TypewriterInvitation
-              key="typewriter"
-              onComplete={() => setIsTypewriterDone(true)}
-            />
+            <motion.div
+              key="typewriter-overlay"
+              initial={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+              className="fixed inset-0 z-50 h-dvh w-full overflow-hidden min-h-screen"
+            >
+              <TypewriterInvitation
+                key="typewriter"
+                invitationConfig={{
+                  onComplete: () => setIsTypewriterDone(true),
+                }}
+                heroConfig={{
+                  displayCouple: "Liam & Chloe",
+                  invitationMessageTextSize: 18,
+                  displayCoupleTextSize: 40,
+                  invitationMessage:
+                    "時光流轉，愛意如初。謹訂於良辰吉時敬備喜酌，誠摯邀請您蒞臨見證，與我們共度這段溫柔而珍貴的時刻。",
+                }}
+              >
+                <VintageHero />
+              </TypewriterInvitation>
+            </motion.div>
           )}
-        </AnimatePresence>
 
-        {isTypewriterDone && (
-          <motion.div
-            key="landing"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            //     className={`select-none relative w-full overflow-hidden parchment-surface
-            //         vintage-theme-parchment mx-auto max-w-110
-            // rounded-md border border-[#8a7052]/60 md:max-w-230 `}
+          <main
+            className={`w-full ${
+              isTypewriterDone ? "min-h-screen" : "fixed inset-0 h-dvh w-full overflow-hidden min-h-screen"
+            }`}
           >
             <VintageHero
               heroConfig={{
-                groomName: "Liam",
-                brideName: "Chloe",
-                photoUrl:
-                  "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&q=80&w=1200",
+                displayCouple: "Liam & Chloe",
+                invitationMessageTextSize: 18,
+                displayCoupleTextSize: 40,
+                // photoUrl:
+                //   "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&q=80&w=1200",
                 invitationMessage:
                   "時光流轉，愛意如初。謹訂於良辰吉時敬備喜酌，誠摯邀請您蒞臨見證，與我們共度這段溫柔而珍貴的時刻。",
                 targetDate: "2026-11-28T17:30:00+08:00",
@@ -532,7 +546,6 @@ const text = () => {
                 ],
               }}
             />
-
 
             <PolaroidMap
               mapConfig={{
@@ -620,9 +633,8 @@ const text = () => {
                 maxGuests: 6,
               }}
             />
-
-          </motion.div>
-        )}
+          </main>
+        </AnimatePresence>
       </main>
     </>
   );
