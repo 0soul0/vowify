@@ -13,7 +13,14 @@ import {
 import { soundEngine } from "./typewriterAudio";
 import { seededRandom } from "three/src/math/MathUtils.js";
 
-const INVITATION_TYPING_LINES = ["OFFI", "AL", "&", "CH"];
+const INVITATION_TYPING_LINES = [
+  "TOGETHER WITH THEIR FAMILIES",
+  "陳子軒 · Liam",
+  "&",
+  "林語嫣 · Chloe",
+  "2026 . 11 . 28  |  SAT 17:30",
+  "台北文華東方酒店 · 大宴會廳",
+];
 
 const KEYBOARD_ROWS = [
   ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
@@ -28,7 +35,7 @@ type windowSize = {
   height: number;
 };
 
-export default function TypewriterInvitation() {
+export default function TypewriterInvitation({ onComplete }: { onComplete?: () => void }) {
   const [stage, setStage] = useState<AnimationStage>("IDLE");
   const [muted, setMuted] = useState(false);
   const [typedLines, setTypedLines] = useState<string[]>([""]);
@@ -36,8 +43,8 @@ export default function TypewriterInvitation() {
   const [carriageOffset, setCarriageOffset] = useState(0);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const [windowSize, setWindowSize] = useState<windowSize>({
-    width: window.innerWidth,
-    height: window.innerHeight,
+    width: typeof window !== "undefined" ? window.innerWidth : 1200,
+    height: typeof window !== "undefined" ? window.innerHeight : 800,
   });
 
   const handleStart = () => {
@@ -133,25 +140,30 @@ export default function TypewriterInvitation() {
     };
   }, [stage, muted]);
 
-  // 展開動畫結束後切換為 LANDING
+  // 展開動畫結束後切換為 COMPLETED 並通知外層順暢切換到落地頁
   useEffect(() => {
     if (stage === "TRANSITIONING") {
       const timer = setTimeout(() => {
         setStage("COMPLETED");
-      }, 750);
+        onComplete?.();
+      }, 1250);
       return () => clearTimeout(timer);
     }
-  }, [stage]);
+  }, [stage, onComplete]);
 
   const getLineStyle = (index: number) => {
     switch (index) {
       case 0:
-        return "text-[8px] sm:text-[10px] tracking-[0.25em] sm:tracking-[0.28em] uppercase text-[#6B5641] mb-2 sm:mb-3";
+        return "text-[9px] sm:text-xs tracking-[0.24em] sm:tracking-[0.3em] uppercase text-[#7E5B34] font-bold mb-1.5 sm:mb-2.5";
       case 1:
       case 3:
-        return "text-base sm:text-3xl font-light tracking-[0.16em] sm:tracking-[0.22em] text-[#292018]";
+        return "text-[18px] sm:text-[32px] font-bold tracking-[0.05em] text-[#261A14] leading-snug";
       case 2:
-        return "text-[11px] sm:text-sm italic text-[#7A5B3E] my-0.5 sm:my-1";
+        return "text-sm sm:text-xl italic text-[#9A743B] my-0.5";
+      case 4:
+        return "text-[11px] sm:text-[13px] tracking-[0.14em] sm:tracking-[0.18em] font-bold text-[#6E4E2B] mt-2.5 sm:mt-3.5 pt-2 border-t border-[#C9B496]/60 w-full";
+      case 5:
+        return "text-[10px] sm:text-xs tracking-[0.12em] text-[#6B5749] mt-0.5";
       default:
         return "";
     }
@@ -236,8 +248,7 @@ export default function TypewriterInvitation() {
                 }
           }
           transition={{
-            duration: 3,
-            // times: [0, 0.5, 1],
+            duration: 1.2,
             ease: [0.22, 1, 0.36, 1],
           }}
           style={{ transformOrigin: "50% 40%" }}
@@ -269,23 +280,20 @@ export default function TypewriterInvitation() {
                   }
             }
             transition={{
-              duration: 3,
+              duration: 1.2,
               ease: [0.22, 1, 0.36, 1],
             }}
             style={{
               transformOrigin: "50% 40%",
-              backgroundColor: "#E8DEC8",
+              backgroundColor: "var(--paper-bg)",
               backgroundImage: `
-                radial-gradient(circle at 50% 30%, rgba(254, 250, 240, 0.65) 0%, rgba(214, 198, 170, 0.35) 100%),
-                linear-gradient(90deg, rgba(96, 70, 44, 0.18) 0%, transparent 10%, transparent 90%, rgba(96, 70, 44, 0.18) 100%),
-                linear-gradient(180deg, #F1E9D7 0%, #E5D9C1 60%, #D5C3A3 100%)
+                radial-gradient(circle at 50% 35%, rgba(254, 250, 240, 0.85) 0%, rgba(217, 201, 168, 0.85) 60%, rgba(190, 168, 130, 0.95) 100%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65 0.75' numOctaves='4' seed='8' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23FDF8EE' surfaceScale='0.8'%3E%3CfeDistantLight azimuth='45' elevation='70'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0 0 0.95 0 0 0 0 0 0.85 0 0 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23p)' opacity='1'/%3E%3C/svg%3E")
               `,
+              backgroundSize: "auto, 300px 300px",
+              backgroundBlendMode: "normal, multiply",
             }}
-            //   stage === "COMPLETED"
-            // ? "fixed inset-0 w-screen h-screen justify-start rounded-none"
-            // : "sm:w-[60vw] justify-center px-6 sm:px-12 text-center rounded-sm"
-            className={`relative flex flex-col items-center overflow-hidden transform-gpu shadow-2xl 
-              ${"justify-center text-center rounded-sm"}`}
+            className="relative flex flex-col items-center overflow-hidden transform-gpu shadow-2xl justify-center text-center rounded-sm"
           >
             {/* 棉紙纖維微粒層 */}
             {stage !== "TRANSITIONING" && (
@@ -295,100 +303,50 @@ export default function TypewriterInvitation() {
               />
             )}
 
-            {/* 信紙文字 / 落地頁內容 */}
-            <div className="relative z-10 w-full h-full flex flex-col ">
-              {true ? (
-                <div className="w-full flex flex-col items-center justify-center text-center font-serif">
+            {/* 信紙文字（排版與字體完全對齊 VintageWeddingFrame 古典信箋） */}
+            <div className="relative z-10 w-full h-full flex flex-col justify-center items-center px-4 sm:px-8">
+              <div
+                className="relative w-full max-w-[380px] sm:max-w-md rounded-xl bg-[#FBF7F0]/90 backdrop-blur-md border border-[#C6B090]/85 px-4 py-5 sm:px-8 sm:py-7 shadow-[0_10px_28px_rgba(46,31,18,0.08)]"
+                style={{
+                  fontFamily:
+                    '"Courier Prime", "Courier New", var(--font-serif-tc), Georgia, serif',
+                  backgroundImage: `
+                    radial-gradient(circle at 10% 10%, rgba(168, 130, 70, 0.08) 0%, transparent 35%),
+                    radial-gradient(circle at 90% 90%, rgba(120, 88, 50, 0.08) 0%, transparent 40%)
+                  `,
+                }}
+              >
+                {/* 古董信箋雙層細框線 */}
+                <div className="pointer-events-none absolute inset-2 sm:inset-2.5 rounded-lg border border-[#B89456]/35" />
+
+                {/* 四角復古小花押字角飾 */}
+                <span className="pointer-events-none absolute top-3 left-3 text-[10px] text-[#9A743B]/70">
+                  ✦
+                </span>
+                <span className="pointer-events-none absolute top-3 right-3 text-[10px] text-[#9A743B]/70">
+                  ✦
+                </span>
+                <span className="pointer-events-none absolute bottom-3 left-3 text-[10px] text-[#9A743B]/70">
+                  ✦
+                </span>
+                <span className="pointer-events-none absolute bottom-3 right-3 text-[10px] text-[#9A743B]/70">
+                  ✦
+                </span>
+
+                <div className="w-full flex flex-col items-center justify-center text-center">
                   {typedLines.map((line, i) => (
                     <p
                       key={i}
-                      className={`min-h-[18px] sm:min-h-[26px] ${getLineStyle(i)}`}
+                      className={`min-h-[16px] sm:min-h-[22px] ${getLineStyle(i)}`}
                     >
                       {line}
                       {stage === "START" && i === typedLines.length - 1 && (
-                        <span className="inline-block w-[2px] h-4 sm:h-6 ml-1 bg-[#523F2E] animate-pulse align-middle" />
+                        <span className="inline-block w-[2px] h-3.5 sm:h-5 ml-1 bg-[#523F2E] animate-pulse align-middle" />
                       )}
                     </p>
                   ))}
                 </div>
-              ) : (
-                /* 最終正式喜帖落地頁 */
-                <main className="w-full max-w-lg min-h-screen px-6 py-16 flex flex-col items-center justify-between text-center font-serif">
-                  <div className="space-y-3 mt-4">
-                    <p className="text-xs tracking-[0.4em] uppercase text-[#6B5641]">
-                      Official Wedding Invitation
-                    </p>
-                    <div className="w-12 h-[1px] bg-[#A69076] mx-auto" />
-                  </div>
-
-                  <div className="my-10 space-y-5">
-                    <h1 className="text-4xl sm:text-5xl font-light tracking-[0.22em] text-[#292018]">
-                      ALEXANDER
-                    </h1>
-                    <div className="flex items-center justify-center gap-3 text-[#7A5B3E]">
-                      <span className="w-10 h-[1px] bg-[#B5A189]" />
-                      <span className="text-lg italic">&</span>
-                      <span className="w-10 h-[1px] bg-[#B5A189]" />
-                    </div>
-                    <h1 className="text-4xl sm:text-5xl font-light tracking-[0.22em] text-[#292018]">
-                      CHARLOTTE
-                    </h1>
-                  </div>
-
-                  <motion.div
-                    initial={{ opacity: 0, y: 18 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, ease: "easeOut" }}
-                    className="w-full p-6 rounded-2xl bg-[#DFD2BA]/75 backdrop-blur-[2px] border border-[#C2B093] space-y-4 shadow-[inset_0_1px_0_rgba(255,252,245,0.6),0_8px_24px_rgba(74,52,32,0.08)]"
-                  >
-                    <div className="space-y-1">
-                      <p className="text-xs uppercase tracking-[0.25em] text-[#6B5641]">
-                        Save The Date
-                      </p>
-                      <p className="text-2xl font-medium tracking-widest text-[#292018]">
-                        2026 . 11 . 28
-                      </p>
-                      <p className="text-sm text-[#544436]">
-                        Saturday at 17:30 PM
-                      </p>
-                    </div>
-
-                    <div className="w-full h-[1px] bg-[#C2B093]" />
-
-                    <div className="flex flex-col items-center gap-1.5 text-sm text-[#382D24]">
-                      <div className="flex items-center gap-1.5 font-medium">
-                        <MapPin className="w-4 h-4 text-[#7A5B3E]" />
-                        <span>The Grand Rosewood Pavilion</span>
-                      </div>
-                      <p className="text-xs text-[#614F3F]">
-                        No. 88, Songshan Cultural Blvd, Taipei
-                      </p>
-                    </div>
-
-                    <div className="pt-2 flex justify-center">
-                      <button className="px-6 py-2.5 rounded-full bg-[#2C221A] text-[#EFE7D6] text-xs tracking-widest uppercase hover:bg-[#46372B] transition flex items-center gap-2 shadow-md">
-                        <Calendar className="w-3.5 h-3.5" />
-                        RSVP 出席回覆
-                      </button>
-                    </div>
-                  </motion.div>
-
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1, y: [0, 6, 0] }}
-                    transition={{
-                      opacity: { duration: 0.6, delay: 0.2 },
-                      y: { repeat: Infinity, duration: 2 },
-                    }}
-                    className="mt-10 flex flex-col items-center gap-1 text-[#6B5641]"
-                  >
-                    <span className="text-[11px] tracking-[0.2em] uppercase">
-                      Scroll for Details
-                    </span>
-                    <ChevronDown className="w-4 h-4" />
-                  </motion.div>
-                </main>
-              )}
+              </div>
             </div>
           </motion.div>
 

@@ -2,6 +2,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 import {
   FolderHeart,
@@ -30,15 +31,13 @@ import { DeleteConfirmModal } from "@/shared/components/DeleteConfirmModal";
 import { CreateProjectSchema } from "@/shared/schemas/projectSchema";
 import { formDataToObject, getErrorMsg } from "@/shared/utils/formHelper";
 import { AuthErrorAlert } from "@/features/auth";
-import VintageGalleryMagnifier from "@/features/dashboard/components/blocks/components/05-gallery/vintage/VintageGalleryMagnifier";
-import VintageGoogleMap from "@/features/dashboard/components/blocks/components/03-where-and-when/google-map/GoogleMap";
-import { title } from "process";
-import AgedRelicMap from "@/features/dashboard/components/blocks/components/03-where-and-when/google-map/GoogleMap";
-import PolaroidBoardMap from "@/features/dashboard/components/blocks/components/03-where-and-when/google-map/GoogleMap";
-import { VintageScheduleModule } from "@/features/dashboard/components/blocks/components/04-timeline/schedule/VintageScheduleModule";
-import VintageWeddingFrame from "@/features/dashboard/components/blocks/components/01-hero-section/vintage/VintageWeddingHero";
-import { RsvpCardModule } from "@/features/dashboard/components/blocks/components/06-rsvp/wax-seal/RsvpCardModule";
+import VintageMagnifierGallery from "@/features/dashboard/components/blocks/components/05-gallery/vintage/VintageMagnifierGallery";
+import VintageHero from "@/features/dashboard/components/blocks/components/01-hero-section/vintage/VintageHero";
+
 import TypewriterInvitation from "@/features/dashboard/components/blocks/components/00-invitation/typewriter/TypewriterInvitation";
+import { VintageScheduleTimeLine } from "@/features/dashboard/components/blocks/components/04-timeline/vintage-calendar/VintageScheduleTimeLine";
+import PolaroidMap from "@/features/dashboard/components/blocks/components/03-map/polaroid-map/PolaroidMap";
+import { WaxSealRsvp } from "@/features/dashboard/components/blocks/components/06-rsvp/wax-seal/WaxSealRsvp";
 
 const ProjectItems = ({
   projects,
@@ -444,46 +443,186 @@ const DashboardPage = () => {
 
 const text = () => {
   const [isOpeningFinished, setIsOpeningFinished] = useState(false);
+  const [isTypewriterDone, setIsTypewriterDone] = useState(false);
 
   const handleOpeningComplete = useCallback(() => {
     setIsOpeningFinished(true);
     console.log("電子喜帖開啟動畫完成，已無縫載入落地頁！");
   }, []);
-  // #242039   "radial-gradient(ellipse at 50% 45%, #242039 0%, #11101e 45%, #080711 100%)",
-  const getBgStyle = {
-    background:
-      "radial-gradient(ellipse at 50% 45%, #242039 0%, #11101e 45%, #080711 100%)",
-  };
 
   return (
     <>
       <main className="min-h-screen w-full">
-        <TypewriterInvitation />;
-        <VintageWeddingFrame
-          photoUrl="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&q=80&w=1200"
-          altText="復古婚禮紀念照"
-        />
-        <VintageScheduleModule
-          weddingSlug="lin-chen-2024"
-          theme="parchment"
-          enableTypewriter={true}
-          onRsvpSuccess={(guestName: any) => {
-            console.log(`賓客 ${guestName} 已完成回覆`);
-          }}
-        />
-        <PolaroidBoardMap
-          query="台北市大同區迪化街一段"
-          caption="大稻埕 · 舊日相聚之地"
-          subCaption="ARCHIVE · 01"
-          zoom={16}
-        />
-        <VintageGalleryMagnifier
-          title="GALLERY"
-          magnification={2.1}
-          lensSize={260}
-        />
+        <AnimatePresence mode="wait">
+          {!isTypewriterDone && (
+            <TypewriterInvitation
+              key="typewriter"
+              onComplete={() => setIsTypewriterDone(true)}
+            />
+          )}
+        </AnimatePresence>
 
-       <RsvpCardModule />
+        {isTypewriterDone && (
+          <motion.div
+            key="landing"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            //     className={`select-none relative w-full overflow-hidden parchment-surface
+            //         vintage-theme-parchment mx-auto max-w-110
+            // rounded-md border border-[#8a7052]/60 md:max-w-230 `}
+          >
+            <VintageHero
+              heroConfig={{
+                groomName: "Liam",
+                brideName: "Chloe",
+                photoUrl:
+                  "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&q=80&w=1200",
+                invitationMessage:
+                  "時光流轉，愛意如初。謹訂於良辰吉時敬備喜酌，誠摯邀請您蒞臨見證，與我們共度這段溫柔而珍貴的時刻。",
+                targetDate: "2026-11-28T17:30:00+08:00",
+              }}
+            />
+
+            <VintageScheduleTimeLine
+              timeLineConfig={{
+                slug: "lin-chen-2024",
+                couple: "林先生 & 陳小姐",
+                sectionLabel: "SCHEDULE",
+                mainTitle: "Vintage Calendar",
+                dateDisplay: "September 14, 2024",
+                lunarOrZhDate: "九月十四日 | SAT",
+                stampText: ["百年", "好合"],
+                venueName: "森林莊園",
+                venueAddress: "台北市士林區陽明山森林莊園一號",
+                mapUrl: "https://maps.google.com/?q=陽明山森林莊園",
+                eventStartISO: "20240914T070000Z",
+                eventEndISO: "20240914T133000Z",
+                items: [
+                  {
+                    id: "ceremony",
+                    time: "15:00",
+                    title: "證婚",
+                    enTitle: "Ceremony",
+                    calendarDayNum: "10",
+                    rowDates: ["18", "23", "24"],
+                    locationDetail: "莊園戶外證婚草坪",
+                    note: "14:40 開放迎賓入座，備有冰涼花果茶",
+                  },
+                  {
+                    id: "cocktail",
+                    time: "16:30",
+                    title: "雞尾酒",
+                    enTitle: "Cocktail Hour",
+                    calendarDayNum: "16",
+                    rowDates: ["17", "16", "27"],
+                    locationDetail: "玻璃溫室長廊",
+                    note: "自由交流、拍立得紀念留影與精緻茶點",
+                  },
+                  {
+                    id: "banquet",
+                    time: "19:00",
+                    title: "晚宴",
+                    enTitle: "Wedding Banquet",
+                    calendarDayNum: "28",
+                    rowDates: ["27", "23", "24"],
+                    locationDetail: "主宴會木屋廳",
+                    note: "18:45 開放入席，敬備佳餚與現場爵士演奏",
+                  },
+                ],
+              }}
+            />
+
+
+            <PolaroidMap
+              mapConfig={{
+                query: "台北市大同區迪化街一段",
+                caption: "大稻埕 · 舊日相聚之地",
+                subCaption: "ARCHIVE · 01",
+              }}
+            />
+
+            <VintageMagnifierGallery
+              galleryConfig={{
+                photos: [
+                  {
+                    id: "p1",
+                    src: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&q=80&w=900",
+                    alt: "Couple memory 1",
+                    leftPct: 5.8,
+                    topPct: 11.5,
+                    widthPct: 22.4,
+                    tiltDeg: -1.8,
+                  },
+                  {
+                    id: "p2",
+                    src: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&q=80&w=900",
+                    alt: "Couple memory 2",
+                    leftPct: 28.4,
+                    topPct: 11,
+                    widthPct: 22.4,
+                    tiltDeg: 1.5,
+                  },
+                  {
+                    id: "p3",
+                    src: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&q=80&w=900",
+                    alt: "Couple memory 3",
+                    leftPct: 48.2,
+                    topPct: 11.8,
+                    widthPct: 22.4,
+                    tiltDeg: -2.6,
+                  },
+                  {
+                    id: "p4",
+                    src: "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&q=80&w=900",
+                    alt: "Couple memory 4",
+                    leftPct: 69.8,
+                    topPct: 11.2,
+                    widthPct: 22.4,
+                    tiltDeg: 2.2,
+                  },
+                  {
+                    id: "p5",
+                    src: "https://images.unsplash.com/photo-1529636798458-92182e662485?auto=format&fit=crop&q=80&w=900",
+                    alt: "Couple memory 5",
+                    leftPct: 7.2,
+                    topPct: 56.5,
+                    widthPct: 22.4,
+                    tiltDeg: -3.2,
+                  },
+                  {
+                    id: "p6",
+                    src: "https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&q=80&w=900",
+                    alt: "Couple memory 6",
+                    leftPct: 31.2,
+                    topPct: 60.2,
+                    widthPct: 22.4,
+                    tiltDeg: 3.6,
+                  },
+                  {
+                    id: "p7",
+                    src: "https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&q=80&w=900",
+                    alt: "Couple memory 7",
+                    leftPct: 66.5,
+                    topPct: 59.2,
+                    widthPct: 22.4,
+                    tiltDeg: -1.4,
+                  },
+                ],
+                // lensSize: 320,
+              }}
+            />
+
+            <WaxSealRsvp
+              rsvpConfig={{
+                monogram: "A",
+                replyByText: "Kindly Reply By November 10, 2026",
+                maxGuests: 6,
+              }}
+            />
+
+          </motion.div>
+        )}
       </main>
     </>
   );

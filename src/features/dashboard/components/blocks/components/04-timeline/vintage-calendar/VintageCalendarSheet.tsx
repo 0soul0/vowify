@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ScheduleEventItem } from './schedule.types';
+import { ScheduleEventItem } from '../timeline.types';
 
 
 interface VintageCalendarSheetProps {
@@ -20,9 +20,9 @@ export function VintageCalendarSheet({
   onSelect,
 }: VintageCalendarSheetProps) {
   return (
-    <div className="relative mx-auto w-full max-w-[390px] select-none transition-transform duration-300 md:-rotate-1 md:hover:rotate-0">
+    <div className="relative mx-auto w-full max-w-97.5 select-none transition-transform duration-300 md:-rotate-1 md:hover:rotate-0">
       {/* 撕頁卡片本體 */}
-      <div className="torn-calendar-sheet aged-paper-crease relative overflow-hidden rounded-[2px] px-4 pb-6 pt-4 sm:px-5">
+      <div className="torn-calendar-sheet aged-paper-crease relative overflow-hidden rounded-xs px-4 pb-6 pt-4 sm:px-5">
         {/* 歲月茶漬與泛黃暈染層 */}
         <div className="aged-tea-stain pointer-events-none" aria-hidden="true" />
 
@@ -31,7 +31,7 @@ export function VintageCalendarSheet({
           <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-[#6e553b]/60 bg-[#a98b63]/35 shadow-inner">
             •
           </span>
-          <span className="mx-3 h-[1px] flex-1 border-b border-dashed border-[#7a5f43]/55" />
+          <span className="mx-3 h-px flex-1 border-b border-dashed border-[#7a5f43]/55" />
           <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-[#6e553b]/60 bg-[#a98b63]/35 shadow-inner">
             •
           </span>

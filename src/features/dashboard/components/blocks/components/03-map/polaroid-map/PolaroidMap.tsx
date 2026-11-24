@@ -1,32 +1,22 @@
-interface PolaroidMapProps {
-  query: string;
-  caption?: string;
-  subCaption?: string;
-  heightClass?: string;
-  zoom?: number;
-}
+import { MapProps } from "../map.type";
 
-export default function PolaroidMap({
-  query,
-  caption = '大稻埕 · 舊日相聚之地',
-  subCaption = '1954. 09',
-  heightClass = 'h-[250px] sm:h-[390px]',
-  zoom = 16,
-}: PolaroidMapProps) {
+export default function PolaroidMap({ mapConfig }: MapProps) {
+  const { query, caption, subCaption } = mapConfig;
+
   const encodedQuery = encodeURIComponent(query);
-  const embedSrc = `https://maps.google.com/maps?q=${encodedQuery}&t=&z=${zoom}&ie=UTF8&iwloc=&output=embed`;
+  const embedSrc = `https://maps.google.com/maps?q=${encodedQuery}&t=&z=18&ie=UTF8&iwloc=&output=embed`;
   const externalMapUrl = `https://www.google.com/maps/search/?api=1&query=${encodedQuery}`;
 
   return (
-    <div className="w-full px-6 py-8 sm:px-10 sm:py-14">
+    <section className="w-full bg-transparent mx-auto max-w-6xl overflow-hidden flex items-center justify-center px-6 py-10 ">
       <a
         href={externalMapUrl}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`在 Google 地圖開啟 ${caption}（${query}）`}
-        className="group block focus:outline-none"
+        className="group block w-full focus:outline-none"
       >
-        <figure className="relative mx-auto w-full max-w-xl -rotate-[0.6deg] bg-[#EAE2D3] p-3 pb-6 sm:p-4 sm:pb-9 text-[#241D17] shadow-[0_22px_45px_rgba(0,0,0,0.85),0_4px_10px_rgba(0,0,0,0.5)] transition-all duration-300 group-hover:rotate-0 group-hover:-translate-y-0.5 group-focus-visible:ring-2 group-focus-visible:ring-[#C4933B]">
+        <figure className="relative mx-auto w-full rotate-[-0.6deg] bg-[#EAE2D3] p-3 pb-6 sm:p-4 sm:pb-9 text-[#241D17] shadow-[0_22px_45px_rgba(0,0,0,0.85),0_4px_10px_rgba(0,0,0,0.5)] transition-all duration-300 group-hover:rotate-0 group-hover:-translate-y-0.5 group-focus-visible:ring-2 group-focus-visible:ring-[#C4933B]">
           {/* 相紙微微泛黃與邊緣陳舊感 */}
           <div
             aria-hidden="true"
@@ -44,7 +34,7 @@ export default function PolaroidMap({
 
           {/* 拍立得照片視窗（點擊整塊地圖開啟外部 Google Map） */}
           <div
-            className={`relative w-full ${heightClass} overflow-hidden border border-[#BEB3A0] bg-[#1E1B18]`}
+            className={`relative w-full h-62.5 sm:h-125 overflow-hidden border border-[#BEB3A0] bg-[#1E1B18]`}
           >
             <iframe
               title={`${caption} - ${query}`}
@@ -54,9 +44,9 @@ export default function PolaroidMap({
               tabIndex={-1}
               style={{
                 border: 0,
-                pointerEvents: 'none',
+                pointerEvents: "none",
                 filter:
-                  'grayscale(100%) contrast(1.12) brightness(0.95) sepia(0.12)',
+                  "grayscale(100%) contrast(1.12) brightness(0.95) sepia(0.12)",
               }}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
@@ -93,6 +83,6 @@ export default function PolaroidMap({
           </figcaption>
         </figure>
       </a>
-    </div>
+    </section>
   );
 }

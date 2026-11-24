@@ -1,30 +1,25 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { WaxSeal } from './WaxSeal';
-import { AgedPaperFilters } from './AgedPaperFilters';
-import { RsvpCardProps, RsvpStatus } from './types';
-import { submitMockRsvp } from './mockRsvpService';
+import React, { useState } from "react";
+import { WaxSeal } from "./WaxSeal";
+import { AgedPaperFilters } from "./AgedPaperFilters";
+import { RSVP_STATUS, RsvpProps, RsvpStatus } from "../rsvp.types";
 
-export const RsvpCardModule: React.FC<RsvpCardProps> = ({
-  monogram = 'A',
-  replyByText = 'Kindly Reply By November 10, 2026',
-  onSubmit,
-  onSuccess,
-  maxGuests = 6,
-  className = '',
-}) => {
-  const [guestName, setGuestName] = useState('');
-  const [status, setStatus] = useState<RsvpStatus>(null);
+
+export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
+  const [guestName, setGuestName] = useState("");
+  const [status, setStatus] = useState<RsvpStatus>(RSVP_STATUS.IDLE);
   const [guestCount, setGuestCount] = useState<number>(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleStatusSelect = (selected: 'accept' | 'decline') => {
+  const { monogram, replyByText, maxGuests = 100 } = rsvpConfig;
+
+  const handleStatusSelect = (selected: RsvpStatus) => {
     setStatus(selected);
     setErrorMsg(null);
-    if (selected === 'accept' && guestCount < 1) {
+    if (selected === RSVP_STATUS.ACCEPT && guestCount < 1) {
       setGuestCount(1);
     }
   };
@@ -36,35 +31,37 @@ export const RsvpCardModule: React.FC<RsvpCardProps> = ({
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!guestName.trim()) {
-      setErrorMsg('Please enter your name on the line above.');
+      setErrorMsg("Please enter your name on the line above.");
       return;
     }
     if (!status) {
-      setErrorMsg('Please select whether you will attend.');
+      setErrorMsg("Please select whether you will attend.");
       return;
     }
 
     const payload = {
       guestName: `M${guestName.trim()}`,
       status,
-      guestCount: status === 'accept' ? guestCount : 0,
+      guestCount: status === RSVP_STATUS.ACCEPT ? guestCount : 0,
     };
 
     try {
       setIsSubmitting(true);
       setErrorMsg(null);
 
-      if (onSubmit) {
-        await onSubmit(payload);
-      } else {
-        const savedRecord = await submitMockRsvp(payload);
-        onSuccess?.(savedRecord);
-      }
+      // if (onSubmit) {
+      //   await onSubmit(payload);
+      // } else {
+      //   const savedRecord = await submitMockRsvp(payload);
+      //   onSuccess?.(savedRecord);
+      // }
 
       setIsSubmitted(true);
     } catch (err) {
       setErrorMsg(
-        err instanceof Error ? err.message : 'Something went wrong. Please try again.'
+        err instanceof Error
+          ? err.message
+          : "Something went wrong. Please try again.",
       );
     } finally {
       setIsSubmitting(false);
@@ -72,28 +69,30 @@ export const RsvpCardModule: React.FC<RsvpCardProps> = ({
   };
 
   return (
-    <div className={`relative w-full max-w-[540px] mx-auto px-4 py-8 ${className}`}>
+    <section
+       className="relative w-full px-6 py-10 mx-auto max-w-6xl overflow-hidden flex flex-col items-center justify-center select-none touch-none bg-transparent"
+    >
       {/* 老舊紙張 SVG 濾鏡定義 */}
       <AgedPaperFilters />
 
-      <div className="relative">
+      <div className="relative w-full aspect-[1.4/1]">
         {/* 底層更深沉發黃的舊襯紙 */}
         <div
           aria-hidden="true"
           style={{
-            filter: 'url(#aged-deckled-edge)',
+            filter: "url(#aged-deckled-edge)",
             background:
-              'radial-gradient(circle at 50% 45%, #D8C296 0%, #C2A776 72%, #A68957 100%)',
+              "radial-gradient(circle at 50% 45%, #D8C296 0%, #C2A776 72%, #A68957 100%)",
           }}
-          className="absolute inset-0 rounded-[2px] -rotate-[2.8deg] translate-y-1.5 shadow-[0_20px_45px_rgba(0,0,0,0.65)] pointer-events-none"
+          className="absolute inset-0 rounded-xs rotate-[-2.8deg] translate-y-1.5 shadow-[0_20px_45px_rgba(0,0,0,0.65)] pointer-events-none"
         />
 
         {/* 主卡片本體 */}
-        <div className="relative">
+        <div className="relative w-full aspect-[1.4/1]">
           {/* 復古發黃老紙背景層（與文字層分離，保持文字銳利） */}
           <div
             aria-hidden="true"
-            style={{ filter: 'url(#aged-deckled-edge)' }}
+            style={{ filter: "url(#aged-deckled-edge)" }}
             className="absolute inset-0 overflow-hidden shadow-[0_14px_34px_rgba(0,0,0,0.5)] pointer-events-none"
           >
             {/* 1. 中心微亮、四周氧化發黃與焦邊暈染 */}
@@ -122,20 +121,20 @@ export const RsvpCardModule: React.FC<RsvpCardProps> = ({
             {/* 3. 老紙漿纖維與細小歲月塵點 */}
             <div
               className="absolute inset-0 opacity-65 mix-blend-multiply"
-              style={{ filter: 'url(#vintage-grain-specks)' }}
+              style={{ filter: "url(#vintage-grain-specks)" }}
             />
 
             {/* 4. 內側邊緣輕微暗角 */}
             <div
               className="absolute inset-0 pointer-events-none"
               style={{
-                boxShadow: 'inset 0 0 28px rgba(110, 76, 36, 0.28)',
+                boxShadow: "inset 0 0 28px rgba(110, 76, 36, 0.28)",
               }}
             />
           </div>
 
           {/* 卡片內容區（老式深棕墨色字體） */}
-          <div className="relative z-10 px-7 sm:px-12 pt-8 pb-11 text-[#332A21] font-serif">
+          <div className="relative z-10 flex flex-col items-center justify-center min-h-80 px-7 py-7 sm:px-12 sm:py-38 text-[#332A21] font-serif">
             <div className="flex justify-center mb-5">
               <WaxSeal letter={monogram} />
             </div>
@@ -143,13 +142,15 @@ export const RsvpCardModule: React.FC<RsvpCardProps> = ({
             {isSubmitted ? (
               <div className="text-center py-8 space-y-4">
                 <p className="text-xl sm:text-2xl tracking-wide text-[#2E251D]">
-                  {status === 'accept'
-                    ? 'We look forward to celebrating with you!'
-                    : 'You will be missed dearly.'}
+                  {status === RSVP_STATUS.ACCEPT
+                    ? "We look forward to celebrating with you!"
+                    : "You will be missed dearly."}
                 </p>
                 <p className="text-sm text-[#5C4C3B] tracking-wider">
-                  Recorded for <span className="font-semibold">M{guestName}</span>
-                  {status === 'accept' && ` · ${guestCount} ${guestCount > 1 ? 'Guests' : 'Guest'}`}
+                  Recorded for{" "}
+                  <span className="font-semibold">M{guestName}</span>
+                  {status === RSVP_STATUS.ACCEPT &&
+                    ` · ${guestCount} ${guestCount > 1 ? "Guests" : "Guest"}`}
                 </p>
                 <button
                   type="button"
@@ -196,18 +197,18 @@ export const RsvpCardModule: React.FC<RsvpCardProps> = ({
                   <button
                     type="button"
                     role="radio"
-                    aria-checked={status === 'accept'}
-                    onClick={() => handleStatusSelect('accept')}
+                    aria-checked={status === RSVP_STATUS.ACCEPT}
+                    onClick={() => handleStatusSelect(RSVP_STATUS.ACCEPT)}
                     className="group flex items-baseline gap-3 text-left focus:outline-none cursor-pointer"
                   >
                     <span className="inline-flex items-center justify-center w-6 border-b border-[#4A3D30] text-[#6B2D33] font-bold text-base leading-none pb-0.5">
-                      {status === 'accept' ? '✓' : '\u00A0'}
+                      {status === RSVP_STATUS.ACCEPT ? "✓" : "\u00A0"}
                     </span>
                     <span
                       className={`transition-colors ${
-                        status === 'accept'
-                          ? 'text-[#6B2D33] font-medium'
-                          : 'text-[#332A21] group-hover:text-[#6B2D33]'
+                        status === RSVP_STATUS.ACCEPT
+                          ? "text-[#6B2D33] font-medium"
+                          : "text-[#332A21] group-hover:text-[#6B2D33]"
                       }`}
                     >
                       Accepts with Pleasure
@@ -217,18 +218,18 @@ export const RsvpCardModule: React.FC<RsvpCardProps> = ({
                   <button
                     type="button"
                     role="radio"
-                    aria-checked={status === 'decline'}
-                    onClick={() => handleStatusSelect('decline')}
+                    aria-checked={status === RSVP_STATUS.DECLINE}
+                    onClick={() => handleStatusSelect(RSVP_STATUS.DECLINE)}
                     className="group flex items-baseline gap-3 text-left focus:outline-none cursor-pointer"
                   >
                     <span className="inline-flex items-center justify-center w-6 border-b border-[#4A3D30] text-[#6B2D33] font-bold text-base leading-none pb-0.5">
-                      {status === 'decline' ? '✓' : '\u00A0'}
+                      {status === RSVP_STATUS.DECLINE ? "✓" : "\u00A0"}
                     </span>
                     <span
                       className={`transition-colors ${
-                        status === 'decline'
-                          ? 'text-[#6B2D33] font-medium'
-                          : 'text-[#332A21] group-hover:text-[#6B2D33]'
+                        status === RSVP_STATUS.DECLINE
+                          ? "text-[#6B2D33] font-medium"
+                          : "text-[#332A21] group-hover:text-[#6B2D33]"
                       }`}
                     >
                       Declines with Regret
@@ -239,13 +240,13 @@ export const RsvpCardModule: React.FC<RsvpCardProps> = ({
                 {/* 參加人數選擇器（僅選擇 Accepts 時展開） */}
                 <div
                   className={`grid transition-all duration-300 ease-in-out ${
-                    status === 'accept'
-                      ? 'grid-rows-[1fr] opacity-100 mt-6 pt-5 border-t border-[#C7B28B]'
-                      : 'grid-rows-[0fr] opacity-0 mt-0 pt-0 border-t-0 pointer-events-none'
+                    status === RSVP_STATUS.ACCEPT
+                      ? "grid-rows-[1fr] opacity-100 mt-6 pt-5 border-t border-[#C7B28B]"
+                      : "grid-rows-[0fr] opacity-0 mt-0 pt-0 border-t-0 pointer-events-none"
                   }`}
                 >
                   <div className="overflow-hidden">
-                    <div className="flex items-center justify-between max-w-[280px] mx-auto">
+                    <div className="flex items-center justify-between max-w-70 mx-auto">
                       <span className="text-base text-[#3D3227]">
                         Number of Guests
                       </span>
@@ -293,9 +294,9 @@ export const RsvpCardModule: React.FC<RsvpCardProps> = ({
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="px-8 py-2 bg-[#582328] hover:bg-[#43191D] text-[#F2E4C8] text-xs uppercase tracking-[0.22em] rounded-[2px] shadow-sm transition-all disabled:opacity-50 cursor-pointer"
+                      className="px-8 py-2 bg-[#582328] hover:bg-[#43191D] text-[#F2E4C8] text-xs uppercase tracking-[0.22em] rounded-xs shadow-sm transition-all disabled:opacity-50 cursor-pointer"
                     >
-                      {isSubmitting ? 'Sending...' : 'Send Reply'}
+                      {isSubmitting ? "Sending..." : "Send Reply"}
                     </button>
                   </div>
                 )}
@@ -304,6 +305,6 @@ export const RsvpCardModule: React.FC<RsvpCardProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 };

@@ -51,6 +51,16 @@
   --background: var(--c-bg);
   --foreground: var(--c-text);
 
+  /* ── Vintage Xuanzhi Paper System ── */
+  --paper-bg:          #F0E6CF;   /* 宣紙底色：暖黃米白 */
+  --paper-aged:        #D9C9A8;   /* 舊化陰影色 */
+  --paper-dark:        #BEA882;   /* 紙邊深褐 */
+  --paper-ink:         #2C1F14;   /* 墨色主文字 */
+  --paper-ink-muted:   #6B5641;   /* 淡墨輔助文字 */
+  --paper-gold:        #A8894A;   /* 燙金裝飾 */
+  --paper-seal:        #7A3028;   /* 朱砂印章紅 */
+  --paper-shadow:      rgba(44, 31, 20, 0.18);  /* 紙張陰影 */
+
 }
 
 /* ─────────────────────────────────────────────
