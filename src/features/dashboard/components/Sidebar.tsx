@@ -44,7 +44,13 @@ export function Sidebar({
   const { user, logout } = useAuth();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
 
-  const navItems = [
+  const navItems: {
+    id: DashboardTab;
+    label: string;
+    subLabel: string;
+    icon: typeof LayoutDashboard;
+    badge?: string;
+  }[] = [
     {
       id: DASHBOARD_TABS.OVERVIEW,
       label: t('overview'),
