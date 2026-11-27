@@ -7,6 +7,7 @@ import PolaroidMap from "@/features/dashboard/components/blocks/components/03-ma
 import { VintageScheduleTimeLine } from "@/features/dashboard/components/blocks/components/04-timeline/vintage-calendar/VintageScheduleTimeLine";
 import VintageMagnifierGallery from "@/features/dashboard/components/blocks/components/05-gallery/vintage/VintageMagnifierGallery";
 import { WaxSealRsvp } from "@/features/dashboard/components/blocks/components/06-rsvp/wax-seal/WaxSealRsvp";
+import { SoundTogglePlayer } from "@/features/dashboard/components/untils/SoundTogglePlayer";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 
@@ -21,7 +22,7 @@ import { useState } from "react";
 
 
 const Text = () => {
-  const [isTypewriterDone, setIsTypewriterDone] = useState(false);
+  const [isTypewriterDone, setIsTypewriterDone] = useState(true);
 
   return (
     <>
@@ -59,6 +60,9 @@ const Text = () => {
           )}
           {isTypewriterDone && (
             <main>
+
+              <SoundTogglePlayer src="/music/waltz.mp3" />
+
               <div
                 aria-hidden="true"
                 className="pointer-events-none fixed inset-0 w-screen h-dvh z-0 overflow-hidden"
