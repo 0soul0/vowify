@@ -272,10 +272,10 @@ export default function VintageHero({
   }, [invitationMessageStyles]);
 
   return (
-    <section className="relative bg-transparent w-full mx-auto flex items-center justify-center overflow-hidden select-none">
+    <section className="relative bg-transparent w-full min-h-screen mx-auto flex items-center justify-center overflow-hidden select-none">
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 w-screen h-dvh z-0 overflow-hidden"
+        className="pointer-events-none absolute inset-0 w-full h-full z-0 overflow-hidden"
         style={{
           backgroundColor: "#E8DEC8",
           backgroundImage: `
@@ -345,7 +345,6 @@ export default function VintageHero({
           }}
         />
       </div>
-
       {/* =========================================================
         1. 滿版背景層：3D 復古歲月感相框（motion.div 控制淡出）
        ========================================================= */}
