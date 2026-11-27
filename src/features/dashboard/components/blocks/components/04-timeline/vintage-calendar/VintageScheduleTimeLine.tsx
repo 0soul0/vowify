@@ -4,7 +4,11 @@ import { useMemo, useState } from "react";
 import "../vintage-calendar/vintage.theme.css";
 
 import { VintageCalendarSheet } from "./VintageCalendarSheet";
-import { ScheduleEventItem, VintageScheduleModuleProps } from "../timeline.types";
+import {
+  ScheduleEventItem,
+  VintageScheduleModuleProps,
+} from "../timeline.types";
+import { StyledParagraph } from "../../../shared/StyledParagraph ";
 
 export function VintageScheduleTimeLine({
   timeLineConfig: scheduleData,
@@ -12,7 +16,7 @@ export function VintageScheduleTimeLine({
   const data = scheduleData;
 
   const [selectedId, setSelectedId] = useState<string>(
-    () => data?.items?.[0]?.id ?? "ceremony",
+    () => data?.items?.[0]?.id ?? "-1",
   );
 
   const activeItem = useMemo<ScheduleEventItem | null>(() => {
@@ -33,9 +37,8 @@ export function VintageScheduleTimeLine({
   }
 
   return (
-    <section
-      className="w-full bg-transparent mx-auto max-w-6xl overflow-hidden flex items-center justify-center px-6 py-10 "
-    >
+    //  <section className="relative bg-transparent w-full mx-auto flex items-center justify-center overflow-hidden select-none"></section>
+    <section className="relative bg-transparent w-full mx-auto flex items-center justify-center overflow-hidden select-none pt-4 px-1 pb-5">
       <div
         className="relative mx-auto overflow-hidden bg-transparent px-6 py-10 w-full rounded-md border border-[#8a7052]/60"
         aria-label="Wedding Schedule"
@@ -47,22 +50,19 @@ export function VintageScheduleTimeLine({
         <div className="relative z-10 grid grid-cols-1 items-center gap-6 md:grid-cols-12 md:gap-10">
           {/* 1. 標題區 */}
           <header className="md:col-span-5 md:self-end">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.22em] text-[#4d3c2b] sm:text-sm">
-              {data.sectionLabel || "SCHEDULE"}
-            </p>
-            <h2 className="mt-1 font-serif text-3xl font-bold tracking-tight text-[#1f1710] sm:text-4xl md:text-[42px] md:leading-tight">
-              {data.mainTitle || "Vintage Calendar"}
-            </h2>
+            <StyledParagraph
+              styles={data.mainTitleStyles}
+              className="mt-1 font-serif font-bold tracking-tight md:leading-tight"
+            />
             <p className="mt-1.5 font-serif text-base font-medium text-[#3b2d1f] sm:text-lg">
-              {data.dateDisplay}
+              {data.targetDate}
             </p>
           </header>
 
           {/* 2. 撕頁舊日曆模組 */}
           <div className="my-1 md:col-span-7 md:row-span-2 md:my-0">
             <VintageCalendarSheet
-              headerText={data.lunarOrZhDate}
-              stampText={data.stampText}
+              targetDate={data.targetDate}
               items={data.items}
               activeId={activeItem.id}
               onSelect={handleSelectEvent}
@@ -102,9 +102,8 @@ export function VintageScheduleTimeLine({
             <div className="mt-4 rounded border border-dashed border-[#7d6447]/60 bg-[#f4e6cf]/60 px-3.5 py-2.5 text-xs text-[#4a3928] sm:text-sm">
               <div className="flex items-center justify-between gap-2 font-bold text-[#a63429]">
                 <span>
-                  {activeItem.time} {activeItem.title}（{activeItem.enTitle}）
+                  {activeItem.time} {activeItem.title}
                 </span>
-                <span className="shrink-0">{activeItem.locationDetail}</span>
               </div>
               <p className="mt-1 text-xs leading-relaxed text-[#594633]">
                 {activeItem.note}

@@ -1,10 +1,11 @@
+import { TextStyles } from "../../block.type";
+
 export type MapProps = {
   mapConfig: MapConfig;
 };
 
 export type MapConfig = {
-  query: string;
-  caption: string;
-  subCaption: string;
+  queryStyles: TextStyles;
+  captionStyles: TextStyles;
   zoom?: number;
 }

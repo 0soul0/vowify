@@ -1,3 +1,5 @@
+import { backgroundStyles, TextStyles } from "../../block.type";
+
 export type HeroProps = {
   heroConfig?: HeroConfig;
 };
@@ -10,10 +12,11 @@ export type TimeLeft = {
 };
 
 export type HeroConfig = {
-  displayCouple: string;
-  displayCoupleTextSize: number;
+  displayCoupleStyles: TextStyles;
+  invitationMessageStyles?: TextStyles;
   photoUrl?: string;
-  invitationMessage?: string;
-  invitationMessageTextSize: number;
   targetDate?: string;
+
+  // displayCoupleTextSize: number;
+  // invitationMessageTextSize: number;
 };

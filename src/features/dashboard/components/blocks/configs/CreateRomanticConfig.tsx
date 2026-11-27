@@ -1,14 +1,11 @@
 import React, { JSX } from "react";
 import { createCollapsibleFieldGroup } from "../factories/CreateCollapsibleFieldGroup";
 import {
-  coverSchema,
+  backgroundSchema,
   defaultTextStyles,
   sharedTextGroupSchema,
-} from "../blockTypes";
-import {
-  RomanticCenterHead,
-  HeroCoverProps,
-} from "../components/01-hero-section/RomanticCenterHead";
+} from "../block.type";
+
 
 // ==========================================
 // 1. 預設屬性設定 (Config / Default Props)
@@ -39,7 +36,7 @@ const romanticClassicHeadDefaultProps = {
 // 2. 欄位設定結構 (Fields Schema)
 // ==========================================
 const romanticClassicHeadFields = {
-  bgImage: createCollapsibleFieldGroup("✨ 封面設定", coverSchema),
+  bgImage: createCollapsibleFieldGroup("✨ 封面設定", backgroundSchema),
   titleStyles: createCollapsibleFieldGroup(
     "✨ 標題 (Title) 設定",
     sharedTextGroupSchema,

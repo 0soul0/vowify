@@ -3,6 +3,7 @@
 import React, { useState, useRef, useMemo, useEffect } from "react";
 import { TimeLeft, HeroProps } from "../hero.type";
 import { motion } from "framer-motion";
+import { useMobile } from "@/shared/context/MobileContext";
 
 type Quaternion = [number, number, number, number];
 
@@ -148,26 +149,20 @@ export default function VintageHero({
   const INITIAL_QUATERNION = useMemo(() => eulerToQuaternion(5, 5, 0), []);
   const [isFrameFadingIn, setIsFrameFadingIn] = useState(false);
   const [isDesktopSettled, setIsDesktopSettled] = useState(false);
-
+  const { isMobile } = useMobile();
   const [orientation, setOrientation] =
     useState<Quaternion>(INITIAL_QUATERNION);
   const [isDragging, setIsDragging] = useState(false);
 
   const lastPointerRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const currentQuatRef = useRef<Quaternion>(INITIAL_QUATERNION);
-  const {
-    targetDate,
-    invitationMessage,
-    photoUrl,
-    displayCouple,
-    displayCoupleTextSize,
-    invitationMessageTextSize,
-  } = heroConfig || {};
+  const { targetDate, invitationMessageStyles, photoUrl, displayCoupleStyles } =
+    heroConfig || {};
 
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(() =>
     targetDate != null ? calculateTimeLeft(targetDate) : EMPTY_TIME_LEFT,
   );
-
+  const isMobileLayout = isMobile || isPreview;
   useEffect(() => {
     // 1. 相框動畫淡出
     const frameTimer = setTimeout(() => {
@@ -254,42 +249,113 @@ export default function VintageHero({
     { label: "SEC", value: padTwo(timeLeft.seconds) },
   ];
 
-  const displayCoupleTextbasePx = displayCoupleTextSize ?? 28;
-  const displayCoupleTextminPx = Math.max(
-    15,
-    Math.round(displayCoupleTextbasePx * 0.85),
-  );
+  const displayCoupleTextbasePx = displayCoupleStyles?.fontSize ?? 28;
+  const invitationMessageTextSizebasePx =
+    invitationMessageStyles?.fontSize ?? 28;
 
-  const invitationMessageTextSizebasePx = invitationMessageTextSize ?? 28;
-  const invitationMessageTextSizeminPx = Math.max(
-    15,
-    Math.round(invitationMessageTextSizebasePx * 0.85),
-  );
+  const formattedMessageLines = useMemo<string[]>(() => {
+    const rawText = invitationMessageStyles?.text;
+    if (!rawText) return [];
 
-  const formattedMessageLines = useMemo(() => {
-    if (!invitationMessage) return [];
-    if (invitationMessage.includes("\n")) {
-      return invitationMessage.split("\n").filter(Boolean);
+    if (rawText.includes("\n")) {
+      return rawText.split("\n").filter(Boolean);
     }
-    const charsPerLine = Math.max(
-      8,
-      Math.floor(290 / (invitationMessageTextSize || 18)),
-    );
+
+    const fontSizeNum =
+      typeof invitationMessageStyles.fontSize === "number"
+        ? invitationMessageStyles.fontSize
+        : parseFloat(String(invitationMessageStyles.fontSize ?? "")) || 18;
+
+    const charsPerLine = Math.max(8, Math.floor(290 / fontSizeNum));
     const regex = new RegExp(`.{1,${charsPerLine}}`, "g");
-    return invitationMessage.match(regex) ?? [invitationMessage];
-  }, [invitationMessage, invitationMessageTextSize]);
+    return rawText.match(regex) ?? [rawText];
+  }, [invitationMessageStyles]);
 
   return (
-    <section className="relative bg-red-600 w-full  mx-auto max-w-6xl overflow-hidden flex items-center justify-center px-6 py-10 select-none">
+    <section className="relative bg-transparent w-full mx-auto flex items-center justify-center overflow-hidden select-none">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 w-screen h-dvh z-0 overflow-hidden"
+        style={{
+          backgroundColor: "#E8DEC8",
+          backgroundImage: `
+      radial-gradient(circle at 50% 45%, rgba(250, 244, 230, 0.55) 0%, rgba(218, 202, 174, 0.45) 60%, rgba(162, 138, 102, 0.65) 100%),
+      radial-gradient(circle at 12% 18%, rgba(145, 115, 76, 0.22) 0%, transparent 38%),
+      radial-gradient(circle at 88% 82%, rgba(130, 100, 62, 0.26) 0%, transparent 42%),
+      radial-gradient(circle at 82% 15%, rgba(155, 125, 84, 0.16) 0%, transparent 30%)
+    `,
+        }}
+      >
+        {/* 粗糙紙張顆粒紋理 */}
+        <svg
+          preserveAspectRatio="none"
+          className="absolute inset-0 w-full h-full opacity-[0.38] mix-blend-multiply"
+        >
+          <filter id="xuan-paper-grain">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.85"
+              numOctaves="4"
+              stitchTiles="stitch"
+            />
+            <feColorMatrix type="saturate" values="0" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#xuan-paper-grain)" />
+        </svg>
+
+        {/* 宣紙長纖維紋理 */}
+        <svg
+          preserveAspectRatio="none"
+          className="absolute inset-0 w-full h-full opacity-[0.22] mix-blend-overlay"
+        >
+          <filter id="xuan-paper-fibers">
+            <feTurbulence
+              type="turbulence"
+              baseFrequency="0.03 0.18"
+              numOctaves="3"
+              seed="12"
+            />
+            <feColorMatrix type="saturate" values="0" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#xuan-paper-fibers)" />
+        </svg>
+
+        {/* 舊物感折痕與歲月暗角 */}
+        <div
+          className="absolute inset-0 w-full h-full"
+          style={{
+            backgroundImage: `
+        repeating-linear-gradient(
+          -12deg,
+          transparent 0px,
+          transparent 48px,
+          rgba(120, 92, 58, 0.04) 49px,
+          transparent 50px
+        ),
+        repeating-linear-gradient(
+          78deg,
+          transparent 0px,
+          transparent 95px,
+          rgba(95, 70, 42, 0.035) 96px,
+          transparent 97px
+        )
+      `,
+            boxShadow:
+              "inset 0 0 90px rgba(72, 52, 28, 0.45), inset 0 0 24px rgba(58, 40, 20, 0.3)",
+          }}
+        />
+      </div>
+
       {/* =========================================================
-          1. 滿版背景層：3D 復古歲月感相框（motion.div 控制淡出）
-         ========================================================= */}
+        1. 滿版背景層：3D 復古歲月感相框（motion.div 控制淡出）
+       ========================================================= */}
+
       {photoUrl && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: isFrameFadingIn ? 1 : 0 }}
           transition={{ duration: 0.75, ease: "easeOut" }}
-          className={`absolute inset-0 z-0 flex items-center justify-center touch-none p-2 sm:p-4 lg:p-6 ${
+          className={`absolute inset-0 z-0 flex items-center justify-center touch-none pt-1 px-1 pb-5  ${
             isFrameFadingIn ? "" : "pointer-events-none"
           }`}
           style={{ perspective: "1600px" }}
@@ -301,12 +367,13 @@ export default function VintageHero({
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
             onDoubleClick={handleDoubleClick}
-            className={`relative w-full h-full ${
+            className={`relative w-full h-full mx-auto ${
               isDragging ? "cursor-grabbing" : "cursor-grab"
             } ${!isDragging ? "transition-transform duration-300 ease-out" : ""}`}
             style={{
               transform: matrix3dTransform,
               transformStyle: "preserve-3d",
+              transformOrigin: "center center",
             }}
           >
             {/* 底部投射環境陰影 */}
@@ -401,7 +468,6 @@ export default function VintageHero({
             </div>
 
             {/* 6. 相框正面 */}
-
             <div
               className="relative w-full h-full p-3 sm:p-5 lg:p-7"
               style={{
@@ -476,7 +542,7 @@ export default function VintageHero({
                     src={photoUrl}
                     alt="altText"
                     draggable={false}
-                    className="w-full h-full object-cover sepia-[0.34] contrast-[0.92] brightness-[0.92] saturate-[0.82]"
+                    className="w-full h-full object-cover object-center sepia-[0.34] contrast-[0.92] brightness-[0.92] saturate-[0.82]"
                   />
 
                   {/* 暗角 */}
@@ -502,16 +568,42 @@ export default function VintageHero({
               </div>
             </div>
           </div>
+
+          {/* 底部操作提示 */}
+          <p className="pointer-events-none absolute bottom-15 sm:bottom-5 lg:bottom-15 inset-x-0 z-20 text-[11px] sm:text-xs tracking-[0.2em] text-white/85 text-center drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]">
+            任意拖曳 360° 旋轉 · 雙擊恢復角度
+          </p>
         </motion.div>
       )}
 
       {/* =========================================================
-          2. 前景資訊層
-         ========================================================= */}
-      <div className="relative z-10 pointer-events-none min-h-screen w-full flex flex-col justify-between p-6 sm:p-10 lg:p-14">
-        {/* 手機版頂部區塊：新人姓名 + invitationMessage */}
-        <header
-          className="lg:hidden pointer-events-auto mx-auto mt-2 sm:mt-4 flex flex-col items-center text-center select-text px-2"
+        2. 前景資訊層
+       ========================================================= */}
+      <motion.div
+        initial={{
+          x: 0,
+          y: 0,
+        }}
+        animate={
+          isMobileLayout
+            ? {
+                x: 0,
+                y: 0,
+              }
+            : {
+                // 隨螢幕寬高縮放，小螢幕自動縮小位移量，不會硬推 480px 出界
+                x: "clamp(120px, 28vw, 480px)",
+                y: "clamp(120px, 28vh, 480px)",
+              }
+        }
+        transition={{ duration: 2, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
+        className={`relative z-10 pointer-events-none min-h-screen w-full flex flex-col ${
+          isMobileLayout ? "justify-between" : "justify-start"
+        }`}
+      >
+        {/* 頂部區塊：新人姓名 + invitationMessage */}
+        <div
+          className="pointer-events-auto mx-auto flex flex-col items-center text-center select-text"
           style={{
             fontFamily:
               '"Courier Prime", "Courier New", var(--font-serif-tc), Georgia, serif',
@@ -520,23 +612,17 @@ export default function VintageHero({
           <div className="w-full max-w-90 sm:max-w-110 flex items-center justify-center gap-2.5 sm:gap-3.5 text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)]">
             <h1
               style={{
-                fontSize: `clamp(${displayCoupleTextminPx}px, 3vw, ${displayCoupleTextbasePx}px)`,
+                fontSize: `${displayCoupleTextbasePx}px`,
               }}
               className="font-bold tracking-[0.06em] truncate"
             >
-              {displayCouple}
+              {displayCoupleStyles?.text}
             </h1>
           </div>
 
-          {/* <div className="flex items-center justify-center gap-2.5 my-2">
-            <span className="h-[1px] w-10 bg-gradient-to-r from-transparent to-[#E3C17D]/80" />
-            <span className="text-[11px] text-[#E3C17D]">❖</span>
-            <span className="h-[1px] w-10 bg-gradient-to-l from-transparent to-[#E3C17D]/80" />
-          </div> */}
-
           <p
             style={{
-              fontSize: `clamp(${invitationMessageTextSizeminPx}px, 3vw, ${invitationMessageTextSizebasePx}px)`,
+              fontSize: `${invitationMessageTextSizebasePx}px`,
             }}
             className="leading-[1.7] text-white/95 tracking-[0.06em] max-w-md drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)] text-center mx-auto"
           >
@@ -546,10 +632,10 @@ export default function VintageHero({
               </span>
             ))}
           </p>
-        </header>
+        </div>
 
-        {/* 手機版底部倒數器與操作提示 */}
-        <div className="lg:hidden w-full flex flex-col items-center mb-2 sm:mb-4">
+        {/* 底部倒數器 */}
+        <div className="w-full flex flex-col items-center mb-10">
           <div className="pointer-events-auto w-full max-w-90 sm:max-w-100 flex flex-col items-center text-center select-text">
             {targetDate && (
               <div className="w-full mt-2">
@@ -557,7 +643,7 @@ export default function VintageHero({
                   {countdownUnits.map((unit) => (
                     <div
                       key={unit.label}
-                      className="relative rounded-[4px] border border-[#A8895E]/70 px-1.5 py-2 sm:py-2.5 text-center shadow-[inset_0_1px_2px_rgba(255,248,232,0.85),0_4px_12px_rgba(0,0,0,0.35)]"
+                      className="relative rounded-sm border border-[#A8895E]/70 px-1.5 py-2 sm:py-2.5 text-center shadow-[inset_0_1px_2px_rgba(255,248,232,0.85),0_4px_12px_rgba(0,0,0,0.35)]"
                       style={{
                         background:
                           "linear-gradient(180deg, #EFE5D5 0%, #E3D4BC 52%, #D4C1A3 100%)",
@@ -587,167 +673,9 @@ export default function VintageHero({
                 </div>
               </div>
             )}
-
-            <p className="mt-3 text-[11px] sm:text-xs tracking-[0.2em] text-white/85 text-center drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]">
-              任意拖曳 360° 旋轉 · 雙擊恢復角度
-            </p>
           </div>
         </div>
-
-        {/* 電腦版 (lg+) 文字區塊：
-            先在「中間靠上」，再用 motion.div 移動到「右下角」 */}
-        <motion.aside
-          initial={{
-            top: 48,
-            left: "50%",
-            x: "-50%",
-            bottom: "auto",
-            right: "auto",
-          }}
-          animate={
-            isDesktopSettled
-              ? {
-                  top: "auto",
-                  left: "auto",
-                  x: "0%",
-                  bottom: 56,
-                  right: 56,
-                }
-              : {
-                  top: 48,
-                  left: "50%",
-                  x: "-50%",
-                  bottom: "auto",
-                  right: "auto",
-                }
-          }
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className={`hidden lg:flex pointer-events-auto absolute w-full max-w-md flex-col select-text lg:px-6 lg:py-5 ${
-            isDesktopSettled
-              ? "items-end text-right"
-              : "items-center text-center"
-          }`}
-          style={{
-            fontFamily:
-              '"Courier Prime", "Courier New", var(--font-serif-tc), Georgia, serif',
-          }}
-        >
-          {/* 電腦版新人姓名 */}
-          <div
-            className={`flex items-center gap-3 text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)] ${
-              isDesktopSettled ? "justify-end" : "justify-center"
-            }`}
-          >
-            <h1
-              style={{
-                fontSize: `clamp(${displayCoupleTextminPx}px, 3vw, ${displayCoupleTextbasePx}px)`,
-              }}
-              className="font-bold tracking-[0.06em] leading-none"
-            >
-              {displayCouple}
-            </h1>
-          </div>
-
-          {/* 電腦版花押字分隔線 */}
-          <div
-            className={`flex items-center gap-2.5 my-3 ${
-              isDesktopSettled ? "justify-end" : "justify-center"
-            }`}
-          >
-            {!isDesktopSettled && (
-              <span className="h-[1px] w-16 bg-gradient-to-r from-transparent to-[#E3C17D]/80" />
-            )}
-            <span className="text-xs text-[#E3C17D]">❖</span>
-            <span
-              className={`h-px ${
-                isDesktopSettled
-                  ? "w-28 bg-gradient-to-l from-[#E3C17D]/80 to-transparent"
-                  : "w-16 bg-gradient-to-l from-transparent to-[#E3C17D]/80"
-              }`}
-            />
-          </div>
-
-          {/* 電腦版誠摯邀請內文 */}
-          <p
-            style={{
-              fontSize: `clamp(${invitationMessageTextSizeminPx}px, 3vw, ${invitationMessageTextSizebasePx}px)`,
-            }}
-            className={`leading-[1.75] text-white/95 tracking-[0.06em] drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)] ${
-              isDesktopSettled ? "text-right" : "text-center"
-            }`}
-          >
-            {formattedMessageLines.map((line, idx) => (
-              <span key={idx} className="block whitespace-nowrap">
-                {line}
-              </span>
-            ))}
-          </p>
-
-          {/* 復古歲月感婚禮倒數器：文字移動到右下角後才由 motion.div 淡出顯示 */}
-          {targetDate && (
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={
-                isDesktopSettled ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }
-              }
-              transition={{
-                duration: 0.65,
-                ease: "easeOut",
-                delay: isDesktopSettled ? 0.55 : 0,
-              }}
-              className={`w-full mt-5 pt-4 border-t border-dashed border-[#E3C17D]/45 ${
-                isDesktopSettled ? "pointer-events-auto" : "pointer-events-none"
-              }`}
-            >
-              <div className="grid grid-cols-4 gap-2 sm:gap-2.5">
-                {countdownUnits.map((unit) => (
-                  <div
-                    key={unit.label}
-                    className="relative rounded-[4px] border border-[#A8895E]/70 px-1.5 py-2 sm:py-2.5 text-center shadow-[inset_0_1px_2px_rgba(255,248,232,0.85),0_4px_12px_rgba(0,0,0,0.35)]"
-                    style={{
-                      background:
-                        "linear-gradient(180deg, #EFE5D5 0%, #E3D4BC 52%, #D4C1A3 100%)",
-                    }}
-                  >
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-[1px] bg-[#8C6D46]/25"
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute top-1 left-1 h-1 w-1 rounded-full bg-[#7A5B36]/45"
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute top-1 right-1 h-1 w-1 rounded-full bg-[#7A5B36]/45"
-                    />
-
-                    <div className="relative text-base sm:text-xl font-bold tracking-[0.08em] text-[#2B1D14] tabular-nums leading-tight">
-                      {unit.value}
-                    </div>
-                    <div className="relative mt-0.5 text-[9px] sm:text-[10px] tracking-[0.18em] text-[#6E5132] font-semibold">
-                      {unit.label}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-          )}
-
-          {/* 輕量操作提示 */}
-          <motion.p
-            initial={{ opacity: 0.7 }}
-            animate={{ opacity: isDesktopSettled ? 1 : 0.7 }}
-            transition={{ duration: 0.5, delay: isDesktopSettled ? 0.55 : 0 }}
-            className={`mt-3 text-[11px] sm:text-xs tracking-[0.2em] text-white/85 drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)] ${
-              isDesktopSettled ? "text-right" : "text-center"
-            }`}
-          >
-            任意拖曳 360° 旋轉 · 雙擊恢復角度
-          </motion.p>
-        </motion.aside>
-      </div>
-
+      </motion.div>
     </section>
   );
 }

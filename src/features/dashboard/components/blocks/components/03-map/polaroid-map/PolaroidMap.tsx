@@ -1,22 +1,28 @@
+import { StyledParagraph } from "../../../shared/StyledParagraph ";
 import { MapProps } from "../map.type";
 
 export default function PolaroidMap({ mapConfig }: MapProps) {
-  const { query, caption, subCaption } = mapConfig;
+  const { queryStyles, captionStyles } = mapConfig;
 
-  const encodedQuery = encodeURIComponent(query);
+  const encodedQuery = encodeURIComponent(queryStyles.text);
   const embedSrc = `https://maps.google.com/maps?q=${encodedQuery}&t=&z=18&ie=UTF8&iwloc=&output=embed`;
   const externalMapUrl = `https://www.google.com/maps/search/?api=1&query=${encodedQuery}`;
 
   return (
-    <section className="w-full bg-transparent mx-auto max-w-6xl overflow-hidden flex items-center justify-center px-6 py-10 ">
+    //  <section className="relative bg-transparent w-full mx-auto flex items-center justify-center overflow-hidden select-none pt-1 px-1 pb-5"></section>
+    <section className="relative bg-transparent w-full mx-auto flex items-center justify-center overflow-hidden select-none pt-4 px-1 pb-5">
       <a
         href={externalMapUrl}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={`在 Google 地圖開啟 ${caption}（${query}）`}
+        aria-label={`在 Google 地圖開啟 ${captionStyles.text}（${queryStyles.text}）`}
         className="group block w-full focus:outline-none"
       >
-        <figure className="relative mx-auto w-full rotate-[-0.6deg] bg-[#EAE2D3] p-3 pb-6 sm:p-4 sm:pb-9 text-[#241D17] shadow-[0_22px_45px_rgba(0,0,0,0.85),0_4px_10px_rgba(0,0,0,0.5)] transition-all duration-300 group-hover:rotate-0 group-hover:-translate-y-0.5 group-focus-visible:ring-2 group-focus-visible:ring-[#C4933B]">
+        <figure
+          className="relative mx-auto w-full rotate-[-0.6deg] bg-[#EAE2D3] p-3 pb-4 sm:p-4 sm:pb-9 text-[#241D17] shadow-[inset_0_1px_2px_rgba(255,248,232,0.85),0_4px_12px_rgba(0,0,0,0.35)] 
+        transition-all duration-300 group-hover:rotate-0 group-hover:-translate-y-0.5 group-focus-visible:ring-2
+         group-focus-visible:ring-[#C4933B]"
+        >
           {/* 相紙微微泛黃與邊緣陳舊感 */}
           <div
             aria-hidden="true"
@@ -37,7 +43,7 @@ export default function PolaroidMap({ mapConfig }: MapProps) {
             className={`relative w-full h-62.5 sm:h-125 overflow-hidden border border-[#BEB3A0] bg-[#1E1B18]`}
           >
             <iframe
-              title={`${caption} - ${query}`}
+              title={`${captionStyles.text} - ${queryStyles.text}`}
               src={embedSrc}
               width="100%"
               height="100%"
@@ -70,16 +76,15 @@ export default function PolaroidMap({ mapConfig }: MapProps) {
           {/* 拍立得下方留白處的文字 */}
           <figcaption className="relative z-10 mt-3.5 sm:mt-4 flex items-baseline justify-between gap-2 px-1 font-serif">
             <div className="min-w-0">
-              <p className="truncate text-sm sm:text-lg font-semibold tracking-wider text-[#261E18]">
-                {caption}
-              </p>
-              <p className="mt-0.5 truncate font-mono text-[11px] sm:text-xs text-[#695B4C]">
-                {query}
-              </p>
+              <StyledParagraph
+                styles={captionStyles}
+                className="truncate text-sm sm:text-lg font-semibold tracking-wider"
+              />
+              <StyledParagraph
+                styles={queryStyles}
+                className="mt-0.5 truncate font-mono"
+              />
             </div>
-            <span className="shrink-0 font-mono text-[11px] sm:text-xs tracking-widest text-[#7A6B5A]">
-              {subCaption}
-            </span>
           </figcaption>
         </figure>
       </a>

@@ -11,11 +11,18 @@ import "@puckeditor/core/dist/index.css";
 import { MapPin, ExternalLink } from "lucide-react";
 import type { InvitationConfig } from "../../types";
 import { CoverConfig, CoverProps } from "../blocks/components/CoverConfig";
-import { RomanticCenterHead, HeroCoverProps } from "../blocks/components/01-hero-section/RomanticCenterHead";
+// import { RomanticCenterHead, HeroCoverProps } from "../blocks/components/01-hero-section/RomanticCenterHead";
 import { LoveStory, LoveStoryProps } from "../blocks/components/LoveStory";
 import { createCollapsibleFieldGroup } from "../blocks/factories/CreateCollapsibleFieldGroup";
-import { coverSchema, defaultTextStyles, sharedTextGroupSchema, TextStyles } from "../blocks/blockTypes";
-import { CreateRomanticConfig } from "../blocks/configs/CreateRomanticConfig";
+import {
+  backgroundSchema,
+  defaultTextStyles,
+  sharedTextGroupSchema,
+  TextStyles,
+} from "../blocks/block.type";
+import { CreateHeroConfig } from "../blocks/configs/CreateHeroConfig";
+import { HeroConfig } from "../blocks/components/01-hero-section/hero.type";
+import VintageHero from "../blocks/components/01-hero-section/vintage/VintageHero";
 
 interface EditorTabProps {
   // config: InvitationConfig;
@@ -52,80 +59,132 @@ type RsvpProps = {
 };
 
 // 3. 宣告 config 時，把 components 的型別指定為 ExtendedComponentConfig
-export const config: Config = {
+// export const config: Config = {
+//   // 1. 定義分類
+//   categories: {
+//     heads: {
+//       title: "標頭 ",
+//       components: ["RomanticCenterHead"], // 👈 關鍵：在這裡明確宣告哪些元件屬於這個分類
+//     },
+//     loveStory: {
+//       title: "愛情故事 (Love Story)",
+//       components: ["LoveStory"], // 👈 關鍵：在這裡明確宣告哪些元件屬於這個分類
+//     },
+//   },
+
+//   // components: {
+//     // RomanticCenterCover: CreateRomanticConfig(RomanticCenterHead),
+//   // },
+// } as any; // 👈 透過最外層的 as any 繞過複雜的泛型檢查，分類與編輯器就能完美運作！
+
+// const initialPuckData: Data = {
+//   // 頁面上預設呈現的區塊陣列（對應你截圖中的分類順序）
+//   content: [
+//     {
+//       type: "RomanticCenterHead", // 對應你在 puck.config 中註冊的元件名稱
+//       props: {
+//         id: "hero-cover-default",
+//         // title: "bfdb & bfd",
+//         titleStyles: {
+//           ...defaultTextStyles,
+//           text: "bfdb & bfd",
+//           fontSize: "36px",
+//           color: "#ffffff",
+//         },
+//         subtitle: "在浩瀚宇宙中，我們於此相遇，許下永恆諾言。",
+//         date: "2026-12-10 • 12:00",
+//         bgImage: "https://images.unsplash.com/photo-1519741497674-611481863552",
+//       },
+//     },
+//     {
+//       type: "LoveStory", // 愛情故事區塊
+//       props: {
+//         id: "love-story-default",
+//         title: "我們的故事",
+//         storyText:
+//           "從相識到相知，我們一起走過了許多美好的時光。期待在未日子裡，繼續攜手前行。",
+//       },
+//     },
+//     {
+//       type: "RSVPForm", // 出席回覆表單區塊
+//       props: {
+//         id: "rsvp-form-default",
+//         title: "賓客出席回覆 (RSVP)",
+//         deadline: "2026-11-20",
+//       },
+//     },
+//   ],
+
+//   // 全域頁面屬性（可選）
+//   root: {
+//     props: {
+//       title: "Vowify 電子喜帖",
+//     },
+//   },
+// };
+
+const puckConfig: Config = {
   // 1. 定義分類
   categories: {
-    heads: {
-      title: "標頭 ",
-      components: ["RomanticCenterHead"], // 👈 關鍵：在這裡明確宣告哪些元件屬於這個分類
+    hero: {
+      title: "主視覺區塊",
+      components: ["VintageHero"], // 👈 關鍵：在這裡明確宣告哪些元件屬於這個分類
     },
-    loveStory: {
-      title: "愛情故事 (Love Story)",
-      components: ["LoveStory"], // 👈 關鍵：在這裡明確宣告哪些元件屬於這個分類
+    timeline: {
+      title: "時間軸",
+      components: ["VintageScheduleTimeLine"], // 👈 關鍵：在這裡明確宣告哪些元件屬於這個分類
     },
+    // loveStory: {
+    //   title: "愛情故事 (Love Story)",
+    //   components: ["LoveStory"], // 👈 關鍵：在這裡明確宣告哪些元件屬於這個分類
+    // },
   },
-
   components: {
-    RomanticCenterCover: CreateRomanticConfig(RomanticCenterHead),
-  },
-} as any; // 👈 透過最外層的 as any 繞過複雜的泛型檢查，分類與編輯器就能完美運作！
-
-const initialPuckData: Data = {
-  // 頁面上預設呈現的區塊陣列（對應你截圖中的分類順序）
-  content: [
-    {
-      type: "RomanticCenterHead", // 對應你在 puck.config 中註冊的元件名稱
-      props: {
-        id: "hero-cover-default",
-        // title: "bfdb & bfd",
-        titleStyles: {
-          ...defaultTextStyles,
-          text: "bfdb & bfd",
-          fontSize: "36px",
-          color: "#ffffff",
-        },
-        subtitle: "在浩瀚宇宙中，我們於此相遇，許下永恆諾言。",
-        date: "2026-12-10 • 12:00",
-        bgImage: "https://images.unsplash.com/photo-1519741497674-611481863552",
-      },
-    },
-    {
-      type: "LoveStory", // 愛情故事區塊
-      props: {
-        id: "love-story-default",
-        title: "我們的故事",
-        storyText:
-          "從相識到相知，我們一起走過了許多美好的時光。期待在未日子裡，繼續攜手前行。",
-      },
-    },
-    {
-      type: "RSVPForm", // 出席回覆表單區塊
-      props: {
-        id: "rsvp-form-default",
-        title: "賓客出席回覆 (RSVP)",
-        deadline: "2026-11-20",
-      },
-    },
-  ],
-
-  // 全域頁面屬性（可選）
-  root: {
-    props: {
-      title: "Vowify 電子喜帖",
-    },
+    VintageHero: CreateHeroConfig(VintageHero, "3D 復古歲月相框主視覺", "hero"),
+    // VintageScheduleTimeLine: 
   },
 };
 
+// 對應 puckConfig 的初始頁面資料（欄位攤平，與 fields 對齊）
+const initialData: Data = {
+  root: {
+    props: {},
+  },
+  content: [
+    {
+      type: "VintageHero",
+      props: {
+        id: "vintage-hero-1",
+        photoUrl:
+          "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&q=80&w=1200",
+        targetDate: "2030-12-28T18:00:00+08:00",
+        displayCoupleStyles: {
+          ...defaultTextStyles,
+          text: "Henry & ChloeAT",
+          fontSize: 32,
+        },
+        invitationMessageStyles: {
+          ...defaultTextStyles,
+          text: "誠摯邀請您蒞臨\n見證我們人生的重要時刻",
+          fontSize: 40,
+        },
+      },
+    },
+  ],
+};
+
 export default function EditorTab({ onExit }: EditorTabProps) {
-  const [puckData, setPuckData] = useState<Data>(initialPuckData);
+  const [puckData, setPuckData] = useState<Data>(initialData);
 
   return (
     <Puck
-      config={config}
+      key="s1234"
+      config={puckConfig}
       data={puckData}
-      // onPublish={async (data) => {
-      //   console.log("使用者發布的最新喜帖 JSON 資料：", data);
-      // }}
+      onChange={(nextData) => setPuckData(nextData)}
+      onPublish={async (data) => {
+        console.log("使用者發布的最新喜帖 JSON 資料：", data);
+      }}
       renderHeaderActions={() =>
         onExit ? (
           <button
@@ -143,7 +202,7 @@ export default function EditorTab({ onExit }: EditorTabProps) {
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                d="M6 18L18 6M6 6l12 12" // 👈 換成畫 X 的路徑
+                d="M6 18L18 6M6 6l12 12"
               />
             </svg>
           </button>
@@ -154,11 +213,6 @@ export default function EditorTab({ onExit }: EditorTabProps) {
     />
   );
 }
-
-
-
-
-
 
 // export const config: Config = {
 //   categories: {

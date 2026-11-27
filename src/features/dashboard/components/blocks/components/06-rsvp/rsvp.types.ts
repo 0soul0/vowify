@@ -1,3 +1,5 @@
+import { TextStyles } from "../../block.type";
+
 export const RSVP_STATUS = {
   IDLE: "IDLE",
   ACCEPT: "ACCEPT",
@@ -20,9 +22,9 @@ export type RsvpProps = {
 
 export type RsvpConfig = {
   /** 火漆印章中央的單一英文字母，預設 'A' */
-  monogram?: string;
+  monogram: string;
   /** 回覆截止日期文案 */
-  replyByText?: string;
+  replyByTextStyle: TextStyles;
   // onSubmit?: (data: RsvpFormData) => Promise<void>;
   // /** 送出成功後的回呼（方便父層更新假資料列表） */
   // onSuccess?: (record: RsvpRecord) => void;

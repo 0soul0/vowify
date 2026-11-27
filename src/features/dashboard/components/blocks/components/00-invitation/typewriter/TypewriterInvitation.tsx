@@ -13,6 +13,7 @@ import {
 } from "../invitation.type";
 import React from "react";
 import { HeroConfig } from "../../01-hero-section/hero.type";
+import { defaultTextStyles } from "../../../block.type";
 
 // const INVITATION_TYPING_LINES = [
 //   "TOGETHER WITH THEIR FAMILIES",
@@ -53,24 +54,24 @@ export default function TypewriterInvitation({
     height: 800,
   });
 
-  const messageTextSize = heroConfig.invitationMessageTextSize || 18;
+  const messageTextSize = heroConfig.invitationMessageStyles?.fontSize || 18;
   // 精確對齊手機版文字排版寬度（18px 字級時每行剛好 16 字，維持 3 行對稱排版）
   const charsPerLine = Math.max(8, Math.floor(290 / messageTextSize));
 
   const segments = useMemo(() => {
-    if (!heroConfig.invitationMessage) return [];
+    if (!heroConfig.invitationMessageStyles) return [];
     const regex = new RegExp(`.{1,${charsPerLine}}`, "g");
-    return heroConfig.invitationMessage.match(regex) ?? [];
-  }, [heroConfig.invitationMessage, charsPerLine]);
+    return heroConfig.invitationMessageStyles.text.match(regex) ?? [];
+  }, [heroConfig.invitationMessageStyles, charsPerLine]);
 
   const INVITATION_TYPING_LINES: [string, string | number][] = [
     [
-      `${heroConfig.displayCouple} `,
-      heroConfig.displayCoupleTextSize.toString(),
+      `${heroConfig.displayCoupleStyles.text} `,
+      heroConfig.displayCoupleStyles.fontSize.toString(),
     ],
     ...segments.map(
       (seg) =>
-        [seg, heroConfig.invitationMessageTextSize.toString()] as [
+        [seg, heroConfig.invitationMessageStyles?.fontSize.toString()] as [
           string,
           string | number,
         ],
@@ -184,7 +185,7 @@ export default function TypewriterInvitation({
   }, [stage, muted]);
 
   const typedHeroConfig = useMemo<HeroConfig | undefined>(() => {
-    if (stage === INVITATION_STATUS.IDLE) return undefined;
+    if (stage === INVITATION_STATUS.IDLE || !heroConfig) return undefined;
 
     const [displayCoupleLine, ...messageLines] = typedLines;
     const displayCouple = displayCoupleLine?.[0] ?? "";
@@ -194,8 +195,16 @@ export default function TypewriterInvitation({
 
     return {
       ...heroConfig,
-      displayCouple,
-      invitationMessage,
+      displayCoupleStyles: {
+        ...defaultTextStyles,
+        ...heroConfig.displayCoupleStyles,
+        text: displayCouple,
+      },
+      invitationMessageStyles: {
+        ...defaultTextStyles,
+        ...heroConfig.invitationMessageStyles,
+        text: invitationMessage,
+      },
     };
   }, [stage, typedLines, heroConfig]);
 
@@ -236,43 +245,7 @@ export default function TypewriterInvitation({
   const activeY = `calc(22vh - ${totalLineVh.toFixed(2)}vh)`;
 
   return (
-    <div className="relative w-full min-h-screen overflow-x-hidden overflow-y-auto bg-[#120D09] text-[#2C221A] select-none font-serif flex items-center justify-center">
-      {/* 細膩手工棉紙纖維濾鏡 */}
-      <svg className="hidden" width="0" height="0">
-        <defs>
-          <filter
-            id="luxury-cotton-paper"
-            x="0%"
-            y="0%"
-            width="100%"
-            height="100%"
-          >
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.45 0.55"
-              numOctaves="5"
-              seed="12"
-              result="cotton"
-            />
-            <feDiffuseLighting
-              in="cotton"
-              lightingColor="#FFFDF7"
-              surfaceScale="1.05"
-              result="paperLight"
-            >
-              <feDistantLight azimuth="50" elevation="65" />
-            </feDiffuseLighting>
-            <feColorMatrix
-              type="matrix"
-              values="1 0 0 0 0
-                      0 0.96 0 0 0
-                      0 0 0.89 0 0
-                      0 0 0 0.34 0"
-            />
-          </filter>
-        </defs>
-      </svg>
-
+    <div className="relative w-full min-h-screen overflow-x-hidden overflow-y-auto text-[#2C221A] select-none font-serif flex items-center justify-center">
       {/* 靜音控制按鈕 */}
       <button
         onClick={() => setMuted(!muted)}
@@ -287,19 +260,20 @@ export default function TypewriterInvitation({
       </button>
 
       {/* 暖調書房背景 */}
-      {stage !== INVITATION_STATUS.COMPLETED && (
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "radial-gradient(circle at 50% 42%, #3D2B1D 0%, #1F150E 55%, #0B0705 100%)",
-          }}
-        />
-      )}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(circle at 50% 42%, #3D2B1D 0%, #1F150E 55%, #0B0705 100%)",
+        }}
+      />
 
       {/* 3D 透視景深舞台容器 */}
       <div
-        // style={{ perspective: "0px" }}
+        style={{
+          perspective: "1400px",
+          perspectiveOrigin: "50% 45%",
+        }}
         className="relative w-full h-screen flex items-center justify-center p-6 overflow-hidden"
       >
         <motion.div
@@ -318,7 +292,10 @@ export default function TypewriterInvitation({
             duration: 1.2,
             ease: [0.22, 1, 0.36, 1],
           }}
-          style={{ transformOrigin: "50% 40%" }}
+          style={{
+            transformOrigin: "50% 40%",
+            transformStyle: "preserve-3d",
+          }}
           className={`flex flex-col items-center transform-gpu ${
             stage === INVITATION_STATUS.COMPLETED
               ? "fixed inset-0 z-40 overflow-y-auto"
@@ -343,7 +320,6 @@ export default function TypewriterInvitation({
                 : {
                     height: `${windowSize.height * 0.8}px`,
                     width: `${windowSize.height * 0.7}px`,
-                    //  y: "15vh",
                     y: activeY,
                   }
             }
@@ -353,23 +329,14 @@ export default function TypewriterInvitation({
             }}
             style={{
               transformOrigin: "50% 40%",
-              // backgroundColor: "var(--paper-bg)",
-              // backgroundImage: `
-              //   radial-gradient(circle at 50% 35%, rgba(254, 250, 240, 0.85) 0%, rgba(217, 201, 168, 0.85) 60%, rgba(190, 168, 130, 0.95) 100%),
-              //   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65 0.75' numOctaves='4' seed='8' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23FDF8EE' surfaceScale='0.8'%3E%3CfeDistantLight azimuth='45' elevation='70'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0 0 0.95 0 0 0 0 0 0.85 0 0 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23p)' opacity='1'/%3E%3C/svg%3E")
-              // `,
+              transformStyle: "preserve-3d",
               backgroundSize: "auto, 300px 300px",
               backgroundBlendMode: "normal, multiply",
             }}
-            className="relative flex flex-col items-center overflow-hidden transform-gpu shadow-2xl justify-center text-center rounded-sm"
+            // className="fixed inset-0 h-dvh w-full overflow-hidden justify-center text-center min-h-screen"
+            className="relative flex flex-col items-center overflow-hidden transform-gpu
+             shadow-2xl justify-center text-center rounded-sm"
           >
-            {/* 棉紙纖維微粒層 */}
-            {stage !== INVITATION_STATUS.TRANSITIONING && (
-              <div
-                style={{ filter: "url(#luxury-cotton-paper)" }}
-                className="absolute inset-0 w-full h-full opacity-80 mix-blend-multiply pointer-events-none"
-              />
-            )}
             {/* 信紙文字（排版與字體完全對齊 VintageWeddingFrame 古典信箋） */}
             <div className="relative z-10 w-full h-dvh overflow-hidden flex flex-col justify-start items-center">
               <div className="w-full flex flex-col items-center text-center origin-top ">
@@ -406,6 +373,10 @@ export default function TypewriterInvitation({
                     }
               }
               transition={{ duration: 3, ease: [0.22, 1, 0.36, 1] }}
+              style={{
+                transformStyle: "preserve-3d",
+                transform: "translateZ(40px)", // 讓打字機略微往前凸出於信紙
+              }}
               className={`absolute z-35 flex flex-col items-center justify-center origin-top  ${
                 stage === INVITATION_STATUS.IDLE
                   ? "cursor-pointer group"
@@ -419,31 +390,31 @@ export default function TypewriterInvitation({
                 className="relative z-10 w-full flex-1 flex items-end justify-center mb-2"
               >
                 {/* 左側轉軸滾輪 */}
-                <div className="w-[4%] h-[75%] rounded-l-md bg-gradient-to-b from-[#4A433D] via-[#1C1815] to-[#0D0B09] border border-[#7D6B58] shadow-lg flex flex-col justify-evenly py-0.5 shrink-0">
-                  <div className="w-full h-[1px] bg-[#8C7A66]/60" />
-                  <div className="w-full h-[1px] bg-[#8C7A66]/60" />
-                  <div className="w-full h-[1px] bg-[#8C7A66]/60" />
+                <div className="w-[4%] h-[75%] rounded-l-md bg-linear-to-b from-[#4A433D] via-[#1C1815] to-[#0D0B09] border border-[#7D6B58] shadow-lg flex flex-col justify-evenly py-0.5 shrink-0">
+                  <div className="w-full h-px bg-[#8C7A66]/60" />
+                  <div className="w-full h-px bg-[#8C7A66]/60" />
+                  <div className="w-full h-px bg-[#8C7A66]/60" />
                 </div>
-                <div className="w-[1.5%] h-[55%] bg-gradient-to-b from-[#D9C7A3] to-[#8C7355] shrink-0" />
+                <div className="w-[1.5%] h-[55%] bg-linear-to-b from-[#D9C7A3] to-[#8C7355] shrink-0" />
 
                 {/* 中央金屬滾筒主體 */}
-                <div className="relative w-[90%] h-[80%] rounded-sm bg-gradient-to-b from-[#3B3632] via-[#181513] to-[#080706] border-y border-[#5C5044] shadow-[0_8px_16px_rgba(0,0,0,0.85)] flex items-center justify-center">
-                  <div className="absolute top-1 inset-x-1 h-[1px] bg-white/20" />
-                  <div className="relative w-[94%] h-[40%] rounded-full bg-gradient-to-b from-[#F5E6C4] via-[#C5A059] to-[#7A5C29] shadow-[0_3px_5px_rgba(0,0,0,0.8)] flex items-center justify-between px-4">
+                <div className="relative w-[90%] h-[80%] rounded-sm bg-linear-to-b from-[#3B3632] via-[#181513] to-[#080706] border-y border-[#5C5044] shadow-[0_8px_16px_rgba(0,0,0,0.85)] flex items-center justify-center">
+                  <div className="absolute top-1 inset-x-1 h-px bg-white/20" />
+                  <div className="relative w-[94%] h-[40%] rounded-full bg-linear-to-b from-[#F5E6C4] via-[#C5A059] to-[#7A5C29] shadow-[0_3px_5px_rgba(0,0,0,0.8)] flex items-center justify-between px-4">
                     <div className="w-[8%] h-[75%] rounded-sm bg-[#1A1715] border border-[#D4AF37] shadow" />
-                    <div className="flex-1 mx-2 h-[2px] opacity-60 bg-[repeating-linear-gradient(90deg,#2C221A_0px,#2C221A_1px,transparent_1px,transparent_6px)]" />
+                    <div className="flex-1 mx-2 h-0.5 opacity-60 bg-[repeating-linear-gradient(90deg,#2C221A_0px,#2C221A_1px,transparent_1px,transparent_6px)]" />
                     <div className="w-[8%] h-[75%] rounded-sm bg-[#1A1715] border border-[#D4AF37] shadow" />
                   </div>
                 </div>
 
-                <div className="w-[1.5%] h-[55%] bg-gradient-to-b from-[#D9C7A3] to-[#8C7355] shrink-0" />
+                <div className="w-[1.5%] h-[55%] bg-linear-to-b from-[#D9C7A3] to-[#8C7355] shrink-0" />
 
                 {/* 右側轉軸與把手 */}
-                <div className="relative w-[4%] h-[75%] rounded-r-md bg-gradient-to-b from-[#4A433D] via-[#1C1815] to-[#0D0B09] border border-[#7D6B58] shadow-lg flex flex-col justify-evenly py-0.5 shrink-0">
-                  <div className="w-full h-[1px] bg-[#8C7A66]/60" />
-                  <div className="w-full h-[1px] bg-[#8C7A66]/60" />
-                  <div className="w-full h-[1px] bg-[#8C7A66]/60" />
-                  <div className="absolute -top-3 -right-2 w-8 h-2.5 rounded-full bg-gradient-to-r from-[#C5A059] via-[#F7E7CE] to-[#B08942] border border-[#FFF5D6]/50 shadow-md -rotate-12" />
+                <div className="relative w-[4%] h-[75%] rounded-r-md bg-linear-to-b from-[#4A433D] via-[#1C1815] to-[#0D0B09] border border-[#7D6B58] shadow-lg flex flex-col justify-evenly py-0.5 shrink-0">
+                  <div className="w-full h-px bg-[#8C7A66]/60" />
+                  <div className="w-full h-px bg-[#8C7A66]/60" />
+                  <div className="w-full h-px bg-[#8C7A66]/60" />
+                  <div className="absolute -top-3 -right-2 w-8 h-2.5 rounded-full bg-linear-to-r from-[#C5A059] via-[#F7E7CE] to-[#B08942] border border-[#FFF5D6]/50 shadow-md -rotate-12" />
                 </div>
               </motion.div>
 
@@ -522,7 +493,7 @@ export default function TypewriterInvitation({
                             key={keyChar}
                             className="relative w-[7.6%] flex flex-col items-center"
                           >
-                            <div className="w-[18%] aspect-[1/1.4] bg-gradient-to-r from-[#5C5044] via-[#B8A894] to-[#4A4036] -mb-[12%]" />
+                            <div className="w-[18%] aspect-[1/1.4] bg-linear-to-r from-[#5C5044] via-[#B8A894] to-[#4A4036] -mb-[12%]" />
                             <motion.div
                               animate={{
                                 y: isPressed ? 3 : 0,
@@ -532,10 +503,10 @@ export default function TypewriterInvitation({
                               className={`relative w-full aspect-square rounded-full flex items-center justify-center text-[2.6cqw] font-bold transition-all ${
                                 isPressed
                                   ? "bg-[#F5E6C4] text-[#1A130D] ring-2 ring-[#FFF3C4] shadow-[0_0_12px_#E6C567]"
-                                  : "bg-gradient-to-b from-[#26201B] to-[#120E0B] text-[#F2E6D0] ring-[1.5px] ring-[#C5A059] shadow-[0_2px_0_#050403,inset_0_1px_2px_rgba(255,255,255,0.35)]"
+                                  : "bg-linear-to-b from-[#26201B] to-[#120E0B] text-[#F2E6D0] ring-[1.5px] ring-[#C5A059] shadow-[0_2px_0_#050403,inset_0_1px_2px_rgba(255,255,255,0.35)]"
                               }`}
                             >
-                              <span className="absolute top-[8%] inset-x-[15%] h-[28%] rounded-full bg-gradient-to-b from-white/25 to-transparent pointer-events-none" />
+                              <span className="absolute top-[8%] inset-x-[15%] h-[28%] rounded-full bg-linear-to-b from-white/25 to-transparent pointer-events-none" />
                               <span className="relative z-10 leading-none">
                                 {keyChar}
                               </span>
@@ -549,7 +520,7 @@ export default function TypewriterInvitation({
                   <div className="flex justify-center pt-[1.5%] w-full">
                     <motion.div
                       animate={{ y: activeKey === "SPACE" ? 3 : 0 }}
-                      className="w-[48%] aspect-[9/1] rounded-full bg-gradient-to-b from-[#29221C] via-[#17130F] to-[#0D0A08] border border-[#B89352] shadow-[0_3px_0_#050403]"
+                      className="w-[48%] aspect-9/1 rounded-full bg-linear-to-b from-[#29221C] via-[#17130F] to-[#0D0A08] border border-[#B89352] shadow-[0_3px_0_#050403]"
                     />
                   </div>
                 </div>
@@ -559,13 +530,13 @@ export default function TypewriterInvitation({
                   <motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    className="absolute inset-0 z-40 rounded-t-[52px] rounded-b-[32px] bg-black/50 backdrop-blur-[2px] flex flex-col items-center justify-center gap-2.5 -translate-y-3 sm:-translate-y-5 group-hover:bg-black/35 transition"
+                    className="absolute inset-0 z-40 rounded-t-[52px] rounded-b-4xl bg-black/50 backdrop-blur-[2px] flex flex-col items-center justify-center gap-2.5 -translate-y-3 sm:-translate-y-5 group-hover:bg-black/35 transition"
                   >
                     <span className="relative flex h-11 w-11 items-center justify-center">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#D4AF37] opacity-65" />
                       <span className="relative inline-flex rounded-full h-4 w-4 bg-[#F6EFEA] shadow" />
                     </span>
-                    <span className="px-5 py-2 rounded-full bg-[#140F0B]/95 text-[#F2E6D0] text-sm sm:text-base font-medium tracking-widest border border-[#C5A059] shadow-2xl">
+                    <span className="px-5 py-2 rounded-full bg-[#140F0B]/95 text-[#F2E6D0] text-[20px] font-medium tracking-widest border border-[#C5A059] shadow-2xl">
                       點擊打字機開啟情書
                     </span>
                   </motion.div>
@@ -574,14 +545,15 @@ export default function TypewriterInvitation({
 
               {/* 機身底部遮罩：完美遮蔽打字機下方露出的信紙底邊 */}
               <div
-                className="absolute top-[85%] -left-[100vw] -right-[100vw] h-[120vh] pointer-events-none -z-10"
+                className="absolute top-[85%] left-[-100vw] right-[-100vw] h-[120vh] pointer-events-none -z-10"
                 style={{
                   background:
                     "linear-gradient(to bottom, #130D09 0%, #0B0705 25%, #0B0705 100%)",
+                  // background:
+                  //   "radial-gradient(circle at 50% 42%, #3D2B1D 0%, #1F150E 55%, #0B0705 100%)",
                 }}
               />
             </motion.div>
-
           )}
         </motion.div>
       </div>

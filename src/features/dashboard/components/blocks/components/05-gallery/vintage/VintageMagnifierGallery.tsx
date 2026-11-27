@@ -25,20 +25,20 @@ const MAGNIFICATION = 2.1;
 // const MAX_LENS_SIZE = 240;
 const GLASS_RATIO = 0.798;
 const LENS_OFFSET_Y = 0;
-const WOOD_IMAGE_URL = "/images/wood-board.png";
+// const WOOD_IMAGE_URL = "/images/wood-board.png";
 const MAGNIFIER_IMAGE_URL = "/images/magnifier.png";
 
 /** 獨立的木板畫廊內容：底層與鏡片內皆共用同一份結構 */
 function GalleryBoardContent({ galleryConfig }: GalleryProps) {
   const { photos } = galleryConfig;
   return (
-    <div className="relative w-full h-full overflow-hidden bg-[#24170C]">
-      <img
+    <div className="relative w-full h-full overflow-hidden bg-transparent">
+      {/* <img
         src={WOOD_IMAGE_URL}
         alt="Aged vintage wooden board"
         draggable={false}
         className="pointer-events-none absolute inset-0 w-full h-full object-cover"
-      />
+      /> */}
 
       <div
         aria-hidden="true"
@@ -249,10 +249,10 @@ export default function VintageMagnifierGallery({
       setLens((prev) => ({ ...prev, active: false, insideBoard: false }));
     }
   };
-
+    // <section className="relative bg-transparent w-full mx-auto flex items-center justify-center overflow-hidden select-none pt-4 px-1 pb-5"></section>
   return (
     <section
-      className="relative w-full mx-auto max-w-6xl px-6 py-10 overflow-hidden flex flex-col items-center justify-center select-none touch-none bg-transparent"
+      className="relative bg-transparent w-full mx-auto flex items-center justify-center overflow-hidden select-none pt-4 px-1 pb-5"
       ref={sectionRef}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
@@ -261,9 +261,10 @@ export default function VintageMagnifierGallery({
       onPointerLeave={endPointerInteraction}
     >
       {/* 中央拼貼木板畫廊區塊 */}
+      {/* <figure className="relative mx-auto w-full rotate-[-0.6deg] bg-[#EAE2D3] p-3 pb-6 sm:p-4 sm:pb-9 text-[#241D17] shadow-[0_22px_45px_rgba(0,0,0,0.85),0_4px_10px_rgba(0,0,0,0.5)] transition-all duration-300 group-hover:rotate-0 group-hover:-translate-y-0.5 group-focus-visible:ring-2 group-focus-visible:ring-[#C4933B]"></figure> */}
       <div
         ref={boardRef}
-        className="relative w-full aspect-[1.24/1] rounded-[3px] shadow-[0_28px_70px_rgba(0,0,0,0.85)] border border-[#2C1E12] overflow-hidden"
+        className="relative w-full aspect-[1.24/1] rounded-[3px] overflow-hidden  shadow-[inset_0_1px_2px_rgba(255,248,232,0.85),0_4px_12px_rgba(0,0,0,0.35)] "
       >
         <GalleryBoardContent galleryConfig={galleryConfig} />
       </div>
@@ -331,7 +332,7 @@ export default function VintageMagnifierGallery({
             src={MAGNIFIER_IMAGE_URL}
             alt="Vintage magnifying glass"
             draggable={false}
-            className="pointer-events-none relative z-10 max-w-none drop-shadow-[0_18px_28px_rgba(0,0,0,0.75)]"
+            className="pointer-events-none relative z-10 max-w-none"
             style={{
               width: `${responsiveLensSize}px`,
               height: `${responsiveLensSize * 1.78}px`,
