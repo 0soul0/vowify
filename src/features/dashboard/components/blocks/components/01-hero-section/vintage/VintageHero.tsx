@@ -295,7 +295,7 @@ export default function VintageHero({
   return (
     <section
       // style={{ fontFamily: "caoshuFont" }}
-      className={` relative bg-transparent w-full min-h-screen mx-auto flex items-center justify-center overflow-hidden select-none`}
+      className={`relative bg-transparent w-full min-h-screen mx-auto flex items-center justify-center overflow-hidden select-none`}
     >
       <div
         aria-hidden="true"
@@ -633,12 +633,12 @@ export default function VintageHero({
               '"Courier Prime", "Courier New", var(--font-serif-tc), Georgia, serif',
           }}
         >
-          <div className="w-full max-w-90 sm:max-w-110 flex items-center justify-center gap-2.5 sm:gap-3.5 text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)]">
+          <div className="w-full max-w-90 sm:max-w-110 flex items-center justify-center gap-2.5 sm:gap-3.5 ">
             <h1
               style={{
                 fontSize: `${displayCoupleTextbasePx}px`,
               }}
-              className="font-bold tracking-[0.06em] truncate"
+              className={`${isPreview ? "text-black" : "text-white"}`}
             >
               {displayCoupleStyles?.text}
             </h1>
@@ -648,10 +648,13 @@ export default function VintageHero({
             style={{
               fontSize: `${invitationMessageTextSizebasePx}px`,
             }}
-            className="leading-[1.7] text-white/95 tracking-[0.06em] max-w-md drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)] text-center mx-auto"
+            className="leading-[1.7] text-white/95 tracking-[0.06em] max-w-md text-center mx-auto"
           >
             {formattedMessageLines.map((line, idx) => (
-              <span key={idx} className="block whitespace-nowrap">
+              <span
+                key={idx}
+                className={`${isPreview ? "text-black" : "text-white"}`}
+              >
                 {line}
               </span>
             ))}

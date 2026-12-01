@@ -53,7 +53,7 @@ export default function TypewriterInvitation({
     width: 1200,
     height: 800,
   });
-
+  
   const messageTextSize = heroConfig.invitationMessageStyles?.fontSize || 18;
   // 精確對齊手機版文字排版寬度（18px 字級時每行剛好 16 字，維持 3 行對稱排版）
   const charsPerLine = Math.max(8, Math.floor(290 / messageTextSize));

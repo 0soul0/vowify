@@ -1,6 +1,9 @@
 "use server";
 
+
+import { InvitationData } from "@/app/invite/edit/InvitationClient";
 import { supabase } from "@/lib/supabase";
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 
 export type GuestStatus = "attending" | "declined" | string;
@@ -74,5 +77,104 @@ export async function getGusetSample() {
     return { ok: true, data: data, error:"" };
   } catch (err) {
     return { ok: false, error: err };
+  }
+}
+
+const TABLE_NAME = "99_wedding_invitations";
+
+// 根據 slug 取得喜帖資料；若無 slug 或查無資料則回傳 null（由前端使用預設值）
+export async function getInvitationBySlugAction(slug?: string | null) {
+  const cleanSlug = slug?.trim();
+  if (!cleanSlug) return null;
+
+  const { data, error } = await supabase
+    .from(TABLE_NAME)
+    .select("*")
+    .eq("slug", cleanSlug)
+    .maybeSingle();
+
+  if (error || !data) {
+    return null;
+  }
+
+  return data as InvitationData & { slug: string };
+}
+
+// 儲存或更新喜帖資料（包含 slug）
+export async function saveInvitationAction(
+  slug: string,
+  payload: InvitationData
+) {
+  try {
+    const cleanSlug = slug?.trim();
+    if (!cleanSlug) {
+      return { success: false, error: "請先輸入喜帖 Slug" };
+    }
+
+    const { data, error } = await supabase
+      .from(TABLE_NAME)
+      .upsert(
+        {
+          slug: cleanSlug,
+          wedding_date: payload.wedding_date,
+          music_url: payload.music_url,
+          typewriter_config: payload.typewriter_config,
+          hero_config: payload.hero_config,
+          social_cards: payload.social_cards,
+          map_config: payload.map_config,
+          timeline_config: payload.timeline_config,
+          rsvp_config: payload.rsvp_config,
+        },
+        { onConflict: "slug" }
+      )
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    revalidatePath("/invite/edit");
+
+    return { success: true, data };
+  } catch (err: any) {
+    return {
+      success: false,
+      error: err?.message || "儲存至 Supabase 失敗",
+    };
+  }
+}
+
+// 上傳圖片或 MP3 至 Supabase Storage
+export async function uploadAssetAction(formData: FormData) {
+  try {
+    const file = formData.get("file") as File | null;
+    const folder = (formData.get("folder") as string) || "photos";
+
+    if (!file || file.size === 0) {
+      return { success: false, error: "未選擇檔案" };
+    }
+
+    const bytes = await file.arrayBuffer();
+    const buffer = Buffer.from(bytes);
+    const fileExt = file.name.split(".").pop() || "bin";
+    const fileName = `${folder}/${Date.now()}-${Math.random()
+      .toString(36)
+      .substring(2, 8)}.${fileExt}`;
+
+    const { error } = await supabase.storage
+      .from("wedding-photos")
+      .upload(fileName, buffer, {
+        contentType: file.type || "application/octet-stream",
+        upsert: false,
+      });
+
+    if (error) throw error;
+
+    const { data: publicUrlData } = supabase.storage
+      .from("wedding-photos")
+      .getPublicUrl(fileName);
+
+    return { success: true, url: publicUrlData.publicUrl };
+  } catch (err: any) {
+    return { success: false, error: err?.message || "檔案上傳失敗" };
   }
 }
