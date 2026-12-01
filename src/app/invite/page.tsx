@@ -35,7 +35,7 @@ const caoshuFont = localFont({
 const weddingDate = "2027-03-27T17:30:00+08:00";
 
 const Text = () => {
-  const [isTypewriterDone, setIsTypewriterDone] = useState(true);
+  const [isTypewriterDone, setIsTypewriterDone] = useState(false);
 
   return (
     <>
