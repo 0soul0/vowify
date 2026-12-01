@@ -43,10 +43,10 @@ export function VintageCalendarSheet({
         : new Date(targetDate);
 
     if (Number.isNaN(baseDate.getTime())) {
-      return ["-", "-", "-"];
+      return ["-", "-"];
     }
 
-    return [-1, 0, 1].map((offset) => {
+    return [-1, 0].map((offset) => {
       const target = new Date(baseDate);
       target.setDate(baseDate.getDate() + offset);
       // 補零成兩位數 (例如 08, 18)，若不需要補零可改為 String(target.getDate())
@@ -107,7 +107,7 @@ export function VintageCalendarSheet({
           {/* 日曆主標題列 + 右上角褪色紅墨水印記 */}
           <div className="relative z-10 mb-3.5 flex items-center justify-between border-b-2 border-[#473626]/85 pb-2">
             <h3 className="text-xl font-bold tracking-wider text-[#241a12] sm:text-2xl">
-              {formatVintageDate(targetDate)}
+              {targetDate}
             </h3>
             <svg
               className="h-9 w-12 text-[#9e2f24] opacity-75"
@@ -134,10 +134,10 @@ export function VintageCalendarSheet({
               <div className="border-r border-[#69523b]/55 py-2 font-semibold">
                 NO.
               </div>
-              <div className="col-span-2 border-r border-[#69523b]/55 py-2 tracking-widest">
+              <div className="col-span-3 border-r border-[#69523b]/55 py-2 tracking-widest">
                 TIME / EVENT
               </div>
-              <div className="col-span-3 py-2 font-semibold tracking-widest text-[#9e2f24]">
+              <div className="col-span-2 py-2 font-semibold tracking-widest text-[#9e2f24]">
                 WEDDING DAY
               </div>
             </div>
@@ -150,21 +150,21 @@ export function VintageCalendarSheet({
                   key={item.id}
                   type="button"
                   onClick={() => onSelect(item.id)}
-                  className={`group grid w-full grid-cols-6 border-b border-[#69523b]/55 text-left transition-colors last:border-b-0 focus:outline-none ${
+                  className={`group grid w-full text-[20px] sm:text-[20px] font-bold grid-cols-6 border-b border-[#69523b]/55 text-left transition-colors last:border-b-0 focus:outline-none ${
                     isActive
                       ? "bg-[#9e2f24]/15 ring-1 ring-inset ring-[#9e2f24]/55"
                       : "hover:bg-[#cfaE82]/35"
                   }`}
                 >
-                  <div className="flex items-center justify-center border-r border-[#69523b]/55 py-3.5 font-mono text-xs font-semibold italic text-[#9e2f24] sm:py-4">
+                  <div className="flex items-center justify-center border-r border-[#69523b]/55 py-3.5 font-mono font-semibold italic text-[#9e2f24] sm:py-4">
                     {index + 1}
                   </div>
 
-                  <div className="col-span-2 flex items-center gap-1.5 border-r border-[#69523b]/55 px-2 py-3.5 sm:py-4">
-                    <span className="font-mono text-xs font-bold text-[#38291b] sm:text-sm">
+                  <div className="col-span-3 flex items-center gap-1.5 border-r border-[#69523b]/55 px-2 py-3.5 sm:py-4">
+                    <span className="font-mono font-bold text-[#38291b]">
                       {item.time}
                     </span>
-                    <span className="font-bold text-[#1e150e] sm:text-base">
+                    <span className="font-bold text-[#1e150e]">
                       {item.title}
                     </span>
                   </div>
@@ -172,7 +172,7 @@ export function VintageCalendarSheet({
                   {calendarDays.map((day, idx) => (
                     <div
                       key={idx}
-                      className={`flex items-center justify-center border-r border-[#69523b]/55 py-3.5 font-mono text-xs last:border-r-0 sm:py-4 ${
+                      className={`flex items-center justify-center border-r border-[#69523b]/55 py-3.5 font-mono last:border-r-0 sm:py-4 ${
                         isActive && idx === 1
                           ? "font-extrabold text-[#9e2f24] underline decoration-wavy"
                           : "text-[#473626]/85"

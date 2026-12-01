@@ -10,6 +10,35 @@ import {
 } from "../timeline.types";
 import { StyledParagraph } from "../../../shared/StyledParagraph ";
 
+function formatEventDateTime(isoString: string | undefined): string {
+  if (!isoString) return "";
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return isoString;
+
+  const parts = new Intl.DateTimeFormat("zh-TW", {
+    timeZone: "Asia/Taipei",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(date);
+
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value ?? "";
+
+  const year = get("year");
+  const month = get("month");
+  const day = get("day");
+  const weekday = get("weekday").replace("週", ""); // 轉成單字：六
+  const hour = get("hour");
+  const minute = get("minute");
+
+  return `${year}.${month}.${day} (${weekday}) ${hour}:${minute}`;
+}
+
 export function VintageScheduleTimeLine({
   timeLineConfig: scheduleData,
 }: VintageScheduleModuleProps) {
@@ -40,29 +69,31 @@ export function VintageScheduleTimeLine({
     //  <section className="relative bg-transparent w-full mx-auto flex items-center justify-center overflow-hidden select-none"></section>
     <section className="relative bg-transparent w-full mx-auto flex items-center justify-center overflow-hidden select-none pt-4 px-1 pb-5">
       <div
-        className="relative mx-auto overflow-hidden bg-transparent px-6 py-10 w-full rounded-md border border-[#8a7052]/60"
+        className="relative mx-auto overflow-hidden bg-transparent px-3 w-full rounded-md "
         aria-label="Wedding Schedule"
       >
         {/* 復古內框線 */}
-        <div className="pointer-events-none absolute inset-2.5 rounded-sm border border-[#7d6447]/30" />
+        <div className="pointer-events-none absolute inset-2.5 rounded-sm " />
 
         {/* RWD 雙斷點網格：手機單欄直排，桌機 12 欄左右分欄 */}
         <div className="relative z-10 grid grid-cols-1 items-center gap-6 md:grid-cols-12 md:gap-10">
           {/* 1. 標題區 */}
           <header className="md:col-span-5 md:self-end">
-            <StyledParagraph
-              styles={data.mainTitleStyles}
-              className="mt-1 font-serif font-bold tracking-tight md:leading-tight"
-            />
-            <p className="mt-1.5 font-serif text-base font-medium text-[#3b2d1f] sm:text-lg">
-              {data.targetDate}
+            <p
+              style={{ fontSize: data.mainTitleStyles?.fontSize }}
+              className="mt-1 text-4xl tracking-tight md:leading-tight"
+            >
+              {data.mainTitleStyles?.text}
+            </p>
+            <p className="mt-1.5 text-2xl font-medium text-[#3b2d1f] sm:text-lg">
+              {formatEventDateTime(data.targetDate)}
             </p>
           </header>
 
           {/* 2. 撕頁舊日曆模組 */}
           <div className="my-1 md:col-span-7 md:row-span-2 md:my-0">
             <VintageCalendarSheet
-              targetDate={data.targetDate}
+              targetDate={formatEventDateTime(data.targetDate)}
               items={data.items}
               activeId={activeItem.id}
               onSelect={handleSelectEvent}
@@ -99,13 +130,13 @@ export function VintageScheduleTimeLine({
             </div>
 
             {/* 選中時段的動態提示卡片 */}
-            <div className="mt-4 rounded border border-dashed border-[#7d6447]/60 bg-[#f4e6cf]/60 px-3.5 py-2.5 text-xs text-[#4a3928] sm:text-sm">
+            <div className="mt-4 rounded border border-dashed border-[#7d6447]/60 bg-[#f4e6cf]/60 px-3.5 py-2.5 text-[#4a3928] text-[18px] sm:text-[22px]">
               <div className="flex items-center justify-between gap-2 font-bold text-[#a63429]">
-                <span>
+                <span className="font-bold">
                   {activeItem.time} {activeItem.title}
                 </span>
               </div>
-              <p className="mt-1 text-xs leading-relaxed text-[#594633]">
+              <p className="mt-1 leading-relaxed text-[#594633]">
                 {activeItem.note}
               </p>
             </div>

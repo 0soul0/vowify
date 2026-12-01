@@ -55,7 +55,7 @@ export const backgroundSchema = {
 export const defaultTextStyles: TextStyles = {
   text: "",
   fontSize: 16,
-  fontFamily: "serif",
+  // fontFamily: "serif",
   fontStyle: "normal",
   color: "#3b2d1f",
   rotate: 0,
@@ -71,7 +71,7 @@ export type backgroundStyles = {
 export type TextStyles = {
   text: string;
   fontSize: number;
-  fontFamily: string; // 💡 新增：字型屬性
+  fontFamily?: string; // 💡 新增：字型屬性
   fontStyle: string;
   color: string;
   rotate: number;

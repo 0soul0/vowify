@@ -51,8 +51,8 @@ export function StyledParagraph({
 
   const style: React.CSSProperties = {
     fontSize: fontSize ? `${fontSize}px` : undefined,
-    fontFamily: fontFamily || undefined,
-    fontStyle: (fontStyle as React.CSSProperties["fontStyle"]) || undefined,
+    fontFamily: fontFamily || "caoshuFont",
+    // fontStyle: (fontStyle as React.CSSProperties["fontStyle"]) || undefined,
     color: color || DEFAULT_STYLES.color,
     transform: `translate3d(${offsetX}px, ${offsetY}px, 0) rotate(${rotate}deg)`,
     transformOrigin: "left center",

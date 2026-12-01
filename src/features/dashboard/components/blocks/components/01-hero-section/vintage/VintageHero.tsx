@@ -4,7 +4,7 @@ import React, { useState, useRef, useMemo, useEffect } from "react";
 import { TimeLeft, HeroProps } from "../hero.type";
 import { motion } from "framer-motion";
 import { useMobile } from "@/shared/context/MobileContext";
-
+import localFont from "next/font/local";
 type Quaternion = [number, number, number, number];
 
 const EMPTY_TIME_LEFT: TimeLeft = {
@@ -155,6 +155,8 @@ export default function VintageHero({
   const [isDragging, setIsDragging] = useState(false);
 
   const lastPointerRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const startPointerRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const gestureAxisRef = useRef<"horizontal" | "vertical" | null>(null);
   const currentQuatRef = useRef<Quaternion>(INITIAL_QUATERNION);
   const { targetDate, invitationMessageStyles, photoUrl, displayCoupleStyles } =
     heroConfig || {};
@@ -199,7 +201,8 @@ export default function VintageHero({
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     setIsDragging(true);
-    e.currentTarget.setPointerCapture(e.pointerId);
+    gestureAxisRef.current = null;
+    startPointerRef.current = { x: e.clientX, y: e.clientY };
     lastPointerRef.current = { x: e.clientX, y: e.clientY };
     currentQuatRef.current = orientation;
   };
@@ -207,17 +210,34 @@ export default function VintageHero({
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isDragging) return;
 
+    const totalDx = e.clientX - startPointerRef.current.x;
+    const totalDy = e.clientY - startPointerRef.current.y;
+
+    // 滑動超過 6px 後判定手勢意圖：垂直滑動交還頁面捲動，水平滑動才鎖定轉向
+    if (!gestureAxisRef.current) {
+      if (Math.abs(totalDx) < 6 && Math.abs(totalDy) < 6) return;
+
+      if (Math.abs(totalDy) > Math.abs(totalDx)) {
+        gestureAxisRef.current = "vertical";
+        setIsDragging(false);
+        return;
+      } else {
+        gestureAxisRef.current = "horizontal";
+        if (!e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+          e.currentTarget.setPointerCapture?.(e.pointerId);
+        }
+        lastPointerRef.current = { x: e.clientX, y: e.clientY };
+      }
+    }
+
+    if (gestureAxisRef.current !== "horizontal") return;
+
     const dx = e.clientX - lastPointerRef.current.x;
-    const dy = e.clientY - lastPointerRef.current.y;
     lastPointerRef.current = { x: e.clientX, y: e.clientY };
+    if (dx === 0) return;
 
     const sensitivity = 0.008;
-    const deltaAngle = Math.hypot(dx, dy) * sensitivity;
-    if (deltaAngle === 0) return;
-
-    const rotX = axisAngleToQuaternion(1, 0, 0, -dy * sensitivity);
-    const rotY = axisAngleToQuaternion(0, 1, 0, dx * sensitivity);
-    const deltaQuat = multiplyQuaternion(rotY, rotX);
+    const deltaQuat = axisAngleToQuaternion(0, 1, 0, dx * sensitivity);
 
     const nextQuat = multiplyQuaternion(deltaQuat, currentQuatRef.current);
     currentQuatRef.current = nextQuat;
@@ -225,9 +245,10 @@ export default function VintageHero({
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    gestureAxisRef.current = null;
     if (!isDragging) return;
     setIsDragging(false);
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
   };
@@ -272,7 +293,10 @@ export default function VintageHero({
   }, [invitationMessageStyles]);
 
   return (
-    <section className="relative bg-transparent w-full min-h-screen mx-auto flex items-center justify-center overflow-hidden select-none">
+    <section
+      // style={{ fontFamily: "caoshuFont" }}
+      className={` relative bg-transparent w-full min-h-screen mx-auto flex items-center justify-center overflow-hidden select-none`}
+    >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 w-full h-full z-0 overflow-hidden"
@@ -354,7 +378,7 @@ export default function VintageHero({
           initial={{ opacity: 0 }}
           animate={{ opacity: isFrameFadingIn ? 1 : 0 }}
           transition={{ duration: 0.75, ease: "easeOut" }}
-          className={`absolute inset-0 z-0 flex items-center justify-center touch-none pt-1 px-1 pb-5  ${
+          className={`absolute inset-0 z-0 flex items-center justify-center touch-pan-y pt-1 px-1 pb-5 ${
             isFrameFadingIn ? "" : "pointer-events-none"
           }`}
           style={{ perspective: "1600px" }}
@@ -366,10 +390,11 @@ export default function VintageHero({
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
             onDoubleClick={handleDoubleClick}
-            className={`relative w-full h-full mx-auto ${
+            className={`relative w-full h-full mx-auto select-none ${
               isDragging ? "cursor-grabbing" : "cursor-grab"
             } ${!isDragging ? "transition-transform duration-300 ease-out" : ""}`}
             style={{
+              touchAction: "pan-y",
               transform: matrix3dTransform,
               transformStyle: "preserve-3d",
               transformOrigin: "center center",

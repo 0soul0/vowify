@@ -1,15 +1,21 @@
 "use client";
 
+import { submitGuestSample } from "@/actions/sample";
 import { defaultTextStyles } from "@/features/dashboard/components/blocks/block.type";
 import TypewriterInvitation from "@/features/dashboard/components/blocks/components/00-invitation/typewriter/TypewriterInvitation";
 import VintageHero from "@/features/dashboard/components/blocks/components/01-hero-section/vintage/VintageHero";
 import PolaroidMap from "@/features/dashboard/components/blocks/components/03-map/polaroid-map/PolaroidMap";
 import { VintageScheduleTimeLine } from "@/features/dashboard/components/blocks/components/04-timeline/vintage-calendar/VintageScheduleTimeLine";
+import { GalleryConfig } from "@/features/dashboard/components/blocks/components/05-gallery/gallery.type";
+import SocialCards, {
+  CardItem,
+} from "@/features/dashboard/components/blocks/components/05-gallery/social-cards/SocialCards";
 import VintageMagnifierGallery from "@/features/dashboard/components/blocks/components/05-gallery/vintage/VintageMagnifierGallery";
 import { WaxSealRsvp } from "@/features/dashboard/components/blocks/components/06-rsvp/wax-seal/WaxSealRsvp";
 import { SoundTogglePlayer } from "@/features/dashboard/components/untils/SoundTogglePlayer";
 import { AnimatePresence, motion } from "framer-motion";
-import { useState } from "react";
+import localFont from "next/font/local";
+import { startTransition, useState } from "react";
 
 // export const metadata: Metadata = {
 //   title: "Ethan & Olivia 婚禮邀請函 | 誠摯邀請您蒞臨我們的幸福時刻",
@@ -20,13 +26,23 @@ import { useState } from "react";
 //   return <InvitePage />;
 // }
 
+const caoshuFont = localFont({
+  src: "../../../public/fonts/caoshu.ttf",
+  display: "swap",
+  variable: "--font-caoshu",
+});
+
+const weddingDate = "2027-03-27T17:30:00+08:00";
 
 const Text = () => {
   const [isTypewriterDone, setIsTypewriterDone] = useState(true);
 
   return (
     <>
-      <main className="min-h-screen w-full">
+      <main
+        style={{ fontFamily: "caoshuFont" }}
+        className="min-h-screen w-full"
+      >
         <AnimatePresence>
           {!isTypewriterDone && (
             <motion.div
@@ -59,10 +75,7 @@ const Text = () => {
             </motion.div>
           )}
           {isTypewriterDone && (
-            <main>
-
-              <SoundTogglePlayer src="/music/waltz.mp3" />
-
+            <main className="pb-10">
               <div
                 aria-hidden="true"
                 className="pointer-events-none fixed inset-0 w-screen h-dvh z-0 overflow-hidden"
@@ -144,93 +157,86 @@ const Text = () => {
                 />
               </div>
 
+              <SoundTogglePlayer src="/music/waltz.mp3" />
+
               <VintageHero
                 heroConfig={{
                   photoUrl:
                     "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&q=80&w=1200",
 
-                  targetDate: "2026-11-28T17:30:00+08:00",
+                  targetDate: weddingDate,
                   displayCoupleStyles: {
                     ...defaultTextStyles,
-                    text: "bfdb & bfd",
+                    text: "劉宏翊 & 陳興",
                     fontSize: 40,
                   },
                   invitationMessageStyles: {
                     ...defaultTextStyles,
-                    text: "時光流轉，愛意如初。謹訂於良辰吉時敬備喜酌，誠摯邀請您蒞臨見證，與我們共度這段溫柔而珍貴的時刻。",
+                    text: "歲月更迭，愛卻因主而常存。願在神的恩典與見證中，攜手走入婚姻的盟約。謹備薄酌，誠摯邀請您蒞臨祝福，一同見證這份蒙福的愛與溫柔時光。",
                     fontSize: 20,
                   },
                 }}
               />
 
-              <VintageMagnifierGallery
-                galleryConfig={{
-                  photos: [
-                    {
-                      id: "p1",
-                      src: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&q=80&w=900",
-                      alt: "Couple memory 1",
-                      leftPct: 5.8,
-                      topPct: 11.5,
-                      widthPct: 22.4,
-                      tiltDeg: -1.8,
-                    },
-                    {
-                      id: "p2",
-                      src: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&q=80&w=900",
-                      alt: "Couple memory 2",
-                      leftPct: 28.4,
-                      topPct: 11,
-                      widthPct: 22.4,
-                      tiltDeg: 1.5,
-                    },
-                    {
-                      id: "p3",
-                      src: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&q=80&w=900",
-                      alt: "Couple memory 3",
-                      leftPct: 48.2,
-                      topPct: 11.8,
-                      widthPct: 22.4,
-                      tiltDeg: -2.6,
-                    },
-                    {
-                      id: "p4",
-                      src: "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&q=80&w=900",
-                      alt: "Couple memory 4",
-                      leftPct: 69.8,
-                      topPct: 11.2,
-                      widthPct: 22.4,
-                      tiltDeg: 2.2,
-                    },
-                    {
-                      id: "p5",
-                      src: "https://images.unsplash.com/photo-1529636798458-92182e662485?auto=format&fit=crop&q=80&w=900",
-                      alt: "Couple memory 5",
-                      leftPct: 7.2,
-                      topPct: 56.5,
-                      widthPct: 22.4,
-                      tiltDeg: -3.2,
-                    },
-                    {
-                      id: "p6",
-                      src: "https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&q=80&w=900",
-                      alt: "Couple memory 6",
-                      leftPct: 31.2,
-                      topPct: 60.2,
-                      widthPct: 22.4,
-                      tiltDeg: 3.6,
-                    },
-                    {
-                      id: "p7",
-                      src: "https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&q=80&w=900",
-                      alt: "Couple memory 7",
-                      leftPct: 66.5,
-                      topPct: 59.2,
-                      widthPct: 22.4,
-                      tiltDeg: -1.4,
-                    },
-                  ],
-                  // lensSize: 320,
+              {/* <div className="min-h-screen flex items-center justify-center"> */}
+              <SocialCards
+                cards={[
+                  {
+                    imgUrl:
+                      "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80",
+                    alt: "Mountain valley landscape",
+                  },
+                  {
+                    imgUrl:
+                      "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=900&q=80",
+                    alt: "City skyline at night",
+                  },
+                  {
+                    imgUrl:
+                      "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=900&q=80",
+                    alt: "Misty forest trees",
+                  },
+                  {
+                    imgUrl:
+                      "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80",
+                    alt: "Tropical ocean shore",
+                  },
+                  {
+                    imgUrl:
+                      "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&q=80",
+                    alt: "Starry night mountain",
+                  },
+                  {
+                    imgUrl:
+                      "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80",
+                    alt: "Golden hour road",
+                  },
+                  {
+                    imgUrl:
+                      "https://images.unsplash.com/photo-1439066615861-d1af74d74000?auto=format&fit=crop&w=900&q=80",
+                    alt: "Calm lake reflection",
+                  },
+                  {
+                    imgUrl:
+                      "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=80",
+                    alt: "Morning fog over hills",
+                  },
+                ]}
+              />
+              {/* </div> */}
+
+              <PolaroidMap
+                mapConfig={{
+                  queryStyles: {
+                    ...defaultTextStyles,
+                    text: "242新北市新莊區昌平里中央路469號",
+                    fontSize: 15,
+                  },
+                  captionStyles: {
+                    ...defaultTextStyles,
+                    text: "新莊典華 · S1樓",
+                    fontSize: 20,
+                  },
                 }}
               />
 
@@ -238,10 +244,10 @@ const Text = () => {
                 timeLineConfig={{
                   mainTitleStyles: {
                     ...defaultTextStyles,
-                    text: "新店典華",
+                    text: "新莊典華 · S1樓",
                     fontSize: 35,
                   },
-                  targetDate: "2026-11-28T17:30:00+08:00",
+                  targetDate: weddingDate,
                   items: [
                     {
                       id: "1",
@@ -277,32 +283,18 @@ const Text = () => {
                 }}
               />
 
-              <PolaroidMap
-                mapConfig={{
-                  queryStyles: {
-                    ...defaultTextStyles,
-                    text: "台北市大同區迪化街一段",
-                    fontSize: 15,
-                  },
-                  captionStyles: {
-                    ...defaultTextStyles,
-                    text: "大稻埕 · 舊日相聚之地",
-                    fontSize: 20,
-                  },
-                }}
-              />
-
               <WaxSealRsvp
                 rsvpConfig={{
                   monogram: "H&S",
                   replyByTextStyle: {
                     ...defaultTextStyles,
-                    text: "Kindly Reply By November 10, 2026",
+                    text: "敬請於 2027 年 03 月 13 日前回覆",
                     fontSize: 20,
                   },
                   // maxGuests: 6,
                 }}
               />
+
               
             </main>
           )}
@@ -311,5 +303,5 @@ const Text = () => {
     </>
   );
 };
-export default Text;
 
+export default Text;
