@@ -317,6 +317,8 @@ const Text = ({ params }: { params: Promise<{ type: string }> }) => {
         style={{ fontFamily: caoshuFont.style.fontFamily }}
       >
         <AnimatePresence>
+          <SoundTogglePlayer src={musicUrl} />
+
           {!isTypewriterDone && (
             <motion.div
               key="typewriter-overlay"
@@ -355,8 +357,6 @@ const Text = ({ params }: { params: Promise<{ type: string }> }) => {
                 aria-hidden="true"
                 className="fixed inset-0 -z-10 h-full w-full drop-shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
               ></img>
-
-              <SoundTogglePlayer src={musicUrl} />
 
               <VintageHero
                 heroConfig={{

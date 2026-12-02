@@ -261,19 +261,6 @@ export default function TypewriterInvitation({
 
   return (
     <div className="relative w-full min-h-screen overflow-x-hidden overflow-y-auto text-[#2C221A] select-none font-serif flex items-center justify-center">
-      {/* 靜音控制按鈕 */}
-      <button
-        onClick={() => setMuted(!muted)}
-        aria-label="Toggle Sound"
-        className="fixed top-5 right-5 z-50 p-2.5 rounded-full bg-black/40 backdrop-blur-md text-[#E8DCC8] border border-[#8C7254]/40 hover:bg-black/60 transition"
-      >
-        {muted ? (
-          <VolumeX className="w-5 h-5" />
-        ) : (
-          <Volume2 className="w-5 h-5" />
-        )}
-      </button>
-
       {/* 暖調書房背景 */}
       <div
         className="absolute inset-0 pointer-events-none"
