@@ -678,10 +678,10 @@
   position: absolute;
   width: 11rem;
   height: 15.5rem;
-  border-radius: 1.5rem;
-  overflow: hidden;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
-  background: #ffffff;
+  border-radius: 0.25rem;
+  overflow: visible;
+  box-shadow: none;
+  background: transparent;
   will-change: transform;
 }
 
@@ -689,7 +689,7 @@
   .fan-card {
     width: 13rem;
     height: 18.5rem;
-    border-radius: 1.75rem;
+    border-radius: 0.25rem;
   }
 }
 
@@ -697,6 +697,6 @@
   .fan-card {
     width: 16.5rem;
     height: 24rem;
-    border-radius: 2rem;
+    border-radius: 0.25rem;
   }
 }

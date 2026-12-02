@@ -13,6 +13,8 @@ import SocialCards from "@/features/dashboard/components/blocks/components/05-ga
 import { WaxSealRsvp } from "@/features/dashboard/components/blocks/components/06-rsvp/wax-seal/WaxSealRsvp";
 import { SoundTogglePlayer } from "@/features/dashboard/components/untils/SoundTogglePlayer";
 import { getInvitationBySlugAction } from "@/actions/sample";
+import { StyledParagraph } from "@/features/dashboard/components/blocks/shared/StyledParagraph ";
+import { VintageMemo } from "../VintageMemo";
 
 const caoshuFont = localFont({
   src: "../../../../public/fonts/caoshu.ttf",
@@ -134,6 +136,8 @@ interface InvitationRecord {
     addressFontSize?: number;
     captionText?: string;
     captionFontSize?: number;
+    noteText?: string;
+    noteFontSize?: number;
   };
   timeline_config?: {
     mainTitleText?: string;
@@ -164,6 +168,8 @@ interface InvitationViewState {
   mapAddressFontSize: number;
   mapCaptionText: string;
   mapCaptionFontSize: number;
+  noteText: string;
+  noteFontSize: number;
   scheduleTitleText: string;
   scheduleTitleFontSize: number;
   schedule: Array<{ id: string; time: string; title: string; note: string }>;
@@ -207,6 +213,10 @@ function buildInvitationView(
     mapAddressFontSize: record?.map_config?.addressFontSize || 15,
     mapCaptionText: record?.map_config?.captionText || "新莊典華 · S1樓",
     mapCaptionFontSize: record?.map_config?.captionFontSize || 20,
+    noteText:
+      record?.map_config?.noteText ||
+      "搭乘機場捷運 - A4新莊副都心站2號出口，步行約5-7分鐘即可抵達<br>開車前來 - 停至典華B2停車場，再搭電梯至1F櫃台，如停車場已滿可停至周邊停車場(費用需自付)",
+    noteFontSize: record?.map_config?.noteFontSize || 20,
     scheduleTitleText:
       record?.timeline_config?.mainTitleText || "新莊典華 · S1樓",
     scheduleTitleFontSize: record?.timeline_config?.mainTitleFontSize || 35,
@@ -223,7 +233,7 @@ function buildInvitationView(
 }
 
 const Text = ({ params }: { params: Promise<{ type: string }> }) => {
-  const [isTypewriterDone, setIsTypewriterDone] = useState(true);
+  const [isTypewriterDone, setIsTypewriterDone] = useState(false);
   const { type } = use(params);
   const inviteSlug = decodeURIComponent(type);
 
@@ -289,6 +299,8 @@ const Text = ({ params }: { params: Promise<{ type: string }> }) => {
     mapAddressFontSize,
     mapCaptionText,
     mapCaptionFontSize,
+    noteText,
+    noteFontSize,
     scheduleTitleText,
     scheduleTitleFontSize,
     schedule,
@@ -298,7 +310,6 @@ const Text = ({ params }: { params: Promise<{ type: string }> }) => {
   } = invitationView;
 
   const typewriterKey = `typewriter-${inviteSlug}-${typewriterCoupleText}-${typewriterMessageText}`;
-
   return (
     <>
       <main
@@ -338,6 +349,13 @@ const Text = ({ params }: { params: Promise<{ type: string }> }) => {
           )}
           {isTypewriterDone && (
             <main className="pb-10">
+              <img
+                src="../images/all_background.png"
+                alt=""
+                aria-hidden="true"
+                className="fixed inset-0 -z-10 h-full w-full drop-shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
+              ></img>
+
               <SoundTogglePlayer src={musicUrl} />
 
               <VintageHero
@@ -359,7 +377,7 @@ const Text = ({ params }: { params: Promise<{ type: string }> }) => {
 
               <SocialCards cards={cards} />
 
-              {/* <PolaroidMap
+              <PolaroidMap
                 mapConfig={{
                   queryStyles: {
                     ...defaultTextStyles,
@@ -372,9 +390,15 @@ const Text = ({ params }: { params: Promise<{ type: string }> }) => {
                     fontSize: mapCaptionFontSize,
                   },
                 }}
-              /> */}
+              />
 
-              {/* <VintageScheduleTimeLine
+              <VintageMemo
+                title="交通方式與備註"
+                text={noteText}
+                bgImage="/images/vintage-notepad.jpg"
+              />
+
+              <VintageScheduleTimeLine
                 timeLineConfig={{
                   mainTitleStyles: {
                     ...defaultTextStyles,
@@ -395,7 +419,7 @@ const Text = ({ params }: { params: Promise<{ type: string }> }) => {
                     fontSize: rsvpReplyByFontSize,
                   },
                 }}
-              /> */}
+              />
             </main>
           )}
         </AnimatePresence>

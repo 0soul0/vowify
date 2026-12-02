@@ -300,12 +300,19 @@ export default function VintageHero({
         1. 滿版背景層：3D 復古歲月感相框（motion.div 控制淡出）
        ========================================================= */}
 
+      <img
+        src="../images/all_background.png"
+        alt=""
+        aria-hidden="true"
+        className="fixed inset-0 -z-10 h-full w-full drop-shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
+      ></img>
+
       {photoUrl && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: isFrameFadingIn ? 1 : 0 }}
           transition={{ duration: 0.75, ease: "easeOut" }}
-          className={`absolute inset-0 z-0 flex items-center justify-center touch-pan-y pt-1 px-1 pb-5 pointer-events-none`}
+          className={`absolute inset-0 z-0 flex items-center justify-center touch-pan-y pt-1 px-1 pb-15 pointer-events-none`}
           // style={{ perspective: "1600px" }}
         >
           {/* 可任意 360 度 3D 旋轉的實心相框主體 */}
@@ -411,6 +418,7 @@ export default function VintageHero({
             >
               {displayCoupleStyles?.text}
             </h1>
+            
           </div>
 
           <p
@@ -428,6 +436,7 @@ export default function VintageHero({
               </span>
             ))}
           </p>
+
         </div>
 
         {/* 底部倒數器 */}

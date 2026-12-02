@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import { WaxSeal } from "./WaxSeal";
-import { AgedPaperFilters } from "./AgedPaperFilters";
 import { RSVP_STATUS, RsvpProps, RsvpStatus } from "../rsvp.types";
 import { StyledParagraph } from "../../../shared/StyledParagraph ";
 import { submitGuestSample, SubmitGuestSampleInput } from "@/actions/sample";
@@ -77,70 +76,20 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
 
   return (
     <section className="relative bg-transparent w-full mx-auto flex items-center justify-center overflow-hidden select-none pt-6 px-3 pb-7 sm:px-5">
-      {/* 老舊紙張 SVG 濾鏡定義 */}
-      <AgedPaperFilters />
-
       {/* 外層尺寸控制：移除固定 aspect，改以 min-h 讓高度隨內容展開自然延伸、不裁切 */}
       <div className="relative w-full max-w-xl lg:max-w-2xl min-h-120 sm:min-h-125 flex">
-        {/* 底層更深沉發黃的舊襯紙 */}
-        <div
-          aria-hidden="true"
-          style={{
-            filter: "url(#aged-deckled-edge)",
-            background:
-              "radial-gradient(circle at 50% 45%, #D8C296 0%, #C2A776 72%, #A68957 100%)",
-          }}
-          className="absolute inset-0 rounded-xs -rotate-1 sm:-rotate-2 md:rotate-[-2.8deg] translate-y-1 sm:translate-y-1.5 shadow-[0_14px_30px_rgba(0,0,0,0.55)] sm:shadow-[0_20px_45px_rgba(0,0,0,0.65)] pointer-events-none"
-        />
-
         {/* 主卡片本體 */}
         <div className="relative w-full flex-1 flex flex-col justify-center">
-          {/* 復古發黃老紙背景層（與文字層分離，保持文字銳利） */}
-          <div
+          {/* letter-bg.png 復古信箋背景圖 */}
+          <img
+            src="/images/letter-bg.png"
+            alt=""
             aria-hidden="true"
-            style={{ filter: "url(#aged-deckled-edge)" }}
-            className="absolute inset-0 overflow-hidden shadow-[0_12px_28px_rgba(0,0,0,0.45)] sm:shadow-[0_14px_34px_rgba(0,0,0,0.5)] pointer-events-none"
-          >
-            {/* 1. 中心微亮、四周氧化發黃與焦邊暈染 */}
-            <div
-              className="w-full h-full"
-              style={{
-                background: `
-              radial-gradient(ellipse at 50% 42%, rgba(244, 231, 198, 0.92) 0%, rgba(227, 205, 162, 0.95) 58%, rgba(194, 162, 112, 0.98) 88%, rgba(164, 130, 82, 1) 100%)
-            `,
-              }}
-            />
-
-            {/* 2. 歲月氧化斑點與局部茶漬感 */}
-            <div
-              className="absolute inset-0 opacity-55 mix-blend-multiply"
-              style={{
-                backgroundImage: `
-              radial-gradient(circle at 14% 18%, rgba(139, 94, 43, 0.22) 0%, transparent 14%),
-              radial-gradient(circle at 86% 24%, rgba(122, 79, 34, 0.18) 0%, transparent 18%),
-              radial-gradient(circle at 22% 84%, rgba(130, 86, 38, 0.2) 0%, transparent 16%),
-              radial-gradient(circle at 79% 78%, rgba(112, 72, 28, 0.16) 0%, transparent 20%)
-            `,
-              }}
-            />
-
-            {/* 3. 老紙漿纖維與細小歲月塵點 */}
-            <div
-              className="absolute inset-0 opacity-65 mix-blend-multiply"
-              style={{ filter: "url(#vintage-grain-specks)" }}
-            />
-
-            {/* 4. 內側邊緣輕微暗角 */}
-            <div
-              className="absolute inset-0 pointer-events-none"
-              style={{
-                boxShadow: "inset 0 0 28px rgba(110, 76, 36, 0.28)",
-              }}
-            />
-          </div>
+            className="pointer-events-none absolute inset-0 z-0 h-full w-full object-fill drop-shadow-[0_14px_28px_rgba(0,0,0,0.38)]"
+          />
 
           {/* 卡片內容區（充足安全內距，避免文字貼近不規則紙邊） */}
-          <div className="relative z-10 w-full flex flex-col items-center justify-center px-7 py-11 sm:px-14 sm:py-13 md:px-16 md:py-12 font-serif">
+          <div className="relative z-10 w-full flex flex-col items-center justify-center px-9 py-12 sm:px-14 sm:py-14 md:px-16 md:py-14 font-serif">
             <div className="flex justify-center mb-4 sm:mb-5">
               <WaxSeal letter={monogram} />
             </div>
@@ -391,57 +340,32 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
         >
           {/* 外層容器：控制 RWD 寬度與進場陰影 */}
           <div className="relative w-full max-w-[92vw] sm:max-w-md md:max-w-lg text-center text-[#2E251D] font-serif">
-            {/* 復古羊皮紙背景層（與主卡片同款毛邊、氧化斑點與紙漿顆粒） */}
-            <div
+            <img
+              src="/images/letter-bg.png"
+              alt=""
               aria-hidden="true"
-              style={{ filter: "url(#aged-deckled-edge)" }}
-              className="absolute inset-0 overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.75)] pointer-events-none"
-            >
-              <div
-                className="w-full h-full"
-                style={{
-                  background:
-                    "radial-gradient(ellipse at 50% 42%, rgba(244, 231, 198, 0.96) 0%, rgba(227, 205, 162, 0.98) 58%, rgba(194, 162, 112, 1) 88%, rgba(164, 130, 82, 1) 100%)",
-                }}
-              />
-              <div
-                className="absolute inset-0 opacity-50 mix-blend-multiply"
-                style={{
-                  backgroundImage: `
-              radial-gradient(circle at 16% 20%, rgba(139, 94, 43, 0.22) 0%, transparent 16%),
-              radial-gradient(circle at 84% 76%, rgba(122, 79, 34, 0.2) 0%, transparent 18%)
-            `,
-                }}
-              />
-              <div
-                className="absolute inset-0 opacity-65 mix-blend-multiply"
-                style={{ filter: "url(#vintage-grain-specks)" }}
-              />
-              <div
-                className="absolute inset-0"
-                style={{
-                  boxShadow: "inset 0 0 28px rgba(110, 76, 36, 0.32)",
-                }}
-              />
-            </div>
+              className="pointer-events-none absolute inset-0 z-0 h-full w-full object-fill drop-shadow-[0_20px_48px_rgba(0,0,0,0.65)]"
+            />
 
             {/* 內容層 */}
-            <div className="relative z-10 px-6 py-8 sm:px-10 sm:py-10 md:px-12 md:py-11">
+            <div className="relative z-10 px-8 py-9 sm:px-12 sm:py-11 md:px-14 md:py-12">
               {/* 細線內框裝飾 */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-3 sm:inset-4 border border-[#8C7046]/45"
+                className="pointer-events-none absolute inset-5 sm:inset-6 border border-[#8C7046]/45"
               />
 
-              {/* 暗紅火漆蠟封勾選章 */}
-              <div
-                className="mx-auto mb-3.5 sm:mb-4 flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full border-2 border-[#7A3238] text-[#F2E4C8] text-lg sm:text-xl shadow-[0_6px_14px_rgba(45,16,19,0.45),inset_0_2px_4px_rgba(255,235,210,0.28)]"
-                style={{
-                  background:
-                    "radial-gradient(circle at 35% 30%, #7C3137 0%, #582328 65%, #3E161A 100%)",
-                }}
-              >
-                ✓
+              {/* 火漆蠟封勾選章 */}
+              <div className="relative mx-auto mb-3.5 sm:mb-4 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center drop-shadow-[0_6px_14px_rgba(45,16,19,0.45)]">
+                <img
+                  src="/images/wax-seal.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="pointer-events-none h-full w-full object-contain"
+                />
+                <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-lg sm:text-xl font-bold text-[#F2E4C8]/90">
+                  ✓
+                </span>
               </div>
 
               <h2

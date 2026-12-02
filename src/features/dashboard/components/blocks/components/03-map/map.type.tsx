@@ -7,5 +7,6 @@ export type MapProps = {
 export type MapConfig = {
   queryStyles: TextStyles;
   captionStyles: TextStyles;
+  noteStyles?: TextStyles;
   zoom?: number;
-}
+};

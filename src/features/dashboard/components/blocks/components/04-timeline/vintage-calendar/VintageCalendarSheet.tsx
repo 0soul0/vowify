@@ -83,27 +83,23 @@ export function VintageCalendarSheet({
 
   return (
     <div className="relative mx-auto w-full select-none transition-transform duration-300 md:-rotate-1 md:hover:rotate-0">
-      {/* 撕頁卡片本體：增加高度與上下留白 */}
-      <div className="torn-calendar-sheet aged-paper-crease relative flex flex-col justify-between overflow-hidden rounded-xs px-4 pb-8 pt-6 sm:px-5 sm:pb-10 sm:pt-7">
-        {/* 歲月茶漬與泛黃暈染層 */}
-        <div
-          className="aged-tea-stain pointer-events-none"
+      {/* 日曆本體：使用 schedule-bg.png 作為線圈復古紙張背景 */}
+      <div className="relative flex flex-col justify-between overflow-hidden px-5 pb-9 pt-12 sm:px-7 sm:pb-11 sm:pt-14">
+        <img
+          src="/images/schedule-bg.png"
+          alt=""
           aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 h-full w-full object-fill"
         />
 
-        {/* 上半部：裝訂孔、標題、日曆表格 */}
-        <div>
-          {/* 頂部撕頁裝訂孔與虛線 */}
-          <div className="relative z-10 mb-3 flex items-center justify-between px-3 text-[11px] font-bold tracking-widest text-[#5c4936]/75">
-            <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-[#6e553b]/60 bg-[#a98b63]/35 shadow-inner">
-              •
-            </span>
-            <span className="mx-3 h-px flex-1 border-b border-dashed border-[#7a5f43]/55" />
-            <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-[#6e553b]/60 bg-[#a98b63]/35 shadow-inner">
-              •
-            </span>
-          </div>
-
+        {/* 上半部：標題、日曆表格（套用輕微 3D 透視傾斜以貼合紙張角度） */}
+        <div
+          className="relative z-10"
+          style={{
+            transform: "perspective(600px) rotateX(5.5deg)",
+            transformOrigin: "50% 55%",
+          }}
+        >
           {/* 日曆主標題列 + 右上角褪色紅墨水印記 */}
           <div className="relative z-10 mb-3.5 flex items-center justify-between border-b-2 border-[#473626]/85 pb-2">
             <h3 className="text-xl font-bold tracking-wider text-[#241a12] sm:text-2xl">
@@ -128,7 +124,7 @@ export function VintageCalendarSheet({
           </div>
 
           {/* 復古格線日曆表格 */}
-          <div className="relative z-10 border border-[#69523b]/75 bg-[#ead7b7]/45 text-sm">
+          <div className="relative z-10 border border-[#69523b]/75 bg-[#ead7b7]/20 text-sm">
             {/* 欄位表頭 */}
             <div className="grid grid-cols-6 border-b border-[#69523b]/65 bg-[#dcc39c]/35 text-center font-mono text-[11px] text-[#4a3827]">
               <div className="border-r border-[#69523b]/55 py-2 font-semibold">

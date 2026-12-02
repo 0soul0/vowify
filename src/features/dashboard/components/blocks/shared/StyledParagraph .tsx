@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { Fragment, ReactNode } from "react";
 
 export type TextStyles = {
   text: string;
@@ -29,6 +29,21 @@ const DEFAULT_STYLES: TextStyles = {
   offsetX: 0,
   offsetY: 0,
 };
+
+function renderLineBreaks(value: ReactNode): ReactNode {
+  if (typeof value !== "string") return value;
+
+  const normalized = value.replace(/<br\s*\/?>/gi, "\n").replace(/\\n/g, "\n");
+
+  const lines = normalized.split("\n");
+
+  return lines.map((line, index) => (
+    <Fragment key={index}>
+      {line}
+      {index < lines.length - 1 && <br />}
+    </Fragment>
+  ));
+}
 
 export function StyledParagraph({
   styles,
@@ -59,8 +74,16 @@ export function StyledParagraph({
   };
 
   return (
-    <p style={style} className={className}>
-      {children ?? text}
+    <p
+      style={{
+        minWidth: 0,
+        overflowWrap: "break-word",
+        wordBreak: "break-word",
+        ...style,
+      }}
+      className={className}
+    >
+      {renderLineBreaks(children ?? text)}
     </p>
   );
 }

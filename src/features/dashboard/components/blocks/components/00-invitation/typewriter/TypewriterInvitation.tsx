@@ -30,6 +30,15 @@ const KEYBOARD_ROWS = [
   ["Z", "X", "C", "V", "B", "N", "M"],
 ];
 
+const ALL_KEYS = KEYBOARD_ROWS.flat();
+
+function resolveKeyForChar(char: string): string {
+  if (char === " ") return "SPACE";
+  const upperChar = char.toUpperCase();
+  if (/[A-Z]/.test(upperChar)) return upperChar;
+  return ALL_KEYS[char.charCodeAt(0) % ALL_KEYS.length];
+}
+
 const TYPEBAR_ANGLES = [-42, -35, -28, -21, -14, -7, 0, 7, 14, 21, 28, 35, 42];
 
 type windowSize = {
@@ -114,6 +123,7 @@ export default function TypewriterInvitation({
 
     let lineIdx = 0;
     let charIdx = 0;
+    let releaseTimer: NodeJS.Timeout | null = null;
 
     const typeNextChar = () => {
       if (lineIdx >= INVITATION_TYPING_LINES.length) {
@@ -121,7 +131,7 @@ export default function TypewriterInvitation({
         setTimeout(() => {
           if (!muted) soundEngine.playCarriageReturn();
           setStage(INVITATION_STATUS.TRANSITIONING);
-        }, 250);
+        }, 500);
         return;
       }
 
@@ -129,9 +139,14 @@ export default function TypewriterInvitation({
 
       if (charIdx < currentLine[0].length) {
         const char = currentLine[0][charIdx];
-        const upperChar = char.toUpperCase();
+        const delay = 90 + seededRandom() * 70;
 
-        setActiveKey(/[A-Z]/.test(upperChar) ? upperChar : "SPACE");
+        setActiveKey(resolveKeyForChar(char));
+        if (releaseTimer) clearTimeout(releaseTimer);
+        releaseTimer = setTimeout(() => {
+          setActiveKey(null);
+        }, Math.min(85, delay * 0.65));
+
         setCarriageOffset((prev) => Math.max(prev - 2.4, -34));
 
         if (!muted && char !== " ") {
@@ -149,7 +164,6 @@ export default function TypewriterInvitation({
         });
 
         charIdx++;
-        const delay = 45 + seededRandom() * 35;
         timerRef.current = setTimeout(typeNextChar, delay);
       } else {
         setActiveKey(null);
@@ -170,17 +184,18 @@ export default function TypewriterInvitation({
             }
             return updated;
           });
-          timerRef.current = setTimeout(typeNextChar, 260);
+          timerRef.current = setTimeout(typeNextChar, 520);
         } else {
-          timerRef.current = setTimeout(typeNextChar, 120);
+          timerRef.current = setTimeout(typeNextChar, 240);
         }
       }
     };
 
-    timerRef.current = setTimeout(typeNextChar, 200);
+    timerRef.current = setTimeout(typeNextChar, 400);
 
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
+      if (releaseTimer) clearTimeout(releaseTimer);
     };
   }, [stage, muted]);
 
@@ -496,11 +511,11 @@ export default function TypewriterInvitation({
                             <div className="w-[18%] aspect-[1/1.4] bg-linear-to-r from-[#5C5044] via-[#B8A894] to-[#4A4036] -mb-[12%]" />
                             <motion.div
                               animate={{
-                                y: isPressed ? 3 : 0,
-                                scale: isPressed ? 0.93 : 1,
+                                y: isPressed ? 5 : 0,
+                                scale: isPressed ? 0.88 : 1,
                               }}
-                              transition={{ duration: 0.05 }}
-                              className={`relative w-full aspect-square rounded-full flex items-center justify-center text-[2.6cqw] font-bold transition-all ${
+                              transition={{ duration: 0.06 }}
+                              className={`relative w-full aspect-square rounded-full flex items-center justify-center text-[2.6cqw] font-bold transition-colors ${
                                 isPressed
                                   ? "bg-[#F5E6C4] text-[#1A130D] ring-2 ring-[#FFF3C4] shadow-[0_0_12px_#E6C567]"
                                   : "bg-linear-to-b from-[#26201B] to-[#120E0B] text-[#F2E6D0] ring-[1.5px] ring-[#C5A059] shadow-[0_2px_0_#050403,inset_0_1px_2px_rgba(255,255,255,0.35)]"
@@ -519,8 +534,16 @@ export default function TypewriterInvitation({
 
                   <div className="flex justify-center pt-[1.5%] w-full">
                     <motion.div
-                      animate={{ y: activeKey === "SPACE" ? 3 : 0 }}
-                      className="w-[48%] aspect-9/1 rounded-full bg-linear-to-b from-[#29221C] via-[#17130F] to-[#0D0A08] border border-[#B89352] shadow-[0_3px_0_#050403]"
+                      animate={{
+                        y: activeKey === "SPACE" ? 5 : 0,
+                        scaleY: activeKey === "SPACE" ? 0.88 : 1,
+                      }}
+                      transition={{ duration: 0.06 }}
+                      className={`w-[48%] aspect-9/1 rounded-full border transition-colors ${
+                        activeKey === "SPACE"
+                          ? "bg-[#F5E6C4] border-[#FFF3C4] shadow-[0_0_12px_#E6C567]"
+                          : "bg-linear-to-b from-[#29221C] via-[#17130F] to-[#0D0A08] border-[#B89352] shadow-[0_3px_0_#050403]"
+                      }`}
                     />
                   </div>
                 </div>

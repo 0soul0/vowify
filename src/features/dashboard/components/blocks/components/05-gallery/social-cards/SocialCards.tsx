@@ -76,6 +76,9 @@ const ARROW_CLASSES =
 
 export default function SocialCards({ cards }: SocialCardsProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const centerPinAnchorRef = useRef<HTMLDivElement>(null);
+  const centerPinRef = useRef<HTMLSpanElement>(null);
+  const centerPinShadowRef = useRef<HTMLSpanElement>(null);
   const isAnimating = useRef(false);
   const hasEntered = useRef(false);
   const directionRef = useRef<"left" | "right" | null>(null);
@@ -155,12 +158,89 @@ export default function SocialCards({ cards }: SocialCardsProps) {
 
     if (isFirstMount) isAnimating.current = true;
 
+    const pinAnchor = centerPinAnchorRef.current;
+    const pinEl = centerPinRef.current;
+    const pinShadowEl = centerPinShadowRef.current;
+    const centerSlotIndex = needsPagination ? HALF : totalCards >> 1;
+    const centerBaseY = config(centerSlotIndex).y * hMult * 16;
+
+    if (pinAnchor) {
+      gsap.set(pinAnchor, { y: centerBaseY, force3D: true });
+    }
+
+    if (isFirstMount) {
+      if (pinEl) {
+        gsap.set(pinEl, {
+          y: -22,
+          scale: 1.12,
+          opacity: 0,
+          rotation: -6,
+          force3D: true,
+        });
+      }
+      if (pinShadowEl) {
+        gsap.set(pinShadowEl, { scale: 0.45, opacity: 0, force3D: true });
+      }
+    } else {
+      // 切換圖片時，正中間圖釘先向上拔起
+      if (pinEl) {
+        gsap.to(pinEl, {
+          y: -18,
+          scale: 1.14,
+          rotation: -6,
+          opacity: 1,
+          duration: 0.16,
+          ease: "power2.out",
+          overwrite: "auto",
+          force3D: true,
+        });
+      }
+      if (pinShadowEl) {
+        gsap.to(pinShadowEl, {
+          scale: 0.5,
+          x: 3,
+          y: 3,
+          opacity: 0.25,
+          duration: 0.16,
+          ease: "power2.out",
+          overwrite: "auto",
+          force3D: true,
+        });
+      }
+    }
+
     let completedCount = 0;
     const visibleCount = visibleMap.size;
     const onCardDone = () => {
       if (++completedCount >= visibleCount) {
         isAnimating.current = false;
         if (isFirstMount) hasEntered.current = true;
+
+        // 等圖片定位完成後，正中間圖釘再向下釘住並貼實紙面
+        if (pinEl) {
+          gsap.to(pinEl, {
+            y: 0,
+            scale: 1,
+            rotation: 0,
+            opacity: 1,
+            duration: 0.24,
+            ease: "back.out(1.8)",
+            overwrite: "auto",
+            force3D: true,
+          });
+        }
+        if (pinShadowEl) {
+          gsap.to(pinShadowEl, {
+            scale: 1,
+            x: 0,
+            y: 0,
+            opacity: 0.75,
+            duration: 0.24,
+            ease: "back.out(1.8)",
+            overwrite: "auto",
+            force3D: true,
+          });
+        }
       }
     };
 
@@ -171,21 +251,24 @@ export default function SocialCards({ cards }: SocialCardsProps) {
       if (slot !== undefined) {
         const { x, y, rot, scale, zIndex } = config(slot);
         const target = {
-          x: `${x * multiplier}rem`,
-          y: `${y * hMult}rem`,
+          x: x * multiplier * 16,
+          y: y * hMult * 16,
           rotation: rot,
           scale,
           opacity: 1,
           zIndex,
+          force3D: true,
+          overwrite: "auto" as const,
         };
 
         if (isFirstMount) {
           gsap.set(card, {
             x: 0,
-            y: `${12 * hMult}rem`,
+            y: 12 * hMult * 16,
             rotation: 0,
             scale: 0.5,
             opacity: 0,
+            force3D: true,
           });
           gsap.to(card, {
             ...target,
@@ -195,41 +278,51 @@ export default function SocialCards({ cards }: SocialCardsProps) {
             onComplete: onCardDone,
           });
         } else if (!wasVisible) {
-          const enterX = direction === "right" ? 40 : -40;
+          const enterX = (direction === "right" ? 40 : -40) * 16;
           gsap.set(card, {
-            x: `${enterX}rem`,
-            y: `${y * hMult}rem`,
+            x: enterX,
+            y: y * hMult * 16,
             rotation: direction === "right" ? 30 : -30,
             scale: 0.5,
             opacity: 0,
+            force3D: true,
           });
           gsap.to(card, {
             ...target,
-            duration: 0.6,
+            duration: 0.45,
             ease: "power2.out",
             onComplete: onCardDone,
           });
         } else {
           gsap.to(card, {
             ...target,
-            duration: 0.5,
+            duration: 0.42,
             ease: "power2.out",
             onComplete: onCardDone,
           });
         }
       } else if (wasVisible) {
-        const exitX = direction === "right" ? -40 : 40;
+        const exitX = (direction === "right" ? -40 : 40) * 16;
         gsap.to(card, {
-          x: `${exitX}rem`,
+          x: exitX,
           opacity: 0,
           scale: 0.5,
           rotation: direction === "right" ? -30 : 30,
-          duration: 0.4,
+          duration: 0.35,
           ease: "power2.in",
           zIndex: 0,
+          force3D: true,
+          overwrite: "auto",
         });
       } else if (isFirstMount) {
-        gsap.set(card, { opacity: 0, scale: 0.3, x: 0, y: 0, zIndex: 0 });
+        gsap.set(card, {
+          opacity: 0,
+          scale: 0.3,
+          x: 0,
+          y: 0,
+          zIndex: 0,
+          force3D: true,
+        });
       }
     });
 
@@ -364,39 +457,257 @@ export default function SocialCards({ cards }: SocialCardsProps) {
   );
 
   return (
-    <section className="flex flex-col items-center w-full py-4 lg:py-8 px-4 md:px-8 relative z-20">
-      <div className="flex items-center justify-center w-full max-w-[90rem]">
+    <section className="flex flex-col items-center w-full py-4 lg:py-8 pb-4 relative z-20">
+      <div className="flex items-center justify-center w-full max-w-360">
         <div
           ref={containerRef}
-          className="fan-layout flex relative justify-center items-center w-full max-w-[80rem]"
+          className="fan-layout flex relative justify-center items-center w-full max-w-7xl"
         >
           {cards.map((card, index) => {
             const image = (
-              <div className="relative w-full h-full overflow-hidden">
+              <div className="relative w-full h-full overflow-hidden rounded-[inherit]">
+                {/* 貼合拍立得白紙內緣的輕量立體陰影（不使用 drop-shadow 避免切換卡頓） */}
+                <div className="pointer-events-none absolute z-0 shadow-[0_10px_20px_rgba(0,0,0,0.22)]" />
+                {/* 拍立得相框窗口內的婚紗照片 */}
+                <div className="absolute top-[6%] left-[6%] right-[6%] bottom-[19%] overflow-hidden z-10 bg-[#1a1714]">
+                  <img
+                    src={card.imgUrl}
+                    loading="eager"
+                    decoding="async"
+                    alt={card.alt || `Card ${index}`}
+                    className="w-full h-full"
+                  />
+                </div>
+                {/* 拍立得相紙外框 */}
                 <img
-                  src={card.imgUrl}
-                  loading="lazy"
-                  alt={card.alt || `Card ${index}`}
-                  className="absolute inset-0 w-full h-full object-cover z-10"
+                  src="/images/photo-polaroid.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 w-full h-full object-fill z-20"
                 />
               </div>
             );
-            return card.linkUrl ? (
-              <a
-                key={index}
-                href={card.linkUrl}
-                target={card.linkUrl.startsWith("http") ? "_blank" : "_self"}
-                rel="noopener noreferrer"
-                className="fan-card block cursor-pointer"
-              >
-                {image}
-              </a>
-            ) : (
+            return (
               <div key={index} className="fan-card">
                 {image}
               </div>
             );
           })}
+
+          {/* 唯一正中間卡片頂端圖釘 */}
+          <div
+            ref={centerPinAnchorRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute z-40 h-62 sm:h-74 lg:h-96 flex justify-center"
+          >
+            {/* 釘孔陰影（緊貼圖釘針尖扎入點，不飄浮） */}
+            <span
+              ref={centerPinShadowRef}
+              className="pointer-events-none absolute top-3.5 md:top-4 left-1/2 -translate-x-1/2 flex items-center justify-center"
+            >
+              <span className="w-5 h-2 rounded-full bg-black/55 blur-[1px]" />
+              <span className="absolute w-1.5 h-1 rounded-full bg-[#241608]" />
+            </span>
+            {/* 精緻復古黃銅圖釘 SVG（壓低位置使針尖實實在在扎入釘孔） */}
+            <span
+              ref={centerPinRef}
+              className="pointer-events-none absolute -top-5 md:-top-6 left-1/2 -translate-x-1/2 drop-shadow-[0_2px_3px_rgba(0,0,0,0.38)]"
+            >
+              <svg
+                className="w-8 h-11 md:w-9 md:h-12 overflow-visible"
+                viewBox="0 0 48 64"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <defs>
+                  {/* 釘頭古銅金放射漸層 */}
+                  <radialGradient
+                    id="vintage-pin-head"
+                    cx="36%"
+                    cy="28%"
+                    r="72%"
+                  >
+                    <stop offset="0%" stopColor="#FFF5D6" />
+                    <stop offset="28%" stopColor="#E6C37A" />
+                    <stop offset="68%" stopColor="#A67C3D" />
+                    <stop offset="100%" stopColor="#5C3E18" />
+                  </radialGradient>
+                  {/* 內盤雕刻凹槽漸層 */}
+                  <radialGradient
+                    id="vintage-pin-inlay"
+                    cx="40%"
+                    cy="35%"
+                    r="65%"
+                  >
+                    <stop offset="0%" stopColor="#F5DC9C" />
+                    <stop offset="55%" stopColor="#B88E4A" />
+                    <stop offset="100%" stopColor="#6E4C1E" />
+                  </radialGradient>
+                  {/* 握柄立體金屬漸層 */}
+                  <linearGradient
+                    id="vintage-pin-neck"
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="0%"
+                  >
+                    <stop offset="0%" stopColor="#5A3D17" />
+                    <stop offset="25%" stopColor="#D7B26A" />
+                    <stop offset="45%" stopColor="#FFF0C2" />
+                    <stop offset="72%" stopColor="#9E7333" />
+                    <stop offset="100%" stopColor="#4A3010" />
+                  </linearGradient>
+                  {/* 底盤立體漸層 */}
+                  <linearGradient
+                    id="vintage-pin-base"
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="0%"
+                  >
+                    <stop offset="0%" stopColor="#4F3412" />
+                    <stop offset="22%" stopColor="#CFA75C" />
+                    <stop offset="44%" stopColor="#FCE9B5" />
+                    <stop offset="78%" stopColor="#8F6529" />
+                    <stop offset="100%" stopColor="#3E270C" />
+                  </linearGradient>
+                  {/* 鋼鐵針尖漸層 */}
+                  <linearGradient
+                    id="vintage-pin-needle"
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="0%"
+                  >
+                    <stop offset="0%" stopColor="#55524E" />
+                    <stop offset="40%" stopColor="#EAE6DF" />
+                    <stop offset="75%" stopColor="#8E8982" />
+                    <stop offset="100%" stopColor="#3B3834" />
+                  </linearGradient>
+                </defs>
+
+                {/* 鋼鐵針尖 */}
+                <path
+                  d="M22.2 42 L25.8 42 L24.4 58.5 C24.2 59.5 23.8 59.5 23.6 58.5 Z"
+                  fill="url(#vintage-pin-needle)"
+                />
+                {/* 針尖與底盤交接暗部 */}
+                <ellipse
+                  cx="24"
+                  cy="42"
+                  rx="2.6"
+                  ry="0.9"
+                  fill="#2C1C09"
+                  opacity="0.7"
+                />
+
+                {/* 下底盤（貼近紙面的寬邊緣） */}
+                <ellipse
+                  cx="24"
+                  cy="40.5"
+                  rx="11.5"
+                  ry="4"
+                  fill="#422B0F"
+                  stroke="#321F09"
+                  strokeWidth="0.8"
+                />
+                <ellipse
+                  cx="24"
+                  cy="38.5"
+                  rx="11.5"
+                  ry="3.8"
+                  fill="url(#vintage-pin-base)"
+                  stroke="#6D4B1D"
+                  strokeWidth="0.7"
+                />
+                {/* 底盤邊緣細高光 */}
+                <path
+                  d="M14.5 38.2 C18 39.8 30 39.8 33.5 38.2"
+                  stroke="#FFF3CE"
+                  strokeWidth="0.6"
+                  strokeOpacity="0.65"
+                  strokeLinecap="round"
+                />
+
+                {/* 束腰握柄 */}
+                <path
+                  d="M17.8 23.5 C19.4 28.5 19.6 33.5 18 37.8 C20.8 39.2 27.2 39.2 30 37.8 C28.4 33.5 28.6 28.5 30.2 23.5 Z"
+                  fill="url(#vintage-pin-neck)"
+                  stroke="#5E3F16"
+                  strokeWidth="0.75"
+                />
+
+                {/* 頂部寬圓帽底緣 */}
+                <ellipse
+                  cx="24"
+                  cy="20.5"
+                  rx="16.5"
+                  ry="8.2"
+                  fill="#4F3412"
+                  stroke="#362209"
+                  strokeWidth="0.9"
+                />
+                {/* 頂部寬圓帽主體 */}
+                <ellipse
+                  cx="24"
+                  cy="17.8"
+                  rx="16.5"
+                  ry="8.2"
+                  fill="url(#vintage-pin-head)"
+                  stroke="#704D1E"
+                  strokeWidth="0.9"
+                />
+
+                {/* 復古同心刻紋外圈 */}
+                <ellipse
+                  cx="24"
+                  cy="17.5"
+                  rx="13.2"
+                  ry="6.1"
+                  fill="none"
+                  stroke="#6B481B"
+                  strokeWidth="0.75"
+                  strokeDasharray="1.8 1.5"
+                  opacity="0.75"
+                />
+                {/* 內盤浮雕凹槽 */}
+                <ellipse
+                  cx="24"
+                  cy="17.3"
+                  rx="10.2"
+                  ry="4.5"
+                  fill="url(#vintage-pin-inlay)"
+                  stroke="#FCE7B2"
+                  strokeWidth="0.55"
+                  strokeOpacity="0.6"
+                />
+
+                {/* 中央古典四芒星徽章刻紋 */}
+                <path
+                  d="M24 14.3 L25.1 16.5 L28.2 17.3 L25.1 18.1 L24 20.3 L22.9 18.1 L19.8 17.3 L22.9 16.5 Z"
+                  fill="#5A3C15"
+                  opacity="0.68"
+                />
+                <circle
+                  cx="24"
+                  cy="17.3"
+                  r="0.9"
+                  fill="#FFF3CF"
+                  opacity="0.85"
+                />
+
+                {/* 頂蓋左上角柔和鏡面高光 */}
+                <path
+                  d="M12.5 14.2 C15.2 11.4 20.8 10.6 25.5 11.2"
+                  stroke="#FFFDF4"
+                  strokeWidth="1.2"
+                  strokeOpacity="0.72"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>
+          </div>
+          
         </div>
       </div>
 
