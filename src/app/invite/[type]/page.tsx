@@ -350,13 +350,13 @@ const Text = ({ params }: { params: Promise<{ type: string }> }) => {
             </motion.div>
           )}
           {isTypewriterDone && (
-            <main className="pb-10">
+            <main className="relative min-h-dvh w-full pb-10">
               <img
-                src="../images/all_background.png"
+                src="../images/all-background-long.png"
                 alt=""
                 aria-hidden="true"
-                className="fixed inset-0 -z-10 h-full w-full drop-shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
-              ></img>
+                className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover object-center drop-shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
+              />
 
               <VintageHero
                 heroConfig={{

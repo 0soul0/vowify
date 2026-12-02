@@ -301,7 +301,7 @@ export default function VintageHero({
        ========================================================= */}
 
       <img
-        src="../images/all_background.png"
+        src="../images/all-background.png"
         alt=""
         aria-hidden="true"
         className="fixed inset-0 -z-10 h-full w-full drop-shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
