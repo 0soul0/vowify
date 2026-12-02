@@ -174,7 +174,7 @@ interface InvitationViewState {
 
 function buildInvitationView(
   record: InvitationRecord | null | undefined,
-  inviteSlug: string
+  inviteSlug: string,
 ): InvitationViewState {
   return {
     weddingDate: record?.wedding_date || DEFAULT_WEDDING_DATE,
@@ -188,8 +188,7 @@ function buildInvitationView(
       record?.typewriter_config?.messageText ||
       record?.hero_config?.messageText ||
       "時光流轉，愛意如初。謹訂於良辰吉時敬備喜酌，誠摯邀請您蒞臨見證，與我們共度這段溫柔而珍貴的時刻。",
-    typewriterMessageFontSize:
-      record?.typewriter_config?.messageFontSize || 20,
+    typewriterMessageFontSize: record?.typewriter_config?.messageFontSize || 20,
     heroPhotoUrl:
       record?.hero_config?.photoUrl ||
       "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&q=80&w=1200",
@@ -224,12 +223,12 @@ function buildInvitationView(
 }
 
 const Text = ({ params }: { params: Promise<{ type: string }> }) => {
-  const [isTypewriterDone, setIsTypewriterDone] = useState(false);
+  const [isTypewriterDone, setIsTypewriterDone] = useState(true);
   const { type } = use(params);
   const inviteSlug = decodeURIComponent(type);
 
-  const [invitationView, setInvitationView] = useState<InvitationViewState>(() =>
-    buildInvitationView(null, inviteSlug)
+  const [invitationView, setInvitationView] = useState<InvitationViewState>(
+    () => buildInvitationView(null, inviteSlug),
   );
   const [isLoading, setIsLoading] = useState(true);
 
@@ -242,7 +241,7 @@ const Text = ({ params }: { params: Promise<{ type: string }> }) => {
         const data = await getInvitationBySlugAction(inviteSlug);
         if (!active) return;
         setInvitationView(
-          buildInvitationView(data as InvitationRecord | null, inviteSlug)
+          buildInvitationView(data as InvitationRecord | null, inviteSlug),
         );
       } catch (error) {
         if (!active) return;
@@ -333,93 +332,12 @@ const Text = ({ params }: { params: Promise<{ type: string }> }) => {
                   },
                 }}
               >
-                <VintageHero/>
+                <VintageHero />
               </TypewriterInvitation>
             </motion.div>
           )}
           {isTypewriterDone && (
             <main className="pb-10">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none fixed inset-0 w-screen h-dvh z-0 overflow-hidden"
-                style={{
-                  backgroundColor: "#E8DEC8",
-                  backgroundImage: `
-      radial-gradient(circle at 50% 45%, rgba(250, 244, 230, 0.55) 0%, rgba(218, 202, 174, 0.45) 60%, rgba(162, 138, 102, 0.65) 100%),
-      radial-gradient(circle at 12% 18%, rgba(145, 115, 76, 0.22) 0%, transparent 38%),
-      radial-gradient(circle at 88% 82%, rgba(130, 100, 62, 0.26) 0%, transparent 42%),
-      radial-gradient(circle at 82% 15%, rgba(155, 125, 84, 0.16) 0%, transparent 30%)
-    `,
-                }}
-              >
-                {/* 粗糙紙張顆粒紋理 */}
-                <svg
-                  preserveAspectRatio="none"
-                  className="absolute inset-0 w-full h-full opacity-[0.38] mix-blend-multiply"
-                >
-                  <filter id="xuan-paper-grain">
-                    <feTurbulence
-                      type="fractalNoise"
-                      baseFrequency="0.85"
-                      numOctaves="4"
-                      stitchTiles="stitch"
-                    />
-                    <feColorMatrix type="saturate" values="0" />
-                  </filter>
-                  <rect
-                    width="100%"
-                    height="100%"
-                    filter="url(#xuan-paper-grain)"
-                  />
-                </svg>
-
-                {/* 宣紙長纖維紋理 */}
-                <svg
-                  preserveAspectRatio="none"
-                  className="absolute inset-0 w-full h-full opacity-[0.22] mix-blend-overlay"
-                >
-                  <filter id="xuan-paper-fibers">
-                    <feTurbulence
-                      type="turbulence"
-                      baseFrequency="0.03 0.18"
-                      numOctaves="3"
-                      seed="12"
-                    />
-                    <feColorMatrix type="saturate" values="0" />
-                  </filter>
-                  <rect
-                    width="100%"
-                    height="100%"
-                    filter="url(#xuan-paper-fibers)"
-                  />
-                </svg>
-
-                {/* 舊物感折痕與歲月暗角 */}
-                <div
-                  className="absolute inset-0 w-full h-full"
-                  style={{
-                    backgroundImage: `
-        repeating-linear-gradient(
-          -12deg,
-          transparent 0px,
-          transparent 48px,
-          rgba(120, 92, 58, 0.04) 49px,
-          transparent 50px
-        ),
-        repeating-linear-gradient(
-          78deg,
-          transparent 0px,
-          transparent 95px,
-          rgba(95, 70, 42, 0.035) 96px,
-          transparent 97px
-        )
-      `,
-                    boxShadow:
-                      "inset 0 0 90px rgba(72, 52, 28, 0.45), inset 0 0 24px rgba(58, 40, 20, 0.3)",
-                  }}
-                />
-              </div>
-
               <SoundTogglePlayer src={musicUrl} />
 
               <VintageHero
@@ -441,7 +359,7 @@ const Text = ({ params }: { params: Promise<{ type: string }> }) => {
 
               <SocialCards cards={cards} />
 
-              <PolaroidMap
+              {/* <PolaroidMap
                 mapConfig={{
                   queryStyles: {
                     ...defaultTextStyles,
@@ -454,9 +372,9 @@ const Text = ({ params }: { params: Promise<{ type: string }> }) => {
                     fontSize: mapCaptionFontSize,
                   },
                 }}
-              />
+              /> */}
 
-              <VintageScheduleTimeLine
+              {/* <VintageScheduleTimeLine
                 timeLineConfig={{
                   mainTitleStyles: {
                     ...defaultTextStyles,
@@ -477,7 +395,7 @@ const Text = ({ params }: { params: Promise<{ type: string }> }) => {
                     fontSize: rsvpReplyByFontSize,
                   },
                 }}
-              />
+              /> */}
             </main>
           )}
         </AnimatePresence>

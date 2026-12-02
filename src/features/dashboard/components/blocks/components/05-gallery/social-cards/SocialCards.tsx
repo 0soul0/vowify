@@ -83,6 +83,7 @@ export default function SocialCards({ cards }: SocialCardsProps) {
 
   const totalCards = cards.length;
   const needsPagination = totalCards > MAX_VISIBLE;
+  const canSwitch = totalCards > 1;
   const [centerIndex, setCenterIndex] = useState(
     needsPagination ? HALF : totalCards >> 1,
   );
@@ -90,24 +91,24 @@ export default function SocialCards({ cards }: SocialCardsProps) {
   const getVisibleMap = useCallback(
     (center: number) => {
       const map = new Map<number, number>();
-      if (!needsPagination) {
-        cards.forEach((_, i) => map.set(i, i));
-        return map;
-      }
-      for (let slot = 0; slot < MAX_VISIBLE; slot++) {
+      const visibleCount = needsPagination ? MAX_VISIBLE : totalCards;
+      const centerSlot = needsPagination ? HALF : totalCards >> 1;
+
+      for (let slot = 0; slot < visibleCount; slot++) {
         map.set(
-          (((center + slot - HALF) % totalCards) + totalCards) % totalCards,
+          (((center + slot - centerSlot) % totalCards) + totalCards) %
+            totalCards,
           slot,
         );
       }
       return map;
     },
-    [totalCards, needsPagination, cards],
+    [totalCards, needsPagination],
   );
 
   const cycle = useCallback(
     (direction: "left" | "right") => {
-      if (isAnimating.current || !needsPagination) return;
+      if (isAnimating.current || !canSwitch) return;
       isAnimating.current = true;
       directionRef.current = direction;
       setCenterIndex((prev) =>
@@ -116,7 +117,22 @@ export default function SocialCards({ cards }: SocialCardsProps) {
           : (prev - 1 + totalCards) % totalCards,
       );
     },
-    [totalCards, needsPagination],
+    [totalCards, canSwitch],
+  );
+
+  const goTo = useCallback(
+    (targetIndex: number) => {
+      if (isAnimating.current || !canSwitch || targetIndex === centerIndex) {
+        return;
+      }
+      isAnimating.current = true;
+      const forwardDist = (targetIndex - centerIndex + totalCards) % totalCards;
+      const backwardDist =
+        (centerIndex - targetIndex + totalCards) % totalCards;
+      directionRef.current = forwardDist <= backwardDist ? "right" : "left";
+      setCenterIndex(targetIndex);
+    },
+    [canSwitch, centerIndex, totalCards],
   );
 
   useEffect(() => {
@@ -384,9 +400,10 @@ export default function SocialCards({ cards }: SocialCardsProps) {
         </div>
       </div>
 
-      {needsPagination && (
+      {canSwitch && (
         <div className="flex items-center justify-center gap-4 mt-4 md:mt-6 z-30">
           <button
+            type="button"
             className={`${ARROW_CLASSES} w-10 h-10 md:w-12 md:h-12`}
             onClick={() => cycle("left")}
             aria-label="Previous"
@@ -395,13 +412,21 @@ export default function SocialCards({ cards }: SocialCardsProps) {
           </button>
           <div className="flex items-center gap-2">
             {cards.map((_, i) => (
-              <span
+              <button
                 key={i}
-                className={`w-2 h-2 rounded-full transition-all duration-300 ${i === centerIndex ? "bg-black/70 dark:bg-white/80 scale-[1.3]" : "bg-black/15 dark:bg-white/15"}`}
+                type="button"
+                onClick={() => goTo(i)}
+                aria-label={`切換至第 ${i + 1} 張圖片`}
+                className={`w-2 h-2 rounded-full cursor-pointer transition-all duration-300 ${
+                  i === centerIndex
+                    ? "bg-black/70 dark:bg-white/80 scale-[1.3]"
+                    : "bg-black/15 dark:bg-white/15 hover:bg-black/35 dark:hover:bg-white/35"
+                }`}
               />
             ))}
           </div>
           <button
+            type="button"
             className={`${ARROW_CLASSES} w-10 h-10 md:w-12 md:h-12`}
             onClick={() => cycle("right")}
             aria-label="Next"

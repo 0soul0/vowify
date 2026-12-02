@@ -294,81 +294,8 @@ export default function VintageHero({
 
   return (
     <section
-      // style={{ fontFamily: "caoshuFont" }}
       className={`relative bg-transparent w-full min-h-screen mx-auto flex items-center justify-center overflow-hidden select-none`}
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 w-full h-full z-0 overflow-hidden"
-        style={{
-          backgroundColor: "#E8DEC8",
-          backgroundImage: `
-      radial-gradient(circle at 50% 45%, rgba(250, 244, 230, 0.55) 0%, rgba(218, 202, 174, 0.45) 60%, rgba(162, 138, 102, 0.65) 100%),
-      radial-gradient(circle at 12% 18%, rgba(145, 115, 76, 0.22) 0%, transparent 38%),
-      radial-gradient(circle at 88% 82%, rgba(130, 100, 62, 0.26) 0%, transparent 42%),
-      radial-gradient(circle at 82% 15%, rgba(155, 125, 84, 0.16) 0%, transparent 30%)
-    `,
-        }}
-      >
-        {/* 粗糙紙張顆粒紋理 */}
-        <svg
-          preserveAspectRatio="none"
-          className="absolute inset-0 w-full h-full opacity-[0.38] mix-blend-multiply"
-        >
-          <filter id="xuan-paper-grain">
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.85"
-              numOctaves="4"
-              stitchTiles="stitch"
-            />
-            <feColorMatrix type="saturate" values="0" />
-          </filter>
-          <rect width="100%" height="100%" filter="url(#xuan-paper-grain)" />
-        </svg>
-
-        {/* 宣紙長纖維紋理 */}
-        <svg
-          preserveAspectRatio="none"
-          className="absolute inset-0 w-full h-full opacity-[0.22] mix-blend-overlay"
-        >
-          <filter id="xuan-paper-fibers">
-            <feTurbulence
-              type="turbulence"
-              baseFrequency="0.03 0.18"
-              numOctaves="3"
-              seed="12"
-            />
-            <feColorMatrix type="saturate" values="0" />
-          </filter>
-          <rect width="100%" height="100%" filter="url(#xuan-paper-fibers)" />
-        </svg>
-
-        {/* 舊物感折痕與歲月暗角 */}
-        <div
-          className="absolute inset-0 w-full h-full"
-          style={{
-            backgroundImage: `
-        repeating-linear-gradient(
-          -12deg,
-          transparent 0px,
-          transparent 48px,
-          rgba(120, 92, 58, 0.04) 49px,
-          transparent 50px
-        ),
-        repeating-linear-gradient(
-          78deg,
-          transparent 0px,
-          transparent 95px,
-          rgba(95, 70, 42, 0.035) 96px,
-          transparent 97px
-        )
-      `,
-            boxShadow:
-              "inset 0 0 90px rgba(72, 52, 28, 0.45), inset 0 0 24px rgba(58, 40, 20, 0.3)",
-          }}
-        />
-      </div>
       {/* =========================================================
         1. 滿版背景層：3D 復古歲月感相框（motion.div 控制淡出）
        ========================================================= */}
@@ -378,225 +305,67 @@ export default function VintageHero({
           initial={{ opacity: 0 }}
           animate={{ opacity: isFrameFadingIn ? 1 : 0 }}
           transition={{ duration: 0.75, ease: "easeOut" }}
-          className={`absolute inset-0 z-0 flex items-center justify-center touch-pan-y pt-1 px-1 pb-5 ${
-            isFrameFadingIn ? "" : "pointer-events-none"
-          }`}
-          style={{ perspective: "1600px" }}
+          className={`absolute inset-0 z-0 flex items-center justify-center touch-pan-y pt-1 px-1 pb-5 pointer-events-none`}
+          // style={{ perspective: "1600px" }}
         >
           {/* 可任意 360 度 3D 旋轉的實心相框主體 */}
           <div
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onPointerCancel={handlePointerUp}
-            onDoubleClick={handleDoubleClick}
-            className={`relative w-full h-full mx-auto select-none ${
-              isDragging ? "cursor-grabbing" : "cursor-grab"
-            } ${!isDragging ? "transition-transform duration-300 ease-out" : ""}`}
+            className="relative w-full h-full mx-auto select-none"
             style={{
-              touchAction: "pan-y",
-              transform: matrix3dTransform,
-              transformStyle: "preserve-3d",
-              transformOrigin: "center center",
+              perspective: "900px",
             }}
           >
-            {/* 底部投射環境陰影 */}
             <div
-              className="pointer-events-none absolute inset-2 bg-black/35 blur-2xl"
+              className="relative w-full h-full"
               style={{
-                transform: `translateZ(-${FRAME_DEPTH + 18}px) translateY(22px)`,
-              }}
-            />
-
-            {/* 1. 左側木條 */}
-            <div
-              className="pointer-events-none absolute top-0 left-0 h-full origin-left"
-              style={{
-                width: `${FRAME_DEPTH}px`,
-                transform: "rotateY(90deg)",
-                background:
-                  "linear-gradient(180deg, #523920 0%, #382513 45%, #24160A 100%)",
-                boxShadow: "inset 0 0 8px rgba(0,0,0,0.65)",
-                borderTop: "1px solid #6E5032",
-                borderBottom: "1px solid #1C1006",
+                // 固定微側角，讓相框厚度直接看得到；若想看另一側可改成 rotateY(12deg) rotateX(6deg)
+                transform: "rotateY(-3deg) rotateX(2deg)",
+                transformStyle: "preserve-3d",
+                transformOrigin: "center center",
               }}
             >
-              <div
-                className="w-full h-full opacity-30"
-                style={{
-                  backgroundImage:
-                    "repeating-linear-gradient(90deg, transparent 0px, transparent 3px, rgba(0,0,0,0.35) 3px, rgba(0,0,0,0.35) 5px)",
-                }}
-              />
-            </div>
-
-            {/* 2. 右側木條 */}
-            <div
-              className="pointer-events-none absolute top-0 right-0 h-full origin-right"
-              style={{
-                width: `${FRAME_DEPTH}px`,
-                transform: "rotateY(-90deg)",
-                background:
-                  "linear-gradient(180deg, #47311B 0%, #2E1E0F 50%, #1D1107 100%)",
-                boxShadow: "inset 0 0 8px rgba(0,0,0,0.75)",
-                borderTop: "1px solid #63472B",
-                borderBottom: "1px solid #140B04",
-              }}
-            >
-              <div
-                className="w-full h-full opacity-30"
-                style={{
-                  backgroundImage:
-                    "repeating-linear-gradient(90deg, transparent 0px, transparent 3px, rgba(0,0,0,0.35) 3px, rgba(0,0,0,0.35) 5px)",
-                }}
-              />
-            </div>
-
-            {/* 3. 頂部木條 */}
-            <div
-              className="pointer-events-none absolute top-0 left-0 w-full origin-top"
-              style={{
-                height: `${FRAME_DEPTH}px`,
-                transform: "rotateX(-90deg)",
-                background:
-                  "linear-gradient(90deg, #5C4126 0%, #755535 50%, #4A331C 100%)",
-                boxShadow: "inset 0 2px 6px rgba(255,225,180,0.2)",
-              }}
-            />
-
-            {/* 4. 底部木條 */}
-            <div
-              className="pointer-events-none absolute bottom-0 left-0 w-full origin-bottom"
-              style={{
-                height: `${FRAME_DEPTH}px`,
-                transform: "rotateX(90deg)",
-                background:
-                  "linear-gradient(90deg, #24160A 0%, #362211 50%, #1A0F06 100%)",
-                boxShadow: "inset 0 -2px 8px rgba(0,0,0,0.8)",
-              }}
-            />
-
-            {/* 5. 相框背面背板 */}
-            <div
-              className="absolute inset-0 bg-[#291B0F] border border-[#47321F]"
-              style={{
-                transform: `translateZ(-${FRAME_DEPTH}px) rotateY(180deg)`,
-                backfaceVisibility: "hidden",
-                backgroundImage:
-                  "repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 8px)",
-              }}
-            >
-              <div className="absolute inset-6 sm:inset-10 border border-[#5A422E]/45 flex items-center justify-center">
-                <div className="w-1/3 h-3/5 bg-[#1F130A] border border-[#4A3523]/70 rounded-b-md shadow-inner" />
-              </div>
-            </div>
-
-            {/* 6. 相框正面 */}
-            <div
-              className="relative w-full h-full p-3 sm:p-5 lg:p-7"
-              style={{
-                transform: "translateZ(0px)",
-                backfaceVisibility: "hidden",
-                background:
-                  "linear-gradient(135deg, #6E5233 0%, #4A341E 35%, #332212 75%, #4F3822 100%)",
-                boxShadow: `
-                inset 0 2px 3px rgba(235, 205, 155, 0.35),
-                inset 0 -3px 6px rgba(15, 9, 4, 0.85),
-                inset 3px 0 5px rgba(215, 180, 130, 0.2),
-                inset -3px 0 6px rgba(15, 9, 4, 0.75)
-              `,
-                border: "1px solid #7C5E3C",
-              }}
-            >
-              {/* 歲月木紋與氧化斑駁紋理 */}
-              <div
-                className="pointer-events-none absolute inset-0 opacity-35 mix-blend-overlay"
-                style={{
-                  backgroundImage: `
-                  repeating-linear-gradient(
-                    45deg,
-                    rgba(0, 0, 0, 0.15) 0px,
-                    rgba(0, 0, 0, 0.15) 1px,
-                    transparent 1px,
-                    transparent 4px
-                  ),
-                  radial-gradient(circle at 15% 20%, rgba(255, 225, 170, 0.4) 0%, transparent 45%),
-                  radial-gradient(circle at 85% 80%, rgba(20, 12, 5, 0.6) 0%, transparent 50%)
-                `,
-                }}
-              />
-
-              {/* 四角復古黃銅護角 */}
-              <div className="pointer-events-none absolute top-1.5 left-1.5 w-5 h-5 sm:w-8 sm:h-8 border-t-2 border-l-2 border-[#B89456]/80 rounded-tl-[2px]" />
-              <div className="pointer-events-none absolute top-1.5 right-1.5 w-5 h-5 sm:w-8 sm:h-8 border-t-2 border-r-2 border-[#9E7B42]/80 rounded-tr-[2px]" />
-              <div className="pointer-events-none absolute bottom-1.5 left-1.5 w-5 h-5 sm:w-8 sm:h-8 border-b-2 border-l-2 border-[#9E7B42]/80 rounded-bl-[2px]" />
-              <div className="pointer-events-none absolute bottom-1.5 right-1.5 w-5 h-5 sm:w-8 sm:h-8 border-b-2 border-r-2 border-[#7D5E2E]/80 rounded-br-[2px]" />
-
-              {/* 內框金箔線條與泛黃卡紙 */}
-              <div
-                className="relative w-full h-full border border-[#C49E59]/55 p-2 sm:p-3.5 lg:p-4"
-                style={{
-                  background:
-                    "radial-gradient(circle at 50% 50%, #F4ECE0 0%, #E6D8C3 78%, #D4C2A6 100%)",
-                  boxShadow:
-                    "inset 0 0 18px rgba(92, 68, 42, 0.28), 0 1px 2px rgba(255, 240, 210, 0.25)",
-                }}
-              >
-                {/* 卡紙歲月水漬與泛黃邊緣 */}
+              {/* 側邊厚度層：往後方堆疊出木框側壁 */}
+              {[-12, -9, -6, -3].map((z) => (
                 <div
-                  className="pointer-events-none absolute inset-0 opacity-40"
+                  key={z}
+                  className="pointer-events-none absolute inset-0 rounded-[28px] border-2 border-[#4d2d18]/90 bg-[#3f2412]/40"
                   style={{
-                    backgroundImage: `
-                    radial-gradient(circle at 12% 10%, rgba(139, 105, 65, 0.28) 0%, transparent 25%),
-                    radial-gradient(circle at 90% 88%, rgba(120, 88, 50, 0.32) 0%, transparent 30%)
-                  `,
+                    transform: `translateZ(${z}px)`,
                   }}
                 />
+              ))}
 
-                {/* 卡紙內凹框口 */}
-                <div
-                  className="relative w-full h-full overflow-hidden bg-[#D8CBB8] border border-[#B8A488]"
-                  style={{
-                    boxShadow:
-                      "inset 3px 3px 9px rgba(45, 30, 15, 0.42), inset -1px -1px 3px rgba(255, 250, 240, 0.85)",
-                  }}
-                >
-                  {/* 老照片本體 */}
-                  <img
-                    src={photoUrl}
-                    alt="altText"
-                    draggable={false}
-                    className="w-full h-full object-cover object-center sepia-[0.34] contrast-[0.92] brightness-[0.92] saturate-[0.82]"
-                  />
+              {/* 正面主體：木頭相框 + 照片 + 凹槽內陰影 */}
+              <div
+                className="relative w-full h-full rounded-[28px] shadow-[0_18px_28px_rgba(0,0,0,0.25)]"
+                style={{
+                  transform: "translateZ(0px)",
+                }}
+              >
+                {/* 背景：木頭相框 */}
+                <img
+                  src="/images/photo-frame.png"
+                  alt="photo frame"
+                  draggable={false}
+                  className="w-full h-full rounded-[28px]"
+                />
 
-                  {/* 暗角 */}
-                  <div
-                    className="pointer-events-none absolute inset-0"
-                    style={{
-                      background:
-                        "radial-gradient(circle at 50% 50%, transparent 52%, rgba(56, 39, 22, 0.38) 100%)",
-                    }}
-                  />
-
-                  {/* 陳年玻璃反光 */}
-                  <div
-                    className="pointer-events-none absolute inset-0"
-                    style={{
-                      background: `
-                      linear-gradient(125deg, rgba(255, 250, 240, 0.26) 0%, rgba(255, 250, 240, 0.06) 36%, transparent 58%),
-                      linear-gradient(315deg, rgba(255, 245, 225, 0.1) 0%, transparent 40%)
-                    `,
-                    }}
-                  />
+                {/* 前景：照片 + 凹槽內陰影 */}
+                <div className="absolute inset-0 z-10 px-8 py-10.5">
+                  <div className="relative w-full h-full rounded-[20px] translate-y-0.5 overflow-hidden">
+                    <img
+                      src={photoUrl}
+                      alt="altText"
+                      draggable={false}
+                      className="w-full h-full object-cover object-center"
+                    />
+                    {/* 凹槽內陰影 */}
+                    <div className="pointer-events-none absolute inset-0 rounded-[20px] shadow-[inset_0_5px_12px_rgba(0,0,0,0.24),inset_0_0_6px_rgba(0,0,0,0.17)]" />
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-
-          {/* 底部操作提示 */}
-          <p className="pointer-events-none absolute bottom-15 sm:bottom-5 lg:bottom-15 inset-x-0 z-20 text-[11px] sm:text-xs tracking-[0.2em] text-white/85 text-center drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]">
-            任意拖曳 360° 旋轉 · 雙擊恢復角度
-          </p>
         </motion.div>
       )}
 
@@ -633,7 +402,7 @@ export default function VintageHero({
               '"Courier Prime", "Courier New", var(--font-serif-tc), Georgia, serif',
           }}
         >
-          <div className="w-full max-w-90 sm:max-w-110 flex items-center justify-center gap-2.5 sm:gap-3.5 ">
+          <div className="w-full max-w-90 sm:max-w-110 flex items-center justify-center gap-2.5 sm:gap-3.5 pt-12">
             <h1
               style={{
                 fontSize: `${displayCoupleTextbasePx}px`,
@@ -648,7 +417,7 @@ export default function VintageHero({
             style={{
               fontSize: `${invitationMessageTextSizebasePx}px`,
             }}
-            className="leading-[1.7] text-white/95 tracking-[0.06em] max-w-md text-center mx-auto"
+            className="leading-[1.7] text-white/95 tracking-[0.06em] max-w-md text-center mx-auto px-9"
           >
             {formattedMessageLines.map((line, idx) => (
               <span
