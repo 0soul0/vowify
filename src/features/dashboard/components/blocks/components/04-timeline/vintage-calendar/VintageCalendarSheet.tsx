@@ -1,22 +1,7 @@
 "use client";
 
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import { ScheduleEventItem } from "../timeline.types";
-
-const MONTH_ABBR = [
-  "Jan.",
-  "Feb.",
-  "Mar.",
-  "Apr.",
-  "May",
-  "Jun.",
-  "Jul.",
-  "Aug.",
-  "Sep.",
-  "Oct.",
-  "Nov.",
-  "Dec.",
-] as const;
 
 interface VintageCalendarSheetProps {
   targetDate: string;
@@ -54,35 +39,35 @@ export function VintageCalendarSheet({
     });
   }, [targetDate]);
 
-  const formatVintageDate = (input: string | Date) => {
-    const date =
-      typeof input === "string"
-        ? (() => {
-            const match = input
-              .trim()
-              .match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-            if (match) {
-              const [, y, m, d] = match.map(Number);
-              return new Date(y, m - 1, d);
-            }
-            return new Date(input);
-          })()
-        : new Date(input);
-
-    if (Number.isNaN(date.getTime())) {
-      return String(input);
-    }
-
-    const year = date.getFullYear();
-    const monthLabel = MONTH_ABBR[date.getMonth()];
-    // 若希望個位數補零（如 08）可改用 String(date.getDate()).padStart(2, "0")
-    const day = String(date.getDate());
-
-    return `${year}年 ${monthLabel} ${day}`;
-  };
-
   return (
     <div className="relative mx-auto w-full select-none transition-transform duration-300 md:-rotate-1 md:hover:rotate-0">
+      {/* 隱藏的 SVG 手繪墨水濾鏡：讓直挺的 CSS 框線產生手畫微抖與紙張暈墨感 */}
+      <svg className="pointer-events-none absolute h-0 w-0" aria-hidden="true">
+        <defs>
+          <filter
+            id="hand-drawn-ink"
+            x="-5%"
+            y="-5%"
+            width="110%"
+            height="110%"
+          >
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.045"
+              numOctaves="3"
+              result="noise"
+            />
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="noise"
+              scale="2.2"
+              xChannelSelector="R"
+              yChannelSelector="G"
+            />
+          </filter>
+        </defs>
+      </svg>
+
       {/* 日曆本體：使用 schedule-bg.png 作為線圈復古紙張背景 */}
       <div className="relative flex flex-col justify-between overflow-hidden px-5 pb-9 pt-12 sm:px-7 sm:pb-11 sm:pt-14">
         <img
@@ -101,8 +86,8 @@ export function VintageCalendarSheet({
           }}
         >
           {/* 日曆主標題列 + 右上角褪色紅墨水印記 */}
-          <div className="relative z-10 mb-3.5 flex items-center justify-between border-b-2 border-[#473626]/85 pb-2">
-            <h3 className="text-xl font-bold tracking-wider text-[#241a12] sm:text-2xl">
+          <div className="relative z-10 mb-3.5 flex items-center justify-between pb-2">
+            <h3 className="text-2xl font-bold tracking-wider text-[#241a12] sm:text-2xl">
               {targetDate}
             </h3>
             <svg
@@ -121,21 +106,72 @@ export function VintageCalendarSheet({
               <path d="M18 17 L48 34 M28 12 L42 6 L46 14" />
               <circle cx="44" cy="22" r="4" />
             </svg>
+
+            {/* 手繪雙線底線 */}
+            <svg
+              className="pointer-events-none absolute bottom-0 left-0 h-2.5 w-full text-[#473626]/85"
+              viewBox="0 0 400 10"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M 2 4 Q 110 2, 210 5 T 398 3"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              />
+              <path
+                d="M 6 8 Q 140 9, 260 6 T 394 8"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1"
+                strokeLinecap="round"
+                opacity="0.65"
+              />
+            </svg>
           </div>
 
-          {/* 復古格線日曆表格 */}
-          <div className="relative z-10 border border-[#69523b]/75 bg-[#ead7b7]/20 text-sm">
+          {/* 復古手繪格線日曆表格 */}
+          <div className="relative z-10 bg-[#ead7b7]/20 text-sm">
+            {/* 獨立的手繪線條層（套用 SVG 濾鏡，避免文字一起變模糊） */}
+            <div
+              aria-hidden="true"
+              style={{
+                filter: "url(#hand-drawn-ink)",
+                borderRadius: "50px 15px 150px 15px / 15px 140px 15px 170px",
+              }}
+              className="pointer-events-none absolute inset-0 z-20 border-[2px] border-[#523e2b]/85"
+            />
+
             {/* 欄位表頭 */}
-            <div className="grid grid-cols-6 border-b border-[#69523b]/65 bg-[#dcc39c]/35 text-center font-mono text-[11px] text-[#4a3827]">
-              <div className="border-r border-[#69523b]/55 py-2 font-semibold">
+            <div className="relative grid grid-cols-6 bg-[#dcc39c]/35 text-center font-mono text-[11px] text-[#4a3827]">
+              <div className="relative py-2 font-semibold">
                 NO.
+                <span
+                  aria-hidden="true"
+                  style={{ filter: "url(#hand-drawn-ink)" }}
+                  className="pointer-events-none absolute inset-y-0 right-0 w-[1.5px] bg-[#523e2b]/75"
+                />
               </div>
-              <div className="col-span-3 border-r border-[#69523b]/55 py-2 tracking-widest">
+              <div className="relative col-span-3 py-2 tracking-widest">
                 TIME / EVENT
+                <span
+                  aria-hidden="true"
+                  style={{ filter: "url(#hand-drawn-ink)" }}
+                  className="pointer-events-none absolute inset-y-0 right-0 w-[1.5px] bg-[#523e2b]/75"
+                />
               </div>
               <div className="col-span-2 py-2 font-semibold tracking-widest text-[#9e2f24]">
                 WEDDING DAY
               </div>
+
+              {/* 表頭手繪橫線 */}
+              <div
+                aria-hidden="true"
+                style={{ filter: "url(#hand-drawn-ink)" }}
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[#523e2b]/80"
+              />
             </div>
 
             {/* 可點擊的行程列 */}
@@ -146,62 +182,75 @@ export function VintageCalendarSheet({
                   key={item.id}
                   type="button"
                   onClick={() => onSelect(item.id)}
-                  className={`group grid w-full text-[20px] sm:text-[20px] font-bold grid-cols-6 border-b border-[#69523b]/55 text-left transition-colors last:border-b-0 focus:outline-none ${
-                    isActive
-                      ? "bg-[#9e2f24]/15 ring-1 ring-inset ring-[#9e2f24]/55"
-                      : "hover:bg-[#cfaE82]/35"
+                  className={`group relative grid w-full grid-cols-6 text-left text-[20px] font-bold transition-colors focus:outline-none sm:text-[20px] ${
+                    isActive ? "bg-[#9e2f24]/15" : "hover:bg-[#cfae82]/35"
                   }`}
                 >
-                  <div className="flex items-center justify-center border-r border-[#69523b]/55 py-3.5 font-mono font-semibold italic text-[#9e2f24] sm:py-4">
+                  {/* 選中時的手繪紅筆圈選外框 */}
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        filter: "url(#hand-drawn-ink)",
+                        borderRadius:
+                          "18px 240px 14px 210px / 210px 14px 240px 18px",
+                      }}
+                      className="pointer-events-none absolute inset-[2px] z-20 border-[2px] border-[#9e2f24]/75"
+                    />
+                  )}
+
+                  <div className="relative flex items-center justify-center py-3.5 font-mono font-semibold italic text-[#9e2f24] sm:py-4">
                     {index + 1}
+                    <span
+                      aria-hidden="true"
+                      style={{ filter: "url(#hand-drawn-ink)" }}
+                      className="pointer-events-none absolute inset-y-0 right-0 w-[1.5px] bg-[#523e2b]/65"
+                    />
                   </div>
 
-                  <div className="col-span-3 flex items-center gap-1.5 border-r border-[#69523b]/55 px-2 py-3.5 sm:py-4">
+                  <div className="relative col-span-3 flex items-center gap-1.5 px-2 py-3.5 sm:py-4">
                     <span className="font-mono font-bold text-[#38291b]">
                       {item.time}
                     </span>
                     <span className="font-bold text-[#1e150e]">
                       {item.title}
                     </span>
+                    <span
+                      aria-hidden="true"
+                      style={{ filter: "url(#hand-drawn-ink)" }}
+                      className="pointer-events-none absolute inset-y-0 right-0 w-[1.5px] bg-[#523e2b]/65"
+                    />
                   </div>
 
                   {calendarDays.map((day, idx) => (
                     <div
                       key={idx}
-                      className={`flex items-center justify-center border-r border-[#69523b]/55 py-3.5 font-mono last:border-r-0 sm:py-4 ${
+                      className={`text-1xl relative flex items-center justify-center py-3.5 font-mono sm:py-4 ${
                         isActive && idx === 1
                           ? "font-extrabold text-[#9e2f24] underline decoration-wavy"
                           : "text-[#473626]/85"
                       }`}
                     >
                       {day}
+                      {idx < calendarDays.length - 1 && (
+                        <span
+                          aria-hidden="true"
+                          style={{ filter: "url(#hand-drawn-ink)" }}
+                          className="pointer-events-none absolute inset-y-0 right-0 w-[1.5px] bg-[#523e2b]/65"
+                        />
+                      )}
                     </div>
                   ))}
+
+                  {/* 列與列之間的手繪橫線 */}
+                  <div
+                    aria-hidden="true"
+                    style={{ filter: "url(#hand-drawn-ink)" }}
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] bg-[#523e2b]/65"
+                  />
                 </button>
               );
             })}
-
-            {/* 底部提示列 */}
-            <div className="grid grid-cols-6 text-center font-mono text-xs text-[#594532]/80">
-              <div className="border-r border-[#69523b]/55 py-2.5 italic text-[#9e2f24]">
-                ✦
-              </div>
-              <div className="col-span-3 border-r border-[#69523b]/55 px-2.5 py-2.5 text-left text-[11px]">
-                點擊上方任一時段查看場地與提醒
-              </div>
-              <div className="col-span-2 py-2.5" />
-            </div>
-          </div>
-        </div>
-
-        {/* 右下角斑駁歲月感硃砂圓印章 */}
-        <div
-          aria-hidden="true"
-          className="vintage-ink-stamp pointer-events-none absolute bottom-1 right-2 z-20 flex h-14 w-14 -rotate-12 items-center justify-center rounded-full border-2 border-dashed border-[#9e2f24]/80 bg-[#9e2f24]/5 text-[#9e2f24]/85"
-        >
-          <div className="flex h-12 w-12 flex-col items-center justify-center rounded-full border border-[#9e2f24]/65 text-[10px] font-bold leading-tight tracking-tighter">
-            <span>百年</span>
-            <span>好合</span>
           </div>
         </div>
       </div>

@@ -5,7 +5,14 @@ import { TimeLeft, HeroProps } from "../hero.type";
 import { motion } from "framer-motion";
 import { useMobile } from "@/shared/context/MobileContext";
 import localFont from "next/font/local";
+import "../globals.css";
+import { caoshuFont } from "@/app/invite/[type]/page";
 type Quaternion = [number, number, number, number];
+
+interface FlipUnitProps {
+  value: string | number;
+  label: string;
+}
 
 const EMPTY_TIME_LEFT: TimeLeft = {
   days: 0,
@@ -141,44 +148,131 @@ function padTwo(n: number): string {
   return String(n).padStart(2, "0");
 }
 
+function FlipUnitCard({ value, label }: FlipUnitProps) {
+  const formattedValue = String(value).padStart(2, "0");
+  const [currentValue, setCurrentValue] = useState(formattedValue);
+  const [previousValue, setPreviousValue] = useState(formattedValue);
+  const [isFlipping, setIsFlipping] = useState(false);
+
+  useEffect(() => {
+    if (formattedValue !== currentValue) {
+      setPreviousValue(currentValue);
+      setCurrentValue(formattedValue);
+      setIsFlipping(true);
+
+      const timer = setTimeout(() => {
+        setIsFlipping(false);
+        setPreviousValue(formattedValue);
+      }, 500); // 需與 CSS 總動畫時間 (0.22s + 0.28s) 一致
+
+      return () => clearTimeout(timer);
+    }
+  }, [formattedValue, currentValue]);
+
+  const cardBgStyle = {
+    background:
+      "linear-gradient(180deg, #EFE5D5 0%, #E3D4BC 52%, #D4C1A3 100%)",
+  };
+
+  const topLeafStyle = {
+    background: "linear-gradient(180deg, #F6EEE1 0%, #E6D7C0 100%)",
+  };
+
+  const bottomLeafStyle = {
+    background: "linear-gradient(180deg, #DFCEB4 0%, #CEBA9B 100%)",
+  };
+
+  return (
+    <div
+      className="relative flex flex-col items-center rounded-sm border border-[#A8895E]/70 px-2 py-2 sm:py-2.5 text-center shadow-[inset_0_1px_2px_rgba(255,248,232,0.85),0_4px_12px_rgba(0,0,0,0.35)]"
+      style={cardBgStyle}
+    >
+      {/* 底部單位標籤 (DAYS / HRS / MIN / SEC) */}
+      <div className="order-2 relative z-30 mt-1.5 text-[16px] sm:text-[18px] tracking-[0.18em] text-[#6E5132] font-semibold">
+        {label}
+      </div>
+
+      {/* 3D 翻頁數字容器 */}
+      <div
+        className="order-1 relative w-full h-11 sm:h-12 font-bold tracking-[0.08em] text-[#2B1D14] tabular-nums select-none text-3xl rounded-xs shadow-[inset_0_1px_3px_rgba(43,29,20,0.2)]"
+        style={{ perspective: "750px", transformStyle: "preserve-3d" }}
+      >
+        {/* 1. 靜態上半部（顯示新數字） */}
+        <div
+          className="absolute inset-x-0 top-0 h-1/2 overflow-hidden rounded-t-xs border-b border-[#5C4428]/25"
+          style={topLeafStyle}
+        >
+          <span className="flex h-[200%] w-full items-center justify-center leading-none">
+            {currentValue}
+          </span>
+        </div>
+
+        {/* 2. 靜態下半部（翻頁中顯示舊數字，靜止時顯示新數字） */}
+        <div
+          className="absolute inset-x-0 bottom-0 h-1/2 overflow-hidden rounded-b-xs shadow-[inset_0_2px_4px_rgba(43,29,20,0.12)]"
+          style={bottomLeafStyle}
+        >
+          <span className="flex h-[200%] -translate-y-1/2 w-full items-center justify-center leading-none">
+            {isFlipping ? previousValue : currentValue}
+          </span>
+        </div>
+
+        {/* 3. 動態翻頁層（僅在數字變化時掛載） */}
+        {isFlipping && (
+          <React.Fragment key={currentValue}>
+            {/* 舊數字上半部向下折疊 */}
+            <div
+              className="flip-card-top absolute inset-x-0 top-0 z-10 h-1/2 overflow-hidden rounded-t-xs border-b border-[#5C4428]/30"
+              style={topLeafStyle}
+            >
+              <span className="flex h-[200%] w-full items-center justify-center leading-none">
+                {previousValue}
+              </span>
+            </div>
+
+            {/* 新數字下半部向下展開覆蓋 */}
+            <div
+              className="flip-card-bottom absolute inset-x-0 bottom-0 z-20 h-1/2 overflow-hidden rounded-b-xs shadow-[0_3px_6px_rgba(43,29,20,0.25)]"
+              style={bottomLeafStyle}
+            >
+              <span className="flex h-[200%] -translate-y-1/2 w-full items-center justify-center leading-none">
+                {currentValue}
+              </span>
+            </div>
+          </React.Fragment>
+        )}
+
+        {/* 4. 中央分割線與左右小軸承 */}
+        <div className="pointer-events-none absolute inset-x-0 top-1/2 z-30 -translate-y-1/2 flex items-center justify-between">
+          <span className="h-1.5 w-0.75 rounded-r-xs bg-[#6E5132]/80" />
+          <div className="h-px flex-1 bg-[#3D291A]/30 shadow-[0_1px_0_rgba(255,248,232,0.45)]" />
+          <span className="h-1.5 w-0.75 rounded-l-xs bg-[#6E5132]/80" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function VintageHero({
   heroConfig,
-  isPreview = false,
 }: HeroProps & { isPreview?: boolean }) {
   // 初始角度：後仰 10 度 (X = 10)，順時針傾斜 10 度 (Z = 10)
-  const INITIAL_QUATERNION = useMemo(() => eulerToQuaternion(5, 5, 0), []);
   const [isFrameFadingIn, setIsFrameFadingIn] = useState(false);
-  const [isDesktopSettled, setIsDesktopSettled] = useState(false);
-  const { isMobile } = useMobile();
-  const [orientation, setOrientation] =
-    useState<Quaternion>(INITIAL_QUATERNION);
-  const [isDragging, setIsDragging] = useState(false);
-
-  const lastPointerRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  const startPointerRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  const gestureAxisRef = useRef<"horizontal" | "vertical" | null>(null);
-  const currentQuatRef = useRef<Quaternion>(INITIAL_QUATERNION);
   const { targetDate, invitationMessageStyles, photoUrl, displayCoupleStyles } =
     heroConfig || {};
 
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(() =>
     targetDate != null ? calculateTimeLeft(targetDate) : EMPTY_TIME_LEFT,
   );
-  const isMobileLayout = isMobile || isPreview;
+
   useEffect(() => {
     // 1. 相框動畫淡出
     const frameTimer = setTimeout(() => {
       setIsFrameFadingIn(true);
     }, 600);
 
-    // 2. 電腦版文字從「中間靠上」移動到「右下角」
-    const moveTimer = setTimeout(() => {
-      setIsDesktopSettled(true);
-    }, 900);
-
     return () => {
       clearTimeout(frameTimer);
-      clearTimeout(moveTimer);
     };
   }, []);
 
@@ -195,73 +289,6 @@ export default function VintageHero({
 
     return () => window.clearInterval(interval);
   }, [targetDate]);
-
-  // 實體相框厚度 (px)
-  const FRAME_DEPTH = 26;
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    setIsDragging(true);
-    gestureAxisRef.current = null;
-    startPointerRef.current = { x: e.clientX, y: e.clientY };
-    lastPointerRef.current = { x: e.clientX, y: e.clientY };
-    currentQuatRef.current = orientation;
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDragging) return;
-
-    const totalDx = e.clientX - startPointerRef.current.x;
-    const totalDy = e.clientY - startPointerRef.current.y;
-
-    // 滑動超過 6px 後判定手勢意圖：垂直滑動交還頁面捲動，水平滑動才鎖定轉向
-    if (!gestureAxisRef.current) {
-      if (Math.abs(totalDx) < 6 && Math.abs(totalDy) < 6) return;
-
-      if (Math.abs(totalDy) > Math.abs(totalDx)) {
-        gestureAxisRef.current = "vertical";
-        setIsDragging(false);
-        return;
-      } else {
-        gestureAxisRef.current = "horizontal";
-        if (!e.currentTarget.hasPointerCapture?.(e.pointerId)) {
-          e.currentTarget.setPointerCapture?.(e.pointerId);
-        }
-        lastPointerRef.current = { x: e.clientX, y: e.clientY };
-      }
-    }
-
-    if (gestureAxisRef.current !== "horizontal") return;
-
-    const dx = e.clientX - lastPointerRef.current.x;
-    lastPointerRef.current = { x: e.clientX, y: e.clientY };
-    if (dx === 0) return;
-
-    const sensitivity = 0.008;
-    const deltaQuat = axisAngleToQuaternion(0, 1, 0, dx * sensitivity);
-
-    const nextQuat = multiplyQuaternion(deltaQuat, currentQuatRef.current);
-    currentQuatRef.current = nextQuat;
-    setOrientation(nextQuat);
-  };
-
-  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    gestureAxisRef.current = null;
-    if (!isDragging) return;
-    setIsDragging(false);
-    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    }
-  };
-
-  const handleDoubleClick = () => {
-    currentQuatRef.current = INITIAL_QUATERNION;
-    setOrientation(INITIAL_QUATERNION);
-  };
-
-  const matrix3dTransform = useMemo(
-    () => quaternionToMatrix3d(orientation),
-    [orientation],
-  );
 
   const countdownUnits = [
     { label: "DAYS", value: padTwo(timeLeft.days) },
@@ -293,26 +320,23 @@ export default function VintageHero({
   }, [invitationMessageStyles]);
 
   return (
-    <section
-      className={`relative bg-transparent w-full min-h-screen mx-auto flex items-center justify-center overflow-hidden select-none`}
-    >
-      {/* =========================================================
-        1. 滿版背景層：3D 復古歲月感相框（motion.div 控制淡出）
-       ========================================================= */}
-
+    <section className="relative bg-transparent w-full min-h-screen mx-auto flex flex-col-reverse md:block items-stretch justify-end md:justify-start overflow-x-clip md:overflow-hidden select-none">
       <img
-        src="../images/all-background.png"
+        src="../images/all-background-torn.png"
         alt=""
         aria-hidden="true"
         className="fixed inset-0 -z-10 h-full w-full drop-shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
       ></img>
 
+      {/* =========================================================
+        1. 滿版背景層：3D 復古歲月感相框（motion.div 控制淡出）
+       ========================================================= */}
       {photoUrl && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: isFrameFadingIn ? 1 : 0 }}
           transition={{ duration: 0.75, ease: "easeOut" }}
-          className={`absolute inset-0 z-0 flex items-center justify-center touch-pan-y pt-1 px-1 pb-15 pointer-events-none`}
+          className="relative md:absolute md:inset-0 z-0 w-full md:h-full flex items-center justify-center touch-pan-y pt-1 px-1 md:p-0 pointer-events-none"
           // style={{ perspective: "1600px" }}
         >
           {/* 可任意 360 度 3D 旋轉的實心相框主體 */}
@@ -379,28 +403,7 @@ export default function VintageHero({
       {/* =========================================================
         2. 前景資訊層
        ========================================================= */}
-      <motion.div
-        initial={{
-          x: 0,
-          y: 0,
-        }}
-        animate={
-          isMobileLayout
-            ? {
-                x: 0,
-                y: 0,
-              }
-            : {
-                // 隨螢幕寬高縮放，小螢幕自動縮小位移量，不會硬推 480px 出界
-                x: "clamp(120px, 28vw, 480px)",
-                y: "clamp(120px, 28vh, 480px)",
-              }
-        }
-        transition={{ duration: 2, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
-        className={`relative z-10 pointer-events-none min-h-screen w-full flex flex-col ${
-          isMobileLayout ? "justify-between" : "justify-start"
-        }`}
-      >
+      <div className="relative md:absolute md:inset-0 z-10 pointer-events-none w-full md:h-full flex flex-col justify-start">
         {/* 頂部區塊：新人姓名 + invitationMessage */}
         <div
           className="pointer-events-auto mx-auto flex flex-col items-center text-center select-text"
@@ -413,32 +416,33 @@ export default function VintageHero({
             <h1
               style={{
                 fontSize: `${displayCoupleTextbasePx}px`,
+                fontWeight: 700,
+                fontFamily: caoshuFont.style.fontFamily,
               }}
-              className={`${isPreview ? "text-black" : "text-white"}`}
+              className={`${caoshuFont.variable} text-black`}
             >
               {displayCoupleStyles?.text}
             </h1>
-            
           </div>
 
           <p
             style={{
               fontSize: `${invitationMessageTextSizebasePx}px`,
+              fontWeight: 500,
             }}
-            className="leading-[1.7] text-white/95 tracking-[0.06em] max-w-md text-center mx-auto px-9"
+            className=" text-white/95 max-w-md text-center mx-auto px-2"
           >
             {formattedMessageLines.map((line, idx) => (
               <span
                 key={idx}
-                className={`${isPreview ? "text-black" : "text-white"}`}
+                className={`${caoshuFont.variable} text-black`}
+                style={{ fontFamily: caoshuFont.style.fontFamily }}
               >
                 {line}
               </span>
             ))}
           </p>
-
         </div>
-
         {/* 底部倒數器 */}
         <div className="w-full flex flex-col items-center mb-10">
           <div className="pointer-events-auto w-full max-w-90 sm:max-w-100 flex flex-col items-center text-center select-text">
@@ -446,41 +450,18 @@ export default function VintageHero({
               <div className="w-full mt-2">
                 <div className="grid grid-cols-4 gap-2 sm:gap-2.5">
                   {countdownUnits.map((unit) => (
-                    <div
+                    <FlipUnitCard
                       key={unit.label}
-                      className="relative rounded-sm border border-[#A8895E]/70 px-1.5 py-2 sm:py-2.5 text-center shadow-[inset_0_1px_2px_rgba(255,248,232,0.85),0_4px_12px_rgba(0,0,0,0.35)]"
-                      style={{
-                        background:
-                          "linear-gradient(180deg, #EFE5D5 0%, #E3D4BC 52%, #D4C1A3 100%)",
-                      }}
-                    >
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-[1px] bg-[#8C6D46]/25"
-                      />
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute top-1 left-1 h-1 w-1 rounded-full bg-[#7A5B36]/45"
-                      />
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute top-1 right-1 h-1 w-1 rounded-full bg-[#7A5B36]/45"
-                      />
-
-                      <div className="relative text-base sm:text-xl font-bold tracking-[0.08em] text-[#2B1D14] tabular-nums leading-tight">
-                        {unit.value}
-                      </div>
-                      <div className="relative mt-0.5 text-[9px] sm:text-[10px] tracking-[0.18em] text-[#6E5132] font-semibold">
-                        {unit.label}
-                      </div>
-                    </div>
+                      value={unit.value}
+                      label={unit.label}
+                    />
                   ))}
                 </div>
               </div>
             )}
           </div>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

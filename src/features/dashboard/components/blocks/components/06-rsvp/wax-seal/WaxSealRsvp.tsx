@@ -5,6 +5,7 @@ import { WaxSeal } from "./WaxSeal";
 import { RSVP_STATUS, RsvpProps, RsvpStatus } from "../rsvp.types";
 import { StyledParagraph } from "../../../shared/StyledParagraph ";
 import { submitGuestSample, SubmitGuestSampleInput } from "@/actions/sample";
+import { caoshuFont } from "@/app/invite/[type]/page";
 
 export type DietaryPreference = "meat" | "veg";
 
@@ -108,7 +109,7 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
               <div className="w-full flex items-baseline justify-center gap-1.5 mb-5 sm:mb-7">
                 <label
                   htmlFor="rsvp-guest-name"
-                  className="text-xl sm:text-2xl md:text-[28px] leading-none select-none text-[#332A21]"
+                  className="text-[28px] leading-none select-none text-[#332A21] font-bold"
                 >
                   <p
                     style={{
@@ -127,7 +128,7 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
                     if (errorMsg) setErrorMsg(null);
                   }}
                   aria-label="Guest title and full name"
-                  className="bg-transparent border-b border-[#4A3D30] focus:border-[#6B2D33] focus:outline-none px-2 pb-1 sm:text-lg md:text-xl text-[#2A2119] placeholder:text-[#7E6D58]/70 placeholder:italic transition-colors"
+                  className="bg-transparent border-b border-[#4A3D30] focus:border-[#6B2D33] focus:outline-none px-2 pb-1 text-[22x] placeholder:text-[#7E6D58]/70 placeholder:italic transition-colors"
                 />
               </div>
 
@@ -151,7 +152,7 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
                     style={{
                       fontFamily: replyByTextStyle.fontFamily || "caoshuFont",
                     }}
-                    className={`transition-colors text-[20px] ${
+                    className={`transition-colors text-[28px]  ${
                       status === RSVP_STATUS.ACCEPT
                         ? "text-[#6B2D33] font-medium"
                         : "text-[#332A21] group-hover:text-[#6B2D33]"
@@ -175,7 +176,7 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
                     style={{
                       fontFamily: replyByTextStyle.fontFamily || "caoshuFont",
                     }}
-                    className={`transition-colors text-[20px] ${
+                    className={`transition-colors text-[28px]${
                       status === RSVP_STATUS.DECLINE
                         ? "text-[#6B2D33] font-medium"
                         : "text-[#332A21] group-hover:text-[#6B2D33]"
@@ -201,7 +202,7 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
                       style={{
                         fontFamily: replyByTextStyle.fontFamily || "caoshuFont",
                       }}
-                      className="text-[20px] text-[#3D3227]"
+                      className="text-[#3D3227] text-[24px]"
                     >
                       賓客人數
                     </span>
@@ -221,7 +222,7 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
                             replyByTextStyle.fontFamily || "caoshuFont",
                         }}
                         aria-live="polite"
-                        className="w-6 text-center text-[20px] font-medium tabular-nums"
+                        className="w-6 text-center font-medium tabular-nums text-[24px]"
                       >
                         {guestCount}
                       </span>
@@ -247,7 +248,7 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
                       style={{
                         fontFamily: replyByTextStyle.fontFamily || "caoshuFont",
                       }}
-                      className="text-[20px] text-[#3D3227]"
+                      className="text-[#3D3227] text-[24px]"
                     >
                       飲食偏好
                     </span>
@@ -267,7 +268,7 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
                             fontFamily:
                               replyByTextStyle.fontFamily || "caoshuFont",
                           }}
-                          className={`text-[19px] transition-colors ${
+                          className={`text-[24px] transition-colors ${
                             dietary === "meat"
                               ? "text-[#6B2D33] font-medium"
                               : "text-[#332A21] group-hover:text-[#6B2D33]"
@@ -320,9 +321,48 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
                   <button
                     type="submit"
                     disabled={isSubmitted}
-                    className="px-7 sm:px-8 py-2 bg-[#582328] hover:bg-[#43191D] text-[#F2E4C8] text-xs uppercase tracking-[0.22em] rounded-xs shadow-sm transition-all disabled:opacity-50 cursor-pointer"
+                    className="group relative inline-flex items-center justify-center px-8 sm:px-9 py-2.5 text-[#582328]  text-xs sm:text-sm tracking-[0.22em] transition-transform duration-150 hover:-rotate-1 active:scale-95 disabled:opacity-50 disabled:pointer-events-none cursor-pointer select-none"
                   >
-                    {isSubmitted ? "已回覆" : "送出回覆"}
+                    {/* 手繪底紙與不規則雙層墨線 SVG */}
+                    <svg
+                      viewBox="0 0 200 60"
+                      preserveAspectRatio="none"
+                      className="absolute inset-0 w-full h-full overflow-visible pointer-events-none"
+                      aria-hidden="true"
+                    >
+                      {/* 復古米紙底色 */}
+                      <path
+                        d="M6,9 C55,5 145,6 193,10 C197,25 196,42 192,51 C140,55 58,54 8,50 C4,38 4,21 6,9 Z"
+                        className="fill-[#F2E4C8] group-hover:fill-[#EAD6B0] transition-colors duration-200"
+                      />
+                      {/* 主手繪墨水外框（粗細微變、帶手抖弧度） */}
+                      <path
+                        d="M5,10 C52,4 148,5 194,9 C198,24 196,43 192,52 C142,56 54,55 7,51 C3,38 4,20 5,10 Z"
+                        fill="none"
+                        stroke="#582328"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      {/* 第二層隨手描繪的細輔助線 */}
+                      <path
+                        d="M9,7 C65,11 135,4 190,12 C194,27 193,40 189,49 C132,52 62,56 10,48 C6,35 7,22 9,7 Z"
+                        fill="none"
+                        stroke="#582328"
+                        strokeWidth="1"
+                        strokeLinecap="round"
+                        strokeDasharray="180 6 95 4"
+                        className="opacity-70"
+                      />
+                    </svg>
+
+                    {/* 按鈕文字 */}
+                    <span
+                      style={{ fontFamily: caoshuFont.style.fontFamily }}
+                      className="relative z-10 flex items-center gap-1.5 font-medium text-[22px]"
+                    >
+                      {isSubmitted ? "✓ 已回覆" : "送出回覆"}
+                    </span>
                   </button>
                 </div>
               )}

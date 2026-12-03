@@ -1,0 +1,79 @@
+@keyframes flipTopDown {
+  0% {
+    transform: rotateX(0deg);
+  }
+  100% {
+    transform: rotateX(-90deg);
+  }
+}
+
+@keyframes flipBottomDown {
+  0% {
+    transform: rotateX(90deg);
+  }
+  80% {
+    transform: rotateX(-4deg);
+  }
+  100% {
+    transform: rotateX(0deg);
+  }
+}
+
+@keyframes shadowTop {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes shadowBottom {
+  0% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.flip-card-top {
+  transform-origin: bottom center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  animation: flipTopDown 0.24s cubic-bezier(0.37, 0.01, 0.94, 0.35) forwards;
+}
+
+.flip-card-top::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(43, 29, 20, 0.08),
+    rgba(43, 29, 20, 0.55)
+  );
+  animation: shadowTop 0.24s ease-in forwards;
+  pointer-events: none;
+}
+
+.flip-card-bottom {
+  transform-origin: top center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateX(90deg);
+  animation: flipBottomDown 0.28s cubic-bezier(0.15, 0.45, 0.28, 1) 0.22s forwards;
+}
+
+.flip-card-bottom::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(43, 29, 20, 0),
+    rgba(43, 29, 20, 0.5)
+  );
+  animation: shadowBottom 0.28s ease-out 0.22s forwards;
+  pointer-events: none;
+}

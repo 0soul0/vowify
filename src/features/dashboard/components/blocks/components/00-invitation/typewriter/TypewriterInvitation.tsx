@@ -238,12 +238,10 @@ export default function TypewriterInvitation({
     if (
       React.isValidElement<{
         heroConfig?: HeroConfig;
-        isPreview: boolean;
       }>(child)
     ) {
       return React.cloneElement(child, {
-        heroConfig: typedHeroConfig,
-        isPreview: true,
+        heroConfig: typedHeroConfig
       });
     }
     return child;
@@ -257,7 +255,7 @@ export default function TypewriterInvitation({
     return sum + perLineVh;
   }, 0);
 
-  const activeY = `calc(22vh - ${totalLineVh.toFixed(2)}vh)`;
+  const activeY = `calc(20vh - ${totalLineVh.toFixed(2)}vh)`;
 
   return (
     <div className="relative w-full min-h-screen overflow-x-hidden overflow-y-auto text-[#2C221A] select-none font-serif flex items-center justify-center">
@@ -475,7 +473,7 @@ export default function TypewriterInvitation({
                   <div className="px-4 py-0.5 rounded-sm bg-gradient-to-b from-[#2A2118] to-[#140F0B] border border-[#C5A059] shadow-[0_2px_6px_rgba(0,0,0,0.8)] flex items-center gap-2">
                     <span className="w-1 h-1 rounded-full bg-[#D4AF37]" />
                     <span className="text-[10px] font-semibold tracking-[0.3em] uppercase text-[#EBD08A]">
-                      Underwood • 1926
+                      Underwood • 2025
                     </span>
                     <span className="w-1 h-1 rounded-full bg-[#D4AF37]" />
                   </div>

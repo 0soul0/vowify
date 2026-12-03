@@ -34,7 +34,7 @@ export function VintageMemo({
   title,
   text,
   children,
-  bgImage = "/vintage-notepad.jpg", // 替換為你儲存的正面筆記本圖片路徑
+  bgImage, // 替換為你儲存的正面筆記本圖片路徑
   style,
   className = "",
 }: VintageMemoProps) {
@@ -59,7 +59,7 @@ export function VintageMemo({
         <h3
           style={{
             margin: "0 0 clamp(8px, 2vw, 14px) 0",
-            fontSize: "clamp(1.05rem, 3.2vw, 1.35rem)",
+            fontSize: "32px",
             fontWeight: 700,
             letterSpacing: "0.05em",
             borderBottom: "1px dashed rgba(92, 68, 51, 0.35)",
@@ -77,7 +77,8 @@ export function VintageMemo({
           margin: 0,
           width: "100%",
           minWidth: 0,
-          fontSize: "clamp(0.9rem, 2.6vw, 1.05rem)",
+          fontSize: "22px",
+          fontWeight: 600, // 粗體（也可改為 "bold" 或 600）
           lineHeight: 1.75,
           letterSpacing: "0.03em",
           /* 確保寬度不足時自動折行，且不會被空白撐爆 */

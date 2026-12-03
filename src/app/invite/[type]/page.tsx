@@ -15,9 +15,11 @@ import { SoundTogglePlayer } from "@/features/dashboard/components/untils/SoundT
 import { getInvitationBySlugAction } from "@/actions/sample";
 import { StyledParagraph } from "@/features/dashboard/components/blocks/shared/StyledParagraph ";
 import { VintageMemo } from "../VintageMemo";
+import VintageGuestbook from "@/features/dashboard/components/blocks/components/08-forum/VintageGuestbook";
+import { useSearchParams } from "next/navigation";
 
-const caoshuFont = localFont({
-  src: "../../../../public/fonts/caoshu.ttf",
+export const caoshuFont = localFont({
+  src: "../../../../public/fonts/ChenYuluoyan.ttf",
   display: "swap",
   variable: "--font-caoshu",
 });
@@ -194,7 +196,7 @@ function buildInvitationView(
       record?.typewriter_config?.messageText ||
       record?.hero_config?.messageText ||
       "時光流轉，愛意如初。謹訂於良辰吉時敬備喜酌，誠摯邀請您蒞臨見證，與我們共度這段溫柔而珍貴的時刻。",
-    typewriterMessageFontSize: record?.typewriter_config?.messageFontSize || 20,
+    typewriterMessageFontSize: record?.typewriter_config?.messageFontSize || 25,
     heroPhotoUrl:
       record?.hero_config?.photoUrl ||
       "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&q=80&w=1200",
@@ -210,12 +212,12 @@ function buildInvitationView(
         : DEFAULT_SOCIAL_CARDS,
     mapAddressText:
       record?.map_config?.addressText || "242新北市新莊區昌平里中央路469號",
-    mapAddressFontSize: record?.map_config?.addressFontSize || 15,
+    mapAddressFontSize: record?.map_config?.addressFontSize || 20,
     mapCaptionText: record?.map_config?.captionText || "新莊典華 · S1樓",
-    mapCaptionFontSize: record?.map_config?.captionFontSize || 20,
+    mapCaptionFontSize: record?.map_config?.captionFontSize || 25,
     noteText:
       record?.map_config?.noteText ||
-      "搭乘機場捷運 - A4新莊副都心站2號出口，步行約5-7分鐘即可抵達<br>開車前來 - 停至典華B2停車場，再搭電梯至1F櫃台，如停車場已滿可停至周邊停車場(費用需自付)",
+      "🚉搭乘機場捷運 - A4新莊副都心站2號出口，步行約5-7分鐘即可抵達<br>🚗開車前來 - 停至典華B2停車場，再搭電梯至1F櫃台，如停車場已滿可停至周邊停車場(費用需自付)",
     noteFontSize: record?.map_config?.noteFontSize || 20,
     scheduleTitleText:
       record?.timeline_config?.mainTitleText || "新莊典華 · S1樓",
@@ -232,10 +234,15 @@ function buildInvitationView(
   };
 }
 
-const Text = ({ params }: { params: Promise<{ type: string }> }) => {
+const Text = ({
+  params,
+}: {
+  params: Promise<{ type: string; msg: string }>;
+}) => {
   const [isTypewriterDone, setIsTypewriterDone] = useState(false);
   const { type } = use(params);
   const inviteSlug = decodeURIComponent(type);
+  const msg = useSearchParams().get("msg") ?? "false"; // 取得 ?msg=false 的 "false" 或 null
 
   const [invitationView, setInvitationView] = useState<InvitationViewState>(
     () => buildInvitationView(null, inviteSlug),
@@ -383,20 +390,18 @@ const Text = ({ params }: { params: Promise<{ type: string }> }) => {
                     ...defaultTextStyles,
                     text: mapAddressText,
                     fontSize: mapAddressFontSize,
+                    color: "#000000",
                   },
                   captionStyles: {
                     ...defaultTextStyles,
                     text: mapCaptionText,
                     fontSize: mapCaptionFontSize,
+                    color: "#000000",
                   },
                 }}
               />
 
-              <VintageMemo
-                title="交通方式與備註"
-                text={noteText}
-                bgImage="/images/vintage-notepad.jpg"
-              />
+              <VintageMemo title="交通方式與備註" text={noteText} />
 
               <VintageScheduleTimeLine
                 timeLineConfig={{
@@ -420,6 +425,8 @@ const Text = ({ params }: { params: Promise<{ type: string }> }) => {
                   },
                 }}
               />
+
+              <VintageGuestbook isOpenMsg = {msg}/>
             </main>
           )}
         </AnimatePresence>

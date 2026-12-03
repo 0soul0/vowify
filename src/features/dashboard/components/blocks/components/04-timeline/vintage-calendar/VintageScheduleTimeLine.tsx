@@ -80,18 +80,21 @@ export function VintageScheduleTimeLine({
           {/* 1. 標題區 */}
           <header className="md:col-span-5 md:self-end">
             <p
-              style={{ fontSize: data.mainTitleStyles?.fontSize }}
+              style={{
+                fontSize: data.mainTitleStyles?.fontSize,
+                fontWeight: 700,
+              }}
               className="mt-1 text-4xl tracking-tight md:leading-tight"
             >
               {data.mainTitleStyles?.text}
             </p>
-            <p className="mt-1.5 text-2xl font-medium text-[#3b2d1f] sm:text-lg">
+            <p className="mt-1.5 text-3xl text-[#3b2d1f] sm:text-lg font-bold">
               {formatEventDateTime(data.targetDate)}
             </p>
           </header>
 
           {/* 2. 撕頁舊日曆模組 */}
-          <div className="my-1 md:col-span-7 md:row-span-2 md:my-0">
+          <div className="md:col-span-7 md:row-span-2 md:my-0">
             <VintageCalendarSheet
               targetDate={formatEventDateTime(data.targetDate)}
               items={data.items}
@@ -118,27 +121,15 @@ export function VintageScheduleTimeLine({
                         : "text-[#2b2118]/85 hover:bg-[#cbb38e]/35"
                     }`}
                   >
-                    <span className="font-mono text-2xl font-bold tracking-tight sm:text-3xl">
+                    <span className="font-mono text-[30px] font-bold tracking-tight sm:text-3xl">
                       {item.time}
                     </span>
-                    <span className="text-2xl font-bold tracking-wide sm:text-3xl">
+                    <span className="text-[30px] font-bold tracking-wide sm:text-3xl">
                       {item.title}
                     </span>
                   </button>
                 );
               })}
-            </div>
-
-            {/* 選中時段的動態提示卡片 */}
-            <div className="mt-4 rounded border border-dashed border-[#7d6447]/60 bg-[#f4e6cf]/60 px-3.5 py-2.5 text-[#4a3928] text-[18px] sm:text-[22px]">
-              <div className="flex items-center justify-between gap-2 font-bold text-[#a63429]">
-                <span className="font-bold">
-                  {activeItem.time} {activeItem.title}
-                </span>
-              </div>
-              <p className="mt-1 leading-relaxed text-[#594633]">
-                {activeItem.note}
-              </p>
             </div>
           </div>
         </div>
