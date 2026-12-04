@@ -1,5 +1,6 @@
 "use client";
 
+import { titleFont } from "@/app/invite/[type]/page";
 import React, { Fragment, ReactNode } from "react";
 
 export type TextStyles = {
@@ -66,8 +67,9 @@ export function StyledParagraph({
 
   const style: React.CSSProperties = {
     fontSize: fontSize ? `${fontSize}px` : undefined,
-    fontFamily: fontFamily || "caoshuFont",
+    // fontFamily: fontFamily || "caoshuFont",
     // fontStyle: (fontStyle as React.CSSProperties["fontStyle"]) || undefined,
+    fontFamily: titleFont.style.fontFamily,
     color: color || DEFAULT_STYLES.color,
     transform: `translate3d(${offsetX}px, ${offsetY}px, 0) rotate(${rotate}deg)`,
     transformOrigin: "left center",

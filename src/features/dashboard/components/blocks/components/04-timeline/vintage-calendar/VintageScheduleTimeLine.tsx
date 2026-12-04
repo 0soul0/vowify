@@ -36,7 +36,7 @@ function formatEventDateTime(isoString: string | undefined): string {
   const hour = get("hour");
   const minute = get("minute");
 
-  return `${year}.${month}.${day} (${weekday}) ${hour}:${minute}`;
+  return `${year}.${month}.${day} (${weekday})`;
 }
 
 export function VintageScheduleTimeLine({
@@ -78,7 +78,7 @@ export function VintageScheduleTimeLine({
         {/* RWD 雙斷點網格：手機單欄直排，桌機 12 欄左右分欄 */}
         <div className="relative z-10 grid grid-cols-1 items-center gap-6 md:grid-cols-12 md:gap-10">
           {/* 1. 標題區 */}
-          <header className="md:col-span-5 md:self-end">
+          {/* <header className="md:col-span-5 md:self-end">
             <p
               style={{
                 fontSize: data.mainTitleStyles?.fontSize,
@@ -91,11 +91,12 @@ export function VintageScheduleTimeLine({
             <p className="mt-1.5 text-3xl text-[#3b2d1f] sm:text-lg font-bold">
               {formatEventDateTime(data.targetDate)}
             </p>
-          </header>
+          </header> */}
 
           {/* 2. 撕頁舊日曆模組 */}
           <div className="md:col-span-7 md:row-span-2 md:my-0">
             <VintageCalendarSheet
+              title={data.mainTitleStyles?.text||""}
               targetDate={formatEventDateTime(data.targetDate)}
               items={data.items}
               activeId={activeItem.id}

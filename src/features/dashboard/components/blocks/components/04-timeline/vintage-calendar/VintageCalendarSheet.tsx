@@ -2,8 +2,10 @@
 
 import { useMemo } from "react";
 import { ScheduleEventItem } from "../timeline.types";
+import { titleFont } from "@/app/invite/[type]/page";
 
 interface VintageCalendarSheetProps {
+  title: string;
   targetDate: string;
   items: ScheduleEventItem[];
   activeId: string;
@@ -11,6 +13,7 @@ interface VintageCalendarSheetProps {
 }
 
 export function VintageCalendarSheet({
+  title,
   targetDate,
   items,
   activeId,
@@ -86,26 +89,25 @@ export function VintageCalendarSheet({
           }}
         >
           {/* 日曆主標題列 + 右上角褪色紅墨水印記 */}
-          <div className="relative z-10 mb-3.5 flex items-center justify-between pb-2">
-            <h3 className="text-2xl font-bold tracking-wider text-[#241a12] sm:text-2xl">
+          <div className="relative z-10 mb-3.5 items-center justify-between pb-2">
+            <h3
+              style={{
+                fontWeight: 700,
+                fontFamily: titleFont.style.fontFamily,
+              }}
+              className="text-[24px] font-bold tracking-wider text-[#241a12]"
+            >
+              {title}
+            </h3>
+            <h3
+              style={{
+                fontWeight: 700,
+                fontFamily: titleFont.style.fontFamily,
+              }}
+              className="text-[21px] font-bold tracking-wider text-[#241a12]"
+            >
               {targetDate}
             </h3>
-            <svg
-              className="h-9 w-12 text-[#9e2f24] opacity-75"
-              viewBox="0 0 64 44"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <path
-                d="M8 14 C22 8, 42 12, 54 24 C44 26, 26 22, 14 18 Z"
-                fill="rgba(158,47,36,0.12)"
-              />
-              <path d="M18 17 L48 34 M28 12 L42 6 L46 14" />
-              <circle cx="44" cy="22" r="4" />
-            </svg>
 
             {/* 手繪雙線底線 */}
             <svg

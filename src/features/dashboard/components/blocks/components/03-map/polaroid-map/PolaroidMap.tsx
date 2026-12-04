@@ -1,12 +1,18 @@
 import { section } from "framer-motion/client";
 import { StyledParagraph } from "../../../shared/StyledParagraph ";
 import { MapProps } from "../map.type";
+import { titleFont } from "@/app/invite/[type]/page";
 
-export default function PolaroidMap({ mapConfig }: MapProps) {
+export default function PolaroidMap({
+  is3d,
+  mapConfig,
+}: { is3d: string } & MapProps) {
   const { queryStyles, captionStyles, noteStyles } = mapConfig;
 
   const encodedQuery = encodeURIComponent(queryStyles.text);
   const externalMapUrl = `https://www.google.com/maps/search/?api=1&query=${encodedQuery}`;
+
+  const ismap3d = is3d == "true";
 
   return (
     <section className="relative bg-transparent w-full mx-auto flex items-center justify-center overflow-hidden select-none pt-4 px-1 pb-5">
@@ -19,12 +25,21 @@ export default function PolaroidMap({ mapConfig }: MapProps) {
       >
         <div className="relative mx-auto w-full h-88 sm:h-164 rotate-[-0.4deg] bg-transparent">
           {/* 拍立得相紙外框 */}
-          <img
-            src="/images/map.png"
-            alt=""
-            aria-hidden="true"
-            className="w-full h-full"
-          />
+          {ismap3d ? (
+            <img
+              src="/images/map_3D.png"
+              alt=""
+              aria-hidden="true"
+              className="w-full h-full p-3"
+            />
+          ) : (
+            <img
+              src="/images/map.png"
+              alt=""
+              aria-hidden="true"
+              className="w-full h-full p-3"
+            />
+          )}
 
           {/* 拍立得下方留白處的文字 */}
           <figcaption className="absolute bottom-[2.5%] left-[7%] right-[7%] h-[17%] z-40 flex items-center justify-between gap-2 px-1 font-serif select-none pointer-events-none">
@@ -38,8 +53,8 @@ export default function PolaroidMap({ mapConfig }: MapProps) {
       "
               />
 
-              <StyledParagraph styles={captionStyles} className="font-bold" />
-              <StyledParagraph styles={queryStyles} className="font-bold" />
+              <StyledParagraph styles={captionStyles} className="text-black" />
+              <StyledParagraph styles={queryStyles} className="text-black" />
             </div>
           </figcaption>
         </div>

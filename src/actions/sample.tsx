@@ -1,6 +1,5 @@
 "use server";
 
-
 import { InvitationData } from "@/app/invite/edit/InvitationClient";
 import { supabase } from "@/lib/supabase";
 import { revalidatePath } from "next/cache";
@@ -13,6 +12,7 @@ export interface SubmitGuestSampleInput {
   status: GuestStatus;
   guestCount?: number;
   dietary: string;
+  message: string;
 }
 
 export interface GuestSampleRecord {
@@ -34,6 +34,7 @@ export async function submitGuestSample(
   status: SubmitGuestSampleInput["status"],
   guestCount: SubmitGuestSampleInput["guestCount"] = 1,
   dietary: SubmitGuestSampleInput["dietary"],
+  message: SubmitGuestSampleInput["message"],
 ): Promise<SubmitGuestSampleResult> {
   const trimmedName = name.trim();
   if (!trimmedName) {
@@ -52,8 +53,9 @@ export async function submitGuestSample(
       status,
       guest_count: normalizedCount,
       dietary,
+      message,
     })
-    .select("id, name, status, guest_count, created_at")
+    .select("*")
     .single();
 
   if (error) {
@@ -74,7 +76,7 @@ export async function getGusetSample() {
       return { ok: false, error: error.message };
     }
 
-    return { ok: true, data: data, error:"" };
+    return { ok: true, data: data, error: "" };
   } catch (err) {
     return { ok: false, error: err };
   }
@@ -103,7 +105,7 @@ export async function getInvitationBySlugAction(slug?: string | null) {
 // 儲存或更新喜帖資料（包含 slug）
 export async function saveInvitationAction(
   slug: string,
-  payload: InvitationData
+  payload: InvitationData,
 ) {
   try {
     const cleanSlug = slug?.trim();
@@ -125,7 +127,7 @@ export async function saveInvitationAction(
           timeline_config: payload.timeline_config,
           rsvp_config: payload.rsvp_config,
         },
-        { onConflict: "slug" }
+        { onConflict: "slug" },
       )
       .select()
       .single();

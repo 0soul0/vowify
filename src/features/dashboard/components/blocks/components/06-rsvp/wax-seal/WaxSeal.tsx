@@ -1,5 +1,6 @@
 "use client";
 
+import { titleFont } from "@/app/invite/[type]/page";
 import React, { useMemo } from "react";
 
 interface WaxSealProps {
@@ -44,8 +45,8 @@ export function WaxSeal({ letter, className = "" }: WaxSealProps) {
       <span
         aria-hidden="true"
         style={{
-          fontFamily: "'Cormorant Garamond', 'Playfair Display', Georgia, serif",
-          fontStyle: "italic",
+          // fontFamily: "'Cormorant Garamond', 'Playfair Display', Georgia, serif",
+          fontFamily: titleFont.style.fontFamily,
           fontWeight: 600,
           fontSize: `${metrics.svgFontSize}px`,
           color: "#7D373E",

@@ -18,8 +18,21 @@ import { VintageMemo } from "../VintageMemo";
 import VintageGuestbook from "@/features/dashboard/components/blocks/components/08-forum/VintageGuestbook";
 import { useSearchParams } from "next/navigation";
 
+// export const caoshuFont = localFont({
+//   src: "../../../../public/fonts/AaJuHuaTi-2.ttf",
+//   display: "swap",
+//   variable: "--font-caoshu",
+// });
+
 export const caoshuFont = localFont({
-  src: "../../../../public/fonts/ChenYuluoyan.ttf",
+  src: "../../../../public/fonts/ToneOZ-Tsuipita-TC.ttf",
+  display: "swap",
+  variable: "--font-caoshu",
+});
+
+//秋茄字型(僅漢字)
+export const titleFont = localFont({
+  src: "../../../../public/fonts/ToneOZ-Tsuipita-TC.ttf",
   display: "swap",
   variable: "--font-caoshu",
 });
@@ -138,7 +151,7 @@ interface InvitationRecord {
     addressFontSize?: number;
     captionText?: string;
     captionFontSize?: number;
-    noteText?: string;
+    noteText?: string[];
     noteFontSize?: number;
   };
   timeline_config?: {
@@ -162,6 +175,7 @@ interface InvitationViewState {
   typewriterMessageFontSize: number;
   heroPhotoUrl: string;
   heroCoupleText: string;
+  heroCoupleEngText: string;
   heroCoupleFontSize: number;
   heroMessageText: string;
   heroMessageFontSize: number;
@@ -170,7 +184,7 @@ interface InvitationViewState {
   mapAddressFontSize: number;
   mapCaptionText: string;
   mapCaptionFontSize: number;
-  noteText: string;
+  noteText: string[];
   noteFontSize: number;
   scheduleTitleText: string;
   scheduleTitleFontSize: number;
@@ -201,6 +215,7 @@ function buildInvitationView(
       record?.hero_config?.photoUrl ||
       "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&q=80&w=1200",
     heroCoupleText: record?.hero_config?.coupleText || "劉宏翊 & 陳興",
+    heroCoupleEngText: "Bill & Amelie",
     heroCoupleFontSize: record?.hero_config?.coupleFontSize || 40,
     heroMessageText:
       record?.hero_config?.messageText ||
@@ -212,16 +227,17 @@ function buildInvitationView(
         : DEFAULT_SOCIAL_CARDS,
     mapAddressText:
       record?.map_config?.addressText || "242新北市新莊區昌平里中央路469號",
-    mapAddressFontSize: record?.map_config?.addressFontSize || 20,
+    mapAddressFontSize: record?.map_config?.addressFontSize || 18,
     mapCaptionText: record?.map_config?.captionText || "新莊典華 · S1樓",
-    mapCaptionFontSize: record?.map_config?.captionFontSize || 25,
-    noteText:
-      record?.map_config?.noteText ||
-      "🚉搭乘機場捷運 - A4新莊副都心站2號出口，步行約5-7分鐘即可抵達<br>🚗開車前來 - 停至典華B2停車場，再搭電梯至1F櫃台，如停車場已滿可停至周邊停車場(費用需自付)",
-    noteFontSize: record?.map_config?.noteFontSize || 20,
+    mapCaptionFontSize: record?.map_config?.captionFontSize || 20,
+    noteText: [
+      "搭乘機場捷運 - A4新莊副都心站2號出口，步行約5-7分鐘即可抵達",
+      "開車前來 - 停至典華B2停車場，再搭電梯至1F櫃台，如停車場已滿可停至周邊停車場(費用需自付)",
+    ],
+    noteFontSize: 16,
     scheduleTitleText:
       record?.timeline_config?.mainTitleText || "新莊典華 · S1樓",
-    scheduleTitleFontSize: record?.timeline_config?.mainTitleFontSize || 35,
+    scheduleTitleFontSize: record?.timeline_config?.mainTitleFontSize || 30,
     schedule:
       Array.isArray(record?.timeline_config?.items) &&
       record.timeline_config.items.length > 0
@@ -242,7 +258,8 @@ const Text = ({
   const [isTypewriterDone, setIsTypewriterDone] = useState(false);
   const { type } = use(params);
   const inviteSlug = decodeURIComponent(type);
-  const msg = useSearchParams().get("msg") ?? "false"; // 取得 ?msg=false 的 "false" 或 null
+  const msg = useSearchParams().get("msg") ?? "false";
+  const is3d = useSearchParams().get("is3d") ?? "false";
 
   const [invitationView, setInvitationView] = useState<InvitationViewState>(
     () => buildInvitationView(null, inviteSlug),
@@ -298,6 +315,7 @@ const Text = ({
     typewriterMessageFontSize,
     heroPhotoUrl,
     heroCoupleText,
+    heroCoupleEngText,
     heroCoupleFontSize,
     heroMessageText,
     heroMessageFontSize,
@@ -350,6 +368,7 @@ const Text = ({
                     text: heroMessageText,
                     fontSize: typewriterMessageFontSize,
                   },
+                  heroCoupleEngText: heroCoupleEngText,
                 }}
               >
                 <VintageHero />
@@ -358,12 +377,12 @@ const Text = ({
           )}
           {isTypewriterDone && (
             <main className="relative min-h-dvh w-full pb-10">
-              <img
+              {/* <img
                 src="../images/all-background-long.png"
                 alt=""
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover object-center drop-shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
-              />
+              /> */}
 
               <VintageHero
                 heroConfig={{
@@ -379,12 +398,14 @@ const Text = ({
                     text: heroMessageText,
                     fontSize: heroMessageFontSize,
                   },
+                  heroCoupleEngText: heroCoupleEngText,
                 }}
               />
 
               <SocialCards cards={cards} />
 
               <PolaroidMap
+                is3d={is3d}
                 mapConfig={{
                   queryStyles: {
                     ...defaultTextStyles,
@@ -426,7 +447,7 @@ const Text = ({
                 }}
               />
 
-              <VintageGuestbook isOpenMsg = {msg}/>
+              {/* <VintageGuestbook isOpenMsg={msg} /> */}
             </main>
           )}
         </AnimatePresence>

@@ -5,19 +5,26 @@ import { WaxSeal } from "./WaxSeal";
 import { RSVP_STATUS, RsvpProps, RsvpStatus } from "../rsvp.types";
 import { StyledParagraph } from "../../../shared/StyledParagraph ";
 import { submitGuestSample, SubmitGuestSampleInput } from "@/actions/sample";
-import { caoshuFont } from "@/app/invite/[type]/page";
+import { caoshuFont, titleFont } from "@/app/invite/[type]/page";
+import { createPortal } from "react-dom";
 
 export type DietaryPreference = "meat" | "veg";
+
+const MAX_MESSAGE_LENGTH = 200;
 
 export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
   const [guestName, setGuestName] = useState("");
   const [status, setStatus] = useState<RsvpStatus>(RSVP_STATUS.IDLE);
   const [guestCount, setGuestCount] = useState<number>(1);
   const [dietary, setDietary] = useState<DietaryPreference>("meat"); // 預設吃葷
+  const [message, setMessage] = useState(""); // 祝福留言板
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
   const { monogram, replyByTextStyle, maxGuests = 100 } = rsvpConfig;
+
+  const fontFamily = replyByTextStyle.fontFamily || "caoshuFont";
 
   const handleStatusSelect = (selected: RsvpStatus) => {
     setStatus(selected);
@@ -42,26 +49,32 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
       return;
     }
 
-    const payload: SubmitGuestSampleInput & { dietary?: DietaryPreference } = {
+    const payload: SubmitGuestSampleInput & {
+      dietary?: DietaryPreference;
+      message?: string;
+    } = {
       name: guestName.trim(),
       status: status === RSVP_STATUS.ACCEPT ? "1" : "0", // 1:接受 0:不接受
       guestCount: status === RSVP_STATUS.ACCEPT ? guestCount : 0,
       dietary: status === RSVP_STATUS.ACCEPT ? dietary : "meat",
+      message: message.trim(),
     };
 
     try {
-      setIsSubmitted(true);
+      setIsSubmitting(true);
       setErrorMsg(null);
 
-      // 注意：請確保 submitGuestSample 函式簽名已支援第四個參數 dietary
+      // 注意：請確保 submitGuestSample 函式簽名已支援第四個參數 dietary 與第五個參數 message
       const res = await submitGuestSample(
         payload.name,
         payload.status,
         payload.guestCount,
         payload.dietary,
+        payload.message,
       );
 
       if (res.ok) {
+        setIsSubmitted(true);
         setShowSuccessDialog(true);
       } else {
         setErrorMsg(res?.error || "");
@@ -71,7 +84,7 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
         err instanceof Error ? err.message : "發生錯誤，請再試一次。",
       );
     } finally {
-      setIsSubmitted(false);
+      setIsSubmitting(false);
     }
   };
 
@@ -106,18 +119,13 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
               />
 
               {/* 姓名輸入列 */}
-              <div className="w-full flex items-baseline justify-center gap-1.5 mb-5 sm:mb-7">
+              <div className="w-full flex items-baseline justify-center gap-2 mb-5 sm:mb-7">
                 <label
                   htmlFor="rsvp-guest-name"
-                  className="text-[28px] leading-none select-none text-[#332A21] font-bold"
+                  style={{ fontFamily: titleFont.style.fontFamily }}
+                  className="shrink-0 whitespace-nowrap text-[18px] leading-none select-none text-[#332A21] font-bold"
                 >
-                  <p
-                    style={{
-                      fontFamily: replyByTextStyle.fontFamily || "caoshuFont",
-                    }}
-                  >
-                    姓名
-                  </p>
+                  姓名
                 </label>
                 <input
                   id="rsvp-guest-name"
@@ -128,7 +136,7 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
                     if (errorMsg) setErrorMsg(null);
                   }}
                   aria-label="Guest title and full name"
-                  className="bg-transparent border-b border-[#4A3D30] focus:border-[#6B2D33] focus:outline-none px-2 pb-1 text-[22x] placeholder:text-[#7E6D58]/70 placeholder:italic transition-colors"
+                  className="min-w-0 flex-1 max-w-60 bg-transparent border-b border-[#4A3D30] focus:border-[#6B2D33] focus:outline-none px-2 pb-1 text-[22px] text-[#2E251D] placeholder:text-[#7E6D58]/70 placeholder:italic transition-colors"
                 />
               </div>
 
@@ -136,7 +144,7 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
               <div
                 role="radiogroup"
                 aria-label="Attendance response"
-                className="flex flex-col sm:flex-row items-start sm:items-center justify-center gap-3 sm:gap-7 w-fit mx-auto sm:text-[17px] md:text-[18px]"
+                className="flex flex-col sm:flex-row items-start sm:items-center justify-center gap-3 sm:gap-7 w-fit mx-auto"
               >
                 <button
                   type="button"
@@ -149,10 +157,8 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
                     {status === RSVP_STATUS.ACCEPT ? "✓" : "\u00A0"}
                   </span>
                   <span
-                    style={{
-                      fontFamily: replyByTextStyle.fontFamily || "caoshuFont",
-                    }}
-                    className={`transition-colors text-[28px]  ${
+                    style={{ fontFamily: titleFont.style.fontFamily }}
+                    className={`transition-colors text-[18px] ${
                       status === RSVP_STATUS.ACCEPT
                         ? "text-[#6B2D33] font-medium"
                         : "text-[#332A21] group-hover:text-[#6B2D33]"
@@ -173,10 +179,8 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
                     {status === RSVP_STATUS.DECLINE ? "✓" : "\u00A0"}
                   </span>
                   <span
-                    style={{
-                      fontFamily: replyByTextStyle.fontFamily || "caoshuFont",
-                    }}
-                    className={`transition-colors text-[28px]${
+                    style={{ fontFamily: titleFont.style.fontFamily }}
+                    className={`transition-colors text-[18px] ${
                       status === RSVP_STATUS.DECLINE
                         ? "text-[#6B2D33] font-medium"
                         : "text-[#332A21] group-hover:text-[#6B2D33]"
@@ -199,10 +203,8 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
                   {/* 賓客人數 */}
                   <div className="flex items-center justify-between w-full max-w-64 sm:max-w-70 mx-auto">
                     <span
-                      style={{
-                        fontFamily: replyByTextStyle.fontFamily || "caoshuFont",
-                      }}
-                      className="text-[#3D3227] text-[24px]"
+                      style={{ fontFamily: titleFont.style.fontFamily }}
+                      className="text-[#3D3227] text-[18px]"
                     >
                       賓客人數
                     </span>
@@ -217,12 +219,9 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
                         −
                       </button>
                       <span
-                        style={{
-                          fontFamily:
-                            replyByTextStyle.fontFamily || "caoshuFont",
-                        }}
+                        style={{ fontFamily: titleFont.style.fontFamily }}
                         aria-live="polite"
-                        className="w-6 text-center font-medium tabular-nums text-[24px]"
+                        className="w-6 text-center font-medium tabular-nums text-[18px]"
                       >
                         {guestCount}
                       </span>
@@ -245,10 +244,8 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
                     className="flex items-center justify-between w-full max-w-64 sm:max-w-70 mx-auto"
                   >
                     <span
-                      style={{
-                        fontFamily: replyByTextStyle.fontFamily || "caoshuFont",
-                      }}
-                      className="text-[#3D3227] text-[24px]"
+                      style={{ fontFamily: titleFont.style.fontFamily }}
+                      className="text-[#3D3227] text-[18px]"
                     >
                       飲食偏好
                     </span>
@@ -264,11 +261,8 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
                           {dietary === "meat" ? "✓" : "\u00A0"}
                         </span>
                         <span
-                          style={{
-                            fontFamily:
-                              replyByTextStyle.fontFamily || "caoshuFont",
-                          }}
-                          className={`text-[24px] transition-colors ${
+                          style={{ fontFamily: titleFont.style.fontFamily }}
+                          className={`text-[18px] transition-colors ${
                             dietary === "meat"
                               ? "text-[#6B2D33] font-medium"
                               : "text-[#332A21] group-hover:text-[#6B2D33]"
@@ -289,10 +283,7 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
                           {dietary === "veg" ? "✓" : "\u00A0"}
                         </span>
                         <span
-                          style={{
-                            fontFamily:
-                              replyByTextStyle.fontFamily || "caoshuFont",
-                          }}
+                          style={{ fontFamily: titleFont.style.fontFamily }}
                           className={`text-[19px] transition-colors ${
                             dietary === "veg"
                               ? "text-[#6B2D33] font-medium"
@@ -307,6 +298,47 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
                 </div>
               </div>
 
+              {/* 祝福留言板（選擇出席或婉拒後展開，或預設顯示皆可） */}
+              <div
+                className={`w-full grid transition-all duration-300 ease-in-out ${
+                  status !== RSVP_STATUS.IDLE
+                    ? "grid-rows-[1fr] opacity-100 mt-4 pt-3.5 sm:mt-5 sm:pt-4 border-t border-[#C7B28B]"
+                    : "grid-rows-[0fr] opacity-0 mt-0 pt-0 border-t-0 pointer-events-none"
+                }`}
+              >
+                <div className="overflow-hidden w-full max-w-64 sm:max-w-70 mx-auto">
+                  <div className="flex items-baseline justify-between mb-1.5">
+                    <label
+                      htmlFor="rsvp-guest-message"
+                      style={{ fontFamily: titleFont.style.fontFamily }}
+                      className="shrink-0 whitespace-nowrap text-[18px] leading-none select-none text-[#332A21] font-bold"
+                    >
+                      祝福留言
+                    </label>
+                    <span className="text-[11px] tabular-nums text-[#7E6D58]">
+                      {message.length}/{MAX_MESSAGE_LENGTH}
+                    </span>
+                  </div>
+
+                  <div className="relative">
+                    <textarea
+                      id="rsvp-guest-message"
+                      rows={3}
+                      maxLength={MAX_MESSAGE_LENGTH}
+                      value={message}
+                      onChange={(e) => setMessage(e.target.value)}
+                      placeholder="寫下給新人的祝福話語（選填）..."
+                      style={{
+                        fontFamily,
+                        backgroundImage:
+                          "repeating-linear-gradient(to bottom, transparent, transparent 31px, rgba(74, 61, 48, 0.35) 31px, rgba(74, 61, 48, 0.35) 32px)",
+                      }}
+                      className="w-full resize-none bg-transparent px-1.5 py-1 text-[18px] leading-8 text-[#2E251D] placeholder:text-[#7E6D58]/75 focus:outline-none focus:border-[#6B2D33] transition-colors select-text"
+                    />
+                  </div>
+                </div>
+              </div>
+
               {errorMsg && (
                 <p
                   role="alert"
@@ -316,12 +348,12 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
                 </p>
               )}
 
-              {status !== null && (
+              {status !== RSVP_STATUS.IDLE && (
                 <div className="mt-5 sm:mt-6 flex justify-center">
                   <button
                     type="submit"
-                    disabled={isSubmitted}
-                    className="group relative inline-flex items-center justify-center px-8 sm:px-9 py-2.5 text-[#582328]  text-xs sm:text-sm tracking-[0.22em] transition-transform duration-150 hover:-rotate-1 active:scale-95 disabled:opacity-50 disabled:pointer-events-none cursor-pointer select-none"
+                    disabled={isSubmitting || isSubmitted}
+                    className="group relative inline-flex items-center justify-center px-8 sm:px-9 py-2.5 text-[#582328] text-xs sm:text-sm tracking-[0.22em] transition-transform duration-150 hover:-rotate-1 active:scale-95 disabled:opacity-50 disabled:pointer-events-none cursor-pointer select-none"
                   >
                     {/* 手繪底紙與不規則雙層墨線 SVG */}
                     <svg
@@ -358,10 +390,14 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
 
                     {/* 按鈕文字 */}
                     <span
-                      style={{ fontFamily: caoshuFont.style.fontFamily }}
+                      style={{ fontFamily: titleFont.style.fontFamily }}
                       className="relative z-10 flex items-center gap-1.5 font-medium text-[22px]"
                     >
-                      {isSubmitted ? "✓ 已回覆" : "送出回覆"}
+                      {isSubmitting
+                        ? "傳送中..."
+                        : isSubmitted
+                          ? "✓ 已回覆"
+                          : "送出回覆"}
                     </span>
                   </button>
                 </div>
@@ -371,86 +407,99 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
         </div>
       </div>
 
-      {showSuccessDialog && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="rsvp-success-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-[3px]"
-        >
-          {/* 外層容器：控制 RWD 寬度與進場陰影 */}
-          <div className="relative w-full max-w-[92vw] sm:max-w-md md:max-w-lg text-center text-[#2E251D] font-serif">
-            <img
-              src="/images/letter-bg.png"
-              alt=""
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 z-0 h-full w-full object-fill drop-shadow-[0_20px_48px_rgba(0,0,0,0.65)]"
-            />
-
-            {/* 內容層 */}
-            <div className="relative z-10 px-8 py-9 sm:px-12 sm:py-11 md:px-14 md:py-12">
-              {/* 細線內框裝飾 */}
-              <div
+      {showSuccessDialog &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="fixed inset-0 z-50 w-screen h-full overflow-y-auto bg-black/65 backdrop-blur-[3px] flex items-center justify-center p-4">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="rsvp-success-title"
+              className="relative my-auto w-full max-w-[92vw] sm:max-w-md md:max-w-lg text-center text-[#2E251D] font-serif"
+            >
+              <img
+                src="/images/letter-bg.png"
+                alt=""
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-5 sm:inset-6 border border-[#8C7046]/45"
+                className="pointer-events-none absolute inset-0 z-0 h-full w-full object-fill drop-shadow-[0_20px_48px_rgba(0,0,0,0.65)]"
               />
 
-              {/* 火漆蠟封勾選章 */}
-              <div className="relative mx-auto mb-3.5 sm:mb-4 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center drop-shadow-[0_6px_14px_rgba(45,16,19,0.45)]">
-                <img
-                  src="/images/wax-seal.png"
-                  alt=""
+              {/* 內容層 */}
+              <div className="relative z-10 px-8 py-9 sm:px-12 sm:py-11 md:px-14 md:py-12">
+                {/* 細線內框裝飾 */}
+                <div
                   aria-hidden="true"
-                  className="pointer-events-none h-full w-full object-contain"
+                  className="pointer-events-none absolute inset-5 sm:inset-6 border border-[#8C7046]/45"
                 />
-                <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-lg sm:text-xl font-bold text-[#F2E4C8]/90">
-                  ✓
-                </span>
-              </div>
 
-              <h2
-                id="rsvp-success-title"
-                style={{ fontFamily: "caoshuFont" }}
-                className="text-2xl sm:text-[28px] md:text-3xl tracking-wider text-[#2E251D]"
-              >
-                回覆已送出
-              </h2>
+                {/* 火漆蠟封勾選章 */}
+                <div className="relative mx-auto mb-3.5 sm:mb-4 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center drop-shadow-[0_6px_14px_rgba(45,16,19,0.45)]">
+                  <img
+                    src="/images/wax-seal.png"
+                    alt=""
+                    aria-hidden="true"
+                    className="pointer-events-none h-full w-full object-contain"
+                  />
+                  <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-lg sm:text-xl font-bold text-[#F2E4C8]/90">
+                    ✓
+                  </span>
+                </div>
 
-              {/* 復古菱形分隔線 */}
-              <div
-                aria-hidden="true"
-                className="my-3 sm:my-3.5 flex items-center justify-center gap-2 text-[#8C7046]"
-              >
-                <span className="h-px w-10 sm:w-14 bg-[#8C7046]/60" />
-                <span className="text-[10px]">◆</span>
-                <span className="h-px w-10 sm:w-14 bg-[#8C7046]/60" />
-              </div>
-
-              <p
-                style={{ fontFamily: "caoshuFont" }}
-                className="mx-auto max-w-xs sm:max-w-sm text-base sm:text-lg md:text-xl leading-relaxed text-[#3D3227]"
-              >
-                {status === RSVP_STATUS.ACCEPT
-                  ? `感謝 ${guestName.trim()} 的出席回覆（共 ${guestCount} 位，${dietary === "veg" ? "素食" : "葷食"}），期待與您相聚！`
-                  : `感謝 ${guestName.trim()} 的回覆，我們心意已收到，期待未來再相見。`}
-              </p>
-
-              <div className="mt-6 sm:mt-7 flex justify-center">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowSuccessDialog(false);
-                    setIsSubmitted(true);
-                  }}
-                  className="w-full sm:w-auto min-w-36 px-8 py-2.5 bg-[#582328] hover:bg-[#43191D] active:scale-[0.99] text-[#F2E4C8] text-xs sm:text-sm tracking-[0.22em] rounded-xs border border-[#7A3238]/60 shadow-[0_4px_12px_rgba(45,16,19,0.35)] transition-all cursor-pointer"
+                <h2
+                  id="rsvp-success-title"
+                  style={{ fontFamily: titleFont.style.fontFamily }}
+                  className="text-2xl sm:text-[18px] md:text-3xl tracking-wider text-[#2E251D]"
                 >
-                  完成
-                </button>
+                  回覆已送出
+                </h2>
+
+                {/* 復古菱形分隔線 */}
+                <div
+                  aria-hidden="true"
+                  className="my-3 sm:my-3.5 flex items-center justify-center gap-2 text-[#8C7046]"
+                >
+                  <span className="h-px w-10 sm:w-14 bg-[#8C7046]/60" />
+                  <span className="text-[10px]">◆</span>
+                  <span className="h-px w-10 sm:w-14 bg-[#8C7046]/60" />
+                </div>
+
+                <p
+                  style={{ fontFamily: titleFont.style.fontFamily }}
+                  className="mx-auto max-w-xs sm:max-w-sm text-base sm:text-lg md:text-xl leading-relaxed text-[#3D3227]"
+                >
+                  {status === RSVP_STATUS.ACCEPT
+                    ? `感謝 ${guestName.trim()} 的出席回覆（共 ${guestCount} 位，${dietary === "veg" ? "素食" : "葷食"}），期待與您相聚！`
+                    : `感謝 ${guestName.trim()} 的回覆，我們心意已收到，期待未來再相見。`}
+                </p>
+
+                {/* 若有填寫留言，於彈窗內預覽顯示 */}
+                {message.trim() && (
+                  <blockquote
+                    style={{ fontFamily: titleFont.style.fontFamily }}
+                    className="mx-auto mt-3 max-w-xs sm:max-w-sm border-l-2 border-[#8C7046]/60 pl-3 text-left text-sm sm:text-base italic text-[#524334]"
+                  >
+                    「{message.trim()}」
+                  </blockquote>
+                )}
+
+                <div className="mt-6 sm:mt-7 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowSuccessDialog(false);
+                      setIsSubmitted(true);
+                    }}
+                    style={{ fontFamily: titleFont.style.fontFamily }}
+                    className="w-full sm:w-auto min-w-36 px-8 py-2.5 bg-[#582328] hover:bg-[#43191D] active:scale-[0.99] text-[#F2E4C8] text-xs sm:text-sm tracking-[0.22em] rounded-xs border border-[#7A3238]/60 shadow-[0_4px_12px_rgba(45,16,19,0.35)] transition-all cursor-pointer"
+                  >
+                    完成
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </section>
   );
 };

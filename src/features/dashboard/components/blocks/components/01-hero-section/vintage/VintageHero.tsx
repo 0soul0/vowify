@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { useMobile } from "@/shared/context/MobileContext";
 import localFont from "next/font/local";
 import "../globals.css";
-import { caoshuFont } from "@/app/invite/[type]/page";
+import { caoshuFont, titleFont } from "@/app/invite/[type]/page";
 type Quaternion = [number, number, number, number];
 
 interface FlipUnitProps {
@@ -258,8 +258,13 @@ export default function VintageHero({
 }: HeroProps & { isPreview?: boolean }) {
   // 初始角度：後仰 10 度 (X = 10)，順時針傾斜 10 度 (Z = 10)
   const [isFrameFadingIn, setIsFrameFadingIn] = useState(false);
-  const { targetDate, invitationMessageStyles, photoUrl, displayCoupleStyles } =
-    heroConfig || {};
+  const {
+    targetDate,
+    invitationMessageStyles,
+    photoUrl,
+    displayCoupleStyles,
+    heroCoupleEngText,
+  } = heroConfig || {};
 
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(() =>
     targetDate != null ? calculateTimeLeft(targetDate) : EMPTY_TIME_LEFT,
@@ -336,7 +341,7 @@ export default function VintageHero({
           initial={{ opacity: 0 }}
           animate={{ opacity: isFrameFadingIn ? 1 : 0 }}
           transition={{ duration: 0.75, ease: "easeOut" }}
-          className="relative md:absolute md:inset-0 z-0 w-full md:h-full flex items-center justify-center touch-pan-y pt-1 px-1 md:p-0 pointer-events-none"
+          className="relative md:absolute md:inset-0 z-0 w-full md:h-full flex items-center justify-center touch-pan-y px-6 pointer-events-none"
           // style={{ perspective: "1600px" }}
         >
           {/* 可任意 360 度 3D 旋轉的實心相框主體 */}
@@ -382,7 +387,7 @@ export default function VintageHero({
                 />
 
                 {/* 前景：照片 + 凹槽內陰影 */}
-                <div className="absolute inset-0 z-10 px-8 py-10.5">
+                <div className="absolute inset-0 z-10 px-7 py-7">
                   <div className="relative w-full h-full rounded-[20px] translate-y-0.5 overflow-hidden">
                     <img
                       src={photoUrl}
@@ -412,17 +417,27 @@ export default function VintageHero({
               '"Courier Prime", "Courier New", var(--font-serif-tc), Georgia, serif',
           }}
         >
-          <div className="w-full max-w-90 sm:max-w-110 flex items-center justify-center gap-2.5 sm:gap-3.5 pt-12">
+          <div className="w-full max-w-90 sm:max-w-110 flex flex-col items-center justify-center text-center gap-1.5 sm:gap-2 pt-12">
             <h1
               style={{
                 fontSize: `${displayCoupleTextbasePx}px`,
                 fontWeight: 700,
-                fontFamily: caoshuFont.style.fontFamily,
+                fontFamily: titleFont.style.fontFamily,
               }}
-              className={`${caoshuFont.variable} text-black`}
+              className={`${titleFont.variable} text-black leading-tight`}
             >
               {displayCoupleStyles?.text}
             </h1>
+            <p
+              style={{
+                fontSize: `22px`,
+                fontWeight: 700,
+                fontFamily: titleFont.style.fontFamily,
+              }}
+              className={`${titleFont.variable} text-black leading-tight`}
+            >
+              {heroCoupleEngText}
+            </p>
           </div>
 
           <p

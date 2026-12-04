@@ -16,7 +16,7 @@ export type HeroConfig = {
   invitationMessageStyles?: TextStyles;
   photoUrl?: string;
   targetDate?: string;
-
+  heroCoupleEngText?: string;
   // displayCoupleTextSize: number;
   // invitationMessageTextSize: number;
 };

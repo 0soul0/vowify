@@ -62,10 +62,12 @@ export default function TypewriterInvitation({
     width: 1200,
     height: 800,
   });
-  
-  const messageTextSize = heroConfig.invitationMessageStyles?.fontSize || 18;
-  // 精確對齊手機版文字排版寬度（18px 字級時每行剛好 16 字，維持 3 行對稱排版）
-  const charsPerLine = Math.max(8, Math.floor(290 / messageTextSize));
+
+  const messageTextSize = heroConfig.invitationMessageStyles?.fontSize || 25;
+
+  const charsPerLine = useMemo(() => {
+    return Math.max(6, Math.floor(windowSize.width / (messageTextSize * 1.05)));
+  }, [messageTextSize, windowSize.width]);
 
   const segments = useMemo(() => {
     if (!heroConfig.invitationMessageStyles) return [];
@@ -73,18 +75,17 @@ export default function TypewriterInvitation({
     return heroConfig.invitationMessageStyles.text.match(regex) ?? [];
   }, [heroConfig.invitationMessageStyles, charsPerLine]);
 
-  const INVITATION_TYPING_LINES: [string, string | number][] = [
+  const INVITATION_TYPING_LINES: [string, string, string | number][] = [
     [
       `${heroConfig.displayCoupleStyles.text} `,
+      `${heroConfig.heroCoupleEngText} `,
       heroConfig.displayCoupleStyles.fontSize.toString(),
     ],
-    ...segments.map(
-      (seg) =>
-        [seg, heroConfig.invitationMessageStyles?.fontSize.toString()] as [
-          string,
-          string | number,
-        ],
-    ),
+    ...segments.map((seg): [string, string, string | number] => [
+      seg,
+      "",
+      heroConfig.invitationMessageStyles?.fontSize?.toString() ?? "",
+    ]),
   ];
 
   const handleStart = () => {
@@ -93,7 +94,10 @@ export default function TypewriterInvitation({
       soundEngine.init();
       soundEngine.playKeystroke();
     }
-    setTypedLines([["", String(INVITATION_TYPING_LINES[0]?.[1] ?? 14)]]);
+    // 第 3 個元素（index 2）才是 fontSize
+    setTypedLines([
+      ["", "", String(INVITATION_TYPING_LINES[0]?.[2] ?? messageTextSize)],
+    ]);
     setStage(INVITATION_STATUS.START);
   };
 
@@ -107,45 +111,47 @@ export default function TypewriterInvitation({
   };
 
   useEffect(() => {
-    // 元件掛載時立即執行一次，取得初始寬高
     handleResize();
-
-    // 監聽視窗尺寸變化
     window.addEventListener("resize", handleResize);
-
-    // 元件卸載時移除監聽，避免記憶體洩漏
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // 打字時序控制
+  // 打字時序控制：依序打完 currentLine[0] 再打同一行的 currentLine[1]
   useEffect(() => {
     if (stage !== INVITATION_STATUS.START) return;
 
     let lineIdx = 0;
+    let partIdx: 0 | 1 = 0; // 0: 打第 1 個元素, 1: 打第 2 個元素
     let charIdx = 0;
     let releaseTimer: NodeJS.Timeout | null = null;
+    let finishTimer: NodeJS.Timeout | null = null;
 
     const typeNextChar = () => {
       if (lineIdx >= INVITATION_TYPING_LINES.length) {
         setActiveKey(null);
-        setTimeout(() => {
+        finishTimer = setTimeout(() => {
           if (!muted) soundEngine.playCarriageReturn();
           setStage(INVITATION_STATUS.TRANSITIONING);
         }, 500);
         return;
       }
 
-      const currentLine = INVITATION_TYPING_LINES[lineIdx];
+      const [text0, text1, rawFontSize] = INVITATION_TYPING_LINES[lineIdx];
+      const fontSizeStr = String(rawFontSize);
+      const activeText = partIdx === 0 ? text0 : text1;
 
-      if (charIdx < currentLine[0].length) {
-        const char = currentLine[0][charIdx];
+      if (charIdx < activeText.length) {
+        const char = activeText[charIdx];
         const delay = 90 + seededRandom() * 70;
 
         setActiveKey(resolveKeyForChar(char));
         if (releaseTimer) clearTimeout(releaseTimer);
-        releaseTimer = setTimeout(() => {
-          setActiveKey(null);
-        }, Math.min(85, delay * 0.65));
+        releaseTimer = setTimeout(
+          () => {
+            setActiveKey(null);
+          },
+          Math.min(85, delay * 0.65),
+        );
 
         setCarriageOffset((prev) => Math.max(prev - 2.4, -34));
 
@@ -153,41 +159,57 @@ export default function TypewriterInvitation({
           soundEngine.playKeystroke();
         }
 
+        const nextPart0 = partIdx === 0 ? text0.slice(0, charIdx + 1) : text0;
+        const nextPart1 = partIdx === 1 ? text1.slice(0, charIdx + 1) : "";
+
         setTypedLines((prev) => {
-          const updated = prev.map((item) => [...item]);
-          if (!updated[lineIdx]) {
-            updated[lineIdx] = ["", String(currentLine[1])];
-          }
-          updated[lineIdx][0] = currentLine[0].slice(0, charIdx + 1);
-          updated[lineIdx][1] = String(currentLine[1]);
+          const updated = prev.map((item): [string, string, string] => [
+            item?.[0] ?? "",
+            item?.[1] ?? "",
+            item?.[2] ?? fontSizeStr,
+          ]);
+          updated[lineIdx] = [nextPart0, nextPart1, fontSizeStr];
           return updated;
         });
 
         charIdx++;
         timerRef.current = setTimeout(typeNextChar, delay);
-      } else {
-        setActiveKey(null);
-        if (!muted) soundEngine.playCarriageReturn();
-        setCarriageOffset(0);
+        return;
+      }
 
-        lineIdx++;
+      // 若同一行還有第 2 段文字（text1），接著逐字打完
+      if (partIdx === 0 && text1.length > 0) {
+        partIdx = 1;
         charIdx = 0;
+        timerRef.current = setTimeout(typeNextChar, 80);
+        return;
+      }
 
-        if (lineIdx < INVITATION_TYPING_LINES.length) {
-          setTypedLines((prev) => {
-            const updated = prev.map((item) => [...item]);
-            if (!updated[lineIdx]) {
-              updated[lineIdx] = [
-                "",
-                String(INVITATION_TYPING_LINES[lineIdx][1]),
-              ];
-            }
-            return updated;
-          });
-          timerRef.current = setTimeout(typeNextChar, 520);
-        } else {
-          timerRef.current = setTimeout(typeNextChar, 240);
-        }
+      // 整行完成，換下一行
+      setActiveKey(null);
+      if (!muted) soundEngine.playCarriageReturn();
+      setCarriageOffset(0);
+
+      lineIdx++;
+      partIdx = 0;
+      charIdx = 0;
+
+      if (lineIdx < INVITATION_TYPING_LINES.length) {
+        const nextFontSizeStr = String(INVITATION_TYPING_LINES[lineIdx][2]);
+        setTypedLines((prev) => {
+          const updated = prev.map((item): [string, string, string] => [
+            item?.[0] ?? "",
+            item?.[1] ?? "",
+            item?.[2] ?? nextFontSizeStr,
+          ]);
+          if (!updated[lineIdx]) {
+            updated[lineIdx] = ["", "", nextFontSizeStr];
+          }
+          return updated;
+        });
+        timerRef.current = setTimeout(typeNextChar, 520);
+      } else {
+        timerRef.current = setTimeout(typeNextChar, 240);
       }
     };
 
@@ -196,6 +218,7 @@ export default function TypewriterInvitation({
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
       if (releaseTimer) clearTimeout(releaseTimer);
+      if (finishTimer) clearTimeout(finishTimer);
     };
   }, [stage, muted]);
 
@@ -204,6 +227,7 @@ export default function TypewriterInvitation({
 
     const [displayCoupleLine, ...messageLines] = typedLines;
     const displayCouple = displayCoupleLine?.[0] ?? "";
+    const heroCoupleEngText = displayCoupleLine?.[1] ?? "";
     const invitationMessage = messageLines
       .map((line) => line?.[0] ?? "")
       .join("\n");
@@ -220,6 +244,7 @@ export default function TypewriterInvitation({
         ...heroConfig.invitationMessageStyles,
         text: invitationMessage,
       },
+      heroCoupleEngText,
     };
   }, [stage, typedLines, heroConfig]);
 
@@ -241,14 +266,18 @@ export default function TypewriterInvitation({
       }>(child)
     ) {
       return React.cloneElement(child, {
-        heroConfig: typedHeroConfig
+        heroConfig: typedHeroConfig,
       });
     }
     return child;
   });
 
+  const paperWidthPx =
+    windowSize.height > 0 ? Math.round(windowSize.height * 0.7) : undefined;
+
+  // 第 3 個元素（index 2）才是 fontSize
   const totalLineVh = typedLines.reduce((sum, line) => {
-    const rawFontSize = Number(line?.[1]);
+    const rawFontSize = Number(line?.[2]);
     const fontSize =
       Number.isFinite(rawFontSize) && rawFontSize > 0 ? rawFontSize : 14;
     const perLineVh = fontSize * (3 / 14);
@@ -313,13 +342,13 @@ export default function TypewriterInvitation({
               stage === INVITATION_STATUS.COMPLETED ||
               stage === INVITATION_STATUS.TRANSITIONING
                 ? {
-                    height: "100vh",
+                    height: "100dvh",
                     width: "100vw",
                     y: 0,
                   }
                 : {
                     height: `${windowSize.height * 0.8}px`,
-                    width: `${windowSize.height * 0.7}px`,
+                    width: `${windowSize.height * 0.55}px`,
                     y: activeY,
                   }
             }
@@ -333,13 +362,16 @@ export default function TypewriterInvitation({
               backgroundSize: "auto, 300px 300px",
               backgroundBlendMode: "normal, multiply",
             }}
-            // className="fixed inset-0 h-dvh w-full overflow-hidden justify-center text-center min-h-screen"
-            className="relative flex flex-col items-center overflow-hidden transform-gpu
-             shadow-2xl justify-center text-center rounded-sm"
+            className="relative flex flex-col items-center overflow-hidden transform-gpu shadow-2xl justify-center text-center rounded-sm"
           >
-            {/* 信紙文字（排版與字體完全對齊 VintageWeddingFrame 古典信箋） */}
-            <div className="relative z-10 w-full h-dvh overflow-hidden flex flex-col justify-start items-center">
-              <div className="w-full flex flex-col items-center text-center origin-top ">
+            {/* 信紙文字（鎖定基準寬度，放大時維持原本排版與斷行） */}
+            <div className="relative z-10 w-full h-full overflow-hidden flex flex-col justify-start items-center">
+              <div
+                style={{
+                  maxWidth: paperWidthPx ? `${paperWidthPx}px` : undefined,
+                }}
+                className="w-full flex flex-col items-center text-center origin-top"
+              >
                 {enhancedChildren}
               </div>
             </div>
