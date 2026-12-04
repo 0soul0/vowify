@@ -813,7 +813,7 @@ export default function InvitationClient({
             <SocialCards cards={data.social_cards} />
 
             <PolaroidMap
-              is3d={false}
+              is3d={"false"}
               mapConfig={{
                 queryStyles: {
                   ...defaultTextStyles,
