@@ -34,6 +34,26 @@ const formatDietary = (dietary: string) => {
   return dietary || "-";
 };
 
+
+function NotFound() {
+  return (
+    <div className="min-h-[60vh] flex items-center justify-center p-6">
+      <div className="max-w-md w-full rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-sm space-y-4">
+        <p className="text-xs font-semibold uppercase tracking-widest text-blue-600">
+          404 Not Found
+        </p>
+        <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+          找不到此頁面
+        </h1>
+        <p className="text-sm text-gray-500 leading-relaxed">
+          你所尋找的賓客名單或頁面可能已被移除，或網址輸入有誤。
+        </p>
+      </div>
+    </div>
+  );
+}
+
+
 export default function GuestsPage() {
 
   const [guests, setGuests] = useState<GuestSample[]>([]);
@@ -106,7 +126,7 @@ export default function GuestsPage() {
   }, [guests]);
 
   const pwd = useSearchParams().get("pwd") ?? "";
-  if(pwd!="0307"){
+  if (pwd != "0307") {
     return NotFound()
   }
 
@@ -278,13 +298,12 @@ export default function GuestsPage() {
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap align-top">
                       <span
-                        className={`inline-flex items-center px-2.5 py-0.5 text-xs font-medium rounded-full ${
-                          isAccepted
-                            ? "bg-green-100 text-green-800"
-                            : isDeclined
-                              ? "bg-red-100 text-red-800"
-                              : "bg-blue-100 text-blue-800"
-                        }`}
+                        className={`inline-flex items-center px-2.5 py-0.5 text-xs font-medium rounded-full ${isAccepted
+                          ? "bg-green-100 text-green-800"
+                          : isDeclined
+                            ? "bg-red-100 text-red-800"
+                            : "bg-blue-100 text-blue-800"
+                          }`}
                       >
                         {statusLabel}
                       </span>
@@ -302,9 +321,8 @@ export default function GuestsPage() {
                       {cleanMessage ? (
                         <div>
                           <p
-                            className={`break-words whitespace-pre-line leading-relaxed ${
-                              !isExpanded && isLongMessage ? "line-clamp-2" : ""
-                            }`}
+                            className={`break-words whitespace-pre-line leading-relaxed ${!isExpanded && isLongMessage ? "line-clamp-2" : ""
+                              }`}
                           >
                             {cleanMessage}
                           </p>
@@ -331,25 +349,6 @@ export default function GuestsPage() {
             )}
           </tbody>
         </table>
-      </div>
-    </div>
-  );
-}
-
-
-function NotFound() {
-  return (
-    <div className="min-h-[60vh] flex items-center justify-center p-6">
-      <div className="max-w-md w-full rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-sm space-y-4">
-        <p className="text-xs font-semibold uppercase tracking-widest text-blue-600">
-          404 Not Found
-        </p>
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900">
-          找不到此頁面
-        </h1>
-        <p className="text-sm text-gray-500 leading-relaxed">
-          你所尋找的賓客名單或頁面可能已被移除，或網址輸入有誤。
-        </p>
       </div>
     </div>
   );
