@@ -1,9 +1,8 @@
 "use client";
 
 import { getGusetSample } from "@/actions/sample";
-import { Link } from "lucide-react";
-import { notFound, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import * as XLSX from "xlsx";
 
 type DietaryType = "meat" | "veg";
@@ -34,7 +33,6 @@ const formatDietary = (dietary: string) => {
   return dietary || "-";
 };
 
-
 function NotFound() {
   return (
     <div className="min-h-[60vh] flex items-center justify-center p-6">
@@ -53,8 +51,9 @@ function NotFound() {
   );
 }
 
-
-export default function GuestsPage() {
+function GuestsContent() {
+  const searchParams = useSearchParams();
+  const pwd = searchParams.get("pwd") ?? "";
 
   const [guests, setGuests] = useState<GuestSample[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -62,6 +61,11 @@ export default function GuestsPage() {
   const [expandedIds, setExpandedIds] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
+    if (pwd !== "0307") {
+      setLoading(false);
+      return;
+    }
+
     const fetchGuests = async () => {
       try {
         const res = await getGusetSample();
@@ -76,14 +80,14 @@ export default function GuestsPage() {
           setError(errMsg || "Failed to load guests");
         }
       } catch (err: any) {
-        setError(err.message);
+        setError(err?.message || "Failed to load guests");
       } finally {
         setLoading(false);
       }
     };
 
     fetchGuests();
-  }, []);
+  }, [pwd]);
 
   const toggleExpand = (id: number) => {
     setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -125,9 +129,26 @@ export default function GuestsPage() {
     );
   }, [guests]);
 
-  const pwd = useSearchParams().get("pwd") ?? "";
-  if (pwd != "0307") {
-    return NotFound()
+  if (pwd !== "0307") {
+    return <NotFound />;
+  }
+
+  if (loading) {
+    return (
+      <div className="p-8 max-w-6xl mx-auto text-gray-500">
+        載入賓客名單中...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="p-8 max-w-6xl mx-auto">
+        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">
+          錯誤：{error}
+        </div>
+      </div>
+    );
   }
 
   const handleExportExcel = () => {
@@ -159,24 +180,6 @@ export default function GuestsPage() {
 
     XLSX.writeFile(workbook, "99_vowify_guset_sample.xlsx");
   };
-
-  if (loading) {
-    return (
-      <div className="p-8 max-w-6xl mx-auto text-gray-500">
-        載入賓客名單中...
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="p-8 max-w-6xl mx-auto">
-        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">
-          錯誤：{error}
-        </div>
-      </div>
-    );
-  }
 
   const statCards = [
     {
@@ -299,10 +302,10 @@ export default function GuestsPage() {
                     <td className="px-4 py-3.5 whitespace-nowrap align-top">
                       <span
                         className={`inline-flex items-center px-2.5 py-0.5 text-xs font-medium rounded-full ${isAccepted
-                          ? "bg-green-100 text-green-800"
-                          : isDeclined
-                            ? "bg-red-100 text-red-800"
-                            : "bg-blue-100 text-blue-800"
+                            ? "bg-green-100 text-green-800"
+                            : isDeclined
+                              ? "bg-red-100 text-red-800"
+                              : "bg-blue-100 text-blue-800"
                           }`}
                       >
                         {statusLabel}
@@ -351,5 +354,19 @@ export default function GuestsPage() {
         </table>
       </div>
     </div>
+  );
+}
+
+export default function GuestsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="p-8 max-w-6xl mx-auto text-gray-500">
+          載入賓客名單中...
+        </div>
+      }
+    >
+      <GuestsContent />
+    </Suspense>
   );
 }
