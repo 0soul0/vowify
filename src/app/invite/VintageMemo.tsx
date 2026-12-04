@@ -41,7 +41,7 @@ export function VintageMemo({
 }: VintageMemoProps) {
   return (
     <section
-      className="px-5 "
+      className="pt-4 px-1 pb-5"
       style={{
         position: "relative",
         width: "100%",
