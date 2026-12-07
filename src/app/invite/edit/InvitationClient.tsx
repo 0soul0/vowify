@@ -14,17 +14,16 @@ import SocialCards from "@/features/dashboard/components/blocks/components/05-ga
 import { SoundTogglePlayer } from "@/features/dashboard/components/untils/SoundTogglePlayer";
 import { saveInvitationAction, uploadAssetAction } from "@/actions/sample";
 
-
 const supabaseClient = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
 );
 
 export interface TimelineItem {
   id: string;
   time: string;
   title: string;
-  note: string;
+  icon: string;
 }
 
 export interface SocialCardItem {
@@ -124,19 +123,19 @@ export const INITIAL_DATA: InvitationData = {
         id: "1",
         time: "15:00",
         title: "證婚",
-        note: "14:40 開放迎賓入座，備有冰涼花果茶",
+        icon: "",
       },
       {
         id: "2",
         time: "16:30",
         title: "雞尾酒",
-        note: "自由交流、拍立得紀念留影與精緻茶點",
+        icon: "",
       },
       {
         id: "3",
         time: "19:00",
         title: "晚宴",
-        note: "18:45 開放入席，敬備佳餚與現場爵士演奏",
+        icon: "",
       },
     ],
   },
@@ -149,7 +148,7 @@ export const INITIAL_DATA: InvitationData = {
 
 function mergeInvitationData(
   raw?: Partial<InvitationData> | null,
-  fallbackSlug?: string
+  fallbackSlug?: string,
 ): InvitationData {
   if (!raw) {
     return { ...INITIAL_DATA, slug: fallbackSlug ?? "" };
@@ -200,10 +199,10 @@ export default function InvitationClient({
   const router = useRouter();
   const [isTypewriterDone, setIsTypewriterDone] = useState(true);
   const [data, setData] = useState<InvitationData>(() =>
-    mergeInvitationData(initialData, initialSlug)
+    mergeInvitationData(initialData, initialSlug),
   );
   const [slugInput, setSlugInput] = useState<string>(
-    initialData?.slug || initialSlug || ""
+    initialData?.slug || initialSlug || "",
   );
   const [isEditorOpen, setIsEditorOpen] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -240,7 +239,7 @@ export default function InvitationClient({
   const handlePhotoUpload = async (
     e: React.ChangeEvent<HTMLInputElement>,
     target: "hero" | "card",
-    cardIndex?: number
+    cardIndex?: number,
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -266,7 +265,10 @@ export default function InvitationClient({
       } else if (target === "card" && typeof cardIndex === "number") {
         setData((prev) => {
           const nextCards = [...prev.social_cards];
-          nextCards[cardIndex] = { ...nextCards[cardIndex], imgUrl: result.url! };
+          nextCards[cardIndex] = {
+            ...nextCards[cardIndex],
+            imgUrl: result.url!,
+          };
           return { ...prev, social_cards: nextCards };
         });
       }
@@ -363,7 +365,7 @@ export default function InvitationClient({
   const updateTimelineItem = (
     index: number,
     field: keyof TimelineItem,
-    value: string
+    value: string,
   ) => {
     setData((prev) => {
       const nextItems = [...prev.timeline_config.items];
@@ -373,24 +375,6 @@ export default function InvitationClient({
         timeline_config: { ...prev.timeline_config, items: nextItems },
       };
     });
-  };
-
-  const addTimelineItem = () => {
-    setData((prev) => ({
-      ...prev,
-      timeline_config: {
-        ...prev.timeline_config,
-        items: [
-          ...prev.timeline_config.items,
-          {
-            id: Date.now().toString(),
-            time: "20:00",
-            title: "新行程",
-            note: "請輸入行程備註",
-          },
-        ],
-      },
-    }));
   };
 
   const removeTimelineItem = (index: number) => {
@@ -441,7 +425,9 @@ export default function InvitationClient({
 
           <div className="space-y-6 pb-20">
             <section className="space-y-3 rounded-lg bg-white p-4 shadow-sm border">
-              <h3 className="font-semibold text-amber-900">0. 喜帖 Slug 設定</h3>
+              <h3 className="font-semibold text-amber-900">
+                0. 喜帖 Slug 設定
+              </h3>
               <div>
                 <label className="block text-xs text-stone-500">
                   Slug（按「儲存至 Supabase」時一併儲存）
@@ -457,7 +443,9 @@ export default function InvitationClient({
             </section>
 
             <section className="space-y-3 rounded-lg bg-white p-4 shadow-sm border">
-              <h3 className="font-semibold text-amber-900">1. 主視覺與婚禮時間</h3>
+              <h3 className="font-semibold text-amber-900">
+                1. 主視覺與婚禮時間
+              </h3>
               <div>
                 <label className="block text-xs text-stone-500">新人姓名</label>
                 <input
@@ -476,7 +464,9 @@ export default function InvitationClient({
                 />
               </div>
               <div>
-                <label className="block text-xs text-stone-500">婚禮日期時間</label>
+                <label className="block text-xs text-stone-500">
+                  婚禮日期時間
+                </label>
                 <input
                   type="datetime-local"
                   value={data.wedding_date.slice(0, 16)}
@@ -490,7 +480,9 @@ export default function InvitationClient({
                 />
               </div>
               <div>
-                <label className="block text-xs text-stone-500">主視覺婚紗照</label>
+                <label className="block text-xs text-stone-500">
+                  主視覺婚紗照
+                </label>
                 <input
                   type="file"
                   accept="image/*"
@@ -499,7 +491,9 @@ export default function InvitationClient({
                   className="mt-1 block w-full text-xs"
                 />
                 {uploadingTarget === "hero" && (
-                  <p className="mt-1 text-xs text-amber-700">主視覺圖片上傳中...</p>
+                  <p className="mt-1 text-xs text-amber-700">
+                    主視覺圖片上傳中...
+                  </p>
                 )}
               </div>
               <div>
@@ -522,7 +516,9 @@ export default function InvitationClient({
             </section>
 
             <section className="space-y-3 rounded-lg bg-white p-4 shadow-sm border">
-              <h3 className="font-semibold text-amber-900">2. 背景音樂 (MP3)</h3>
+              <h3 className="font-semibold text-amber-900">
+                2. 背景音樂 (MP3)
+              </h3>
               <div>
                 <label className="block text-xs text-stone-500">
                   選擇 MP3 檔案上傳
@@ -550,7 +546,9 @@ export default function InvitationClient({
 
             <section className="space-y-3 rounded-lg bg-white p-4 shadow-sm border">
               <div className="flex items-center justify-between">
-                <h3 className="font-semibold text-amber-900">3. SocialCards 相片</h3>
+                <h3 className="font-semibold text-amber-900">
+                  3. SocialCards 相片
+                </h3>
                 <button
                   type="button"
                   onClick={addSocialCard}
@@ -651,13 +649,6 @@ export default function InvitationClient({
             <section className="space-y-3 rounded-lg bg-white p-4 shadow-sm border">
               <div className="flex items-center justify-between">
                 <h3 className="font-semibold text-amber-900">5. 流程時間軸</h3>
-                <button
-                  type="button"
-                  onClick={addTimelineItem}
-                  className="rounded bg-stone-200 px-2 py-1 text-xs hover:bg-stone-300"
-                >
-                  + 新增行程
-                </button>
               </div>
               {data.timeline_config.items.map((item, idx) => (
                 <div
@@ -689,14 +680,6 @@ export default function InvitationClient({
                       刪除
                     </button>
                   </div>
-                  <input
-                    type="text"
-                    value={item.note}
-                    onChange={(e) =>
-                      updateTimelineItem(idx, "note", e.target.value)
-                    }
-                    className="w-full rounded border bg-white p-1.5 text-xs"
-                  />
                 </div>
               ))}
             </section>
@@ -704,7 +687,9 @@ export default function InvitationClient({
             <section className="space-y-3 rounded-lg bg-white p-4 shadow-sm border">
               <h3 className="font-semibold text-amber-900">6. RSVP 設定</h3>
               <div>
-                <label className="block text-xs text-stone-500">火漆印章縮寫</label>
+                <label className="block text-xs text-stone-500">
+                  火漆印章縮寫
+                </label>
                 <input
                   type="text"
                   maxLength={5}
@@ -722,7 +707,9 @@ export default function InvitationClient({
                 />
               </div>
               <div>
-                <label className="block text-xs text-stone-500">回覆截止提示</label>
+                <label className="block text-xs text-stone-500">
+                  回覆截止提示
+                </label>
                 <input
                   type="text"
                   value={data.rsvp_config.replyByText}
@@ -768,6 +755,7 @@ export default function InvitationClient({
               className="fixed inset-0 z-50 h-dvh w-full overflow-hidden min-h-screen"
             >
               <TypewriterInvitation
+                onTriggerPlay={() => {}}
                 key="typewriter"
                 invitationConfig={{
                   onComplete: () => setIsTypewriterDone(true),
