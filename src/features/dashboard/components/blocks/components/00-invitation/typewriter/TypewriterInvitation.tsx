@@ -47,10 +47,13 @@ type windowSize = {
 };
 
 export default function TypewriterInvitation({
+  onTriggerPlay,
   invitationConfig,
   heroConfig,
   children,
-}: InvitationPros & { children?: React.ReactNode }) {
+}: InvitationPros & { children?: React.ReactNode } & {
+  onTriggerPlay: () => void;
+}) {
   const { onComplete } = invitationConfig;
   const [stage, setStage] = useState<InvaitationStage>(INVITATION_STATUS.IDLE);
   const [muted, setMuted] = useState(false);
@@ -66,7 +69,7 @@ export default function TypewriterInvitation({
   const messageTextSize = heroConfig.invitationMessageStyles?.fontSize || 25;
 
   const charsPerLine = useMemo(() => {
-    return 10
+    return 10;
     // return Math.max(6, Math.floor(windowSize.width / (messageTextSize * 1.05)));
   }, [messageTextSize, windowSize.width]);
 
@@ -100,6 +103,7 @@ export default function TypewriterInvitation({
       ["", "", String(INVITATION_TYPING_LINES[0]?.[2] ?? messageTextSize)],
     ]);
     setStage(INVITATION_STATUS.START);
+    onTriggerPlay()
   };
 
   const handleResize = () => {
@@ -280,8 +284,8 @@ export default function TypewriterInvitation({
   const totalLineVh = typedLines.reduce((sum, line) => {
     const rawFontSize = Number(line?.[2]);
     const fontSize =
-      Number.isFinite(rawFontSize) && rawFontSize > 0 ? rawFontSize : 14;
-    const perLineVh = fontSize * (3 / 14);
+      Number.isFinite(rawFontSize) && rawFontSize > 0 ? rawFontSize : 15;
+    const perLineVh = fontSize * (3 / 15);
     return sum + perLineVh;
   }, 0);
 

@@ -11,11 +11,13 @@ type SoundToggleProps = {
   startTime?: number;
   /** 音量大小，範圍 0 ~ 1（預設 1） */
   volume?: number;
+  playTrigger?: number;
   className?: string;
 };
 
 export function SoundTogglePlayer({
   src = "/music/waltz.mp3",
+  playTrigger = 0,
   loop = true,
   startTime = 0,
   volume = 1,
@@ -37,7 +39,7 @@ export function SoundTogglePlayer({
   const hasAppliedStartRef = useRef(false);
   const userPausedRef = useRef(false);
   const [trackIndex, setTrackIndex] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(true);
 
   const currentSrc = playlist[trackIndex] ?? "";
   const isSingleLoop = playlist.length === 1 && loop;
@@ -197,6 +199,14 @@ export function SoundTogglePlayer({
       console.error("無法播放音訊：", error);
     }
   };
+
+  useEffect(() => {
+    if (playTrigger === 0) return;
+    const audio = audioRef.current;
+    if (!audio) return;
+    console.log("tees")
+    handleToggle();
+  }, [playTrigger, startTime]);
 
   return (
     <div className={`fixed top-2 right-2 z-50 ${className}`}>

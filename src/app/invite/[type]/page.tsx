@@ -224,6 +224,7 @@ const Text = ({
     () => buildInvitationView(null, inviteSlug),
   );
   const [isLoading, setIsLoading] = useState(true);
+  const [playTrigger, setPlayTrigger] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -294,6 +295,7 @@ const Text = ({
   } = invitationView;
 
   const typewriterKey = `typewriter-${inviteSlug}-${typewriterCoupleText}-${typewriterMessageText}`;
+
   return (
     <>
       <main
@@ -302,9 +304,8 @@ const Text = ({
       >
         <AnimatePresence>
           <SoundTogglePlayer
-            src={[
-              "../music/Lee.mp3",
-            ]}
+            playTrigger={playTrigger}
+            src={["../music/Lee.mp3"]}
             loop={true}
             startTime={5}
             volume={0.4}
@@ -319,6 +320,7 @@ const Text = ({
               className="fixed inset-0 z-50 h-dvh w-full overflow-hidden min-h-screen"
             >
               <TypewriterInvitation
+                onTriggerPlay={() => setPlayTrigger((n) => n + 1)}
                 key={typewriterKey}
                 invitationConfig={{
                   onComplete: () => setIsTypewriterDone(true),
