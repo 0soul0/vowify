@@ -39,52 +39,6 @@ export const titleFont = localFont({
 
 const DEFAULT_WEDDING_DATE = "2027-03-27T17:30:00+08:00";
 
-const DEFAULT_SCHEDULE_BY_TYPE = (type: string) => {
-  if (type === "wedding") {
-    return [
-      {
-        id: "1",
-        time: "17:30",
-        title: "證婚",
-        note: "17:10 開放迎賓入座，於暮色微光中共同見證愛的誓約",
-      },
-      {
-        id: "2",
-        time: "18:00",
-        title: "晚宴",
-        note: "17:50 開放迎賓入席，席前備有微醺飲品與精緻小點",
-      },
-      {
-        id: "3",
-        time: "19:00",
-        title: "晚宴",
-        note: "18:45 開放入席，敬備佳餚與現場爵士演奏",
-      },
-      {
-        id: "4",
-        time: "21:00",
-        title: "結束晚宴",
-        note: "宴席圓滿落幕，感謝您的蒞臨祝福，敬祝歸途平安順心",
-      },
-    ];
-  }
-
-  return [
-    {
-      id: "1",
-      time: "13:30",
-      title: "證婚聚會",
-      note: "開放迎賓入座，備有精緻茶點，敬邀一同見證神聖盟約",
-    },
-    {
-      id: "2",
-      time: "15:00",
-      title: "拍照",
-      note: "與摯愛親友合影留念，定格這段溫柔而珍貴的午後時光",
-    },
-  ];
-};
-
 const DEFAULT_SOCIAL_CARDS = [
   {
     imgUrl:
@@ -157,7 +111,7 @@ interface InvitationRecord {
   timeline_config?: {
     mainTitleText?: string;
     mainTitleFontSize?: number;
-    items?: Array<{ id: string; time: string; title: string; note: string }>;
+    items?: Array<{ id: string; icon: string; time: string; title: string }>;
   };
   rsvp_config?: {
     monogram?: string;
@@ -188,7 +142,12 @@ interface InvitationViewState {
   noteFontSize: number;
   scheduleTitleText: string;
   scheduleTitleFontSize: number;
-  schedule: Array<{ id: string; time: string; title: string; note: string }>;
+  schedule: Array<{
+    id: string;
+    icon: string;
+    time: string;
+    title: string;
+  }>;
   rsvpMonogram: string;
   rsvpReplyByText: string;
   rsvpReplyByFontSize: number;
@@ -242,7 +201,7 @@ function buildInvitationView(
       Array.isArray(record?.timeline_config?.items) &&
       record.timeline_config.items.length > 0
         ? record.timeline_config.items
-        : DEFAULT_SCHEDULE_BY_TYPE(inviteSlug),
+        : [],
     rsvpMonogram: record?.rsvp_config?.monogram || "H&S",
     rsvpReplyByText:
       record?.rsvp_config?.replyByText || "敬請於 2027 年 03 月 13 日前回覆",
@@ -259,7 +218,7 @@ const Text = ({
   const { type } = use(params);
   const inviteSlug = decodeURIComponent(type);
   const msg = useSearchParams().get("msg") ?? "false";
-  const is3d = useSearchParams().get("is3d") ?? "false";
+  const is3d = useSearchParams().get("is3d") ?? "true";
 
   const [invitationView, setInvitationView] = useState<InvitationViewState>(
     () => buildInvitationView(null, inviteSlug),
@@ -338,11 +297,18 @@ const Text = ({
   return (
     <>
       <main
-        className={`${caoshuFont.variable} min-h-screen w-full`}
+        className={`${caoshuFont.variable} overflow-x-clip min-h-screen w-full`}
         style={{ fontFamily: caoshuFont.style.fontFamily }}
       >
         <AnimatePresence>
-          <SoundTogglePlayer src={musicUrl} />
+          <SoundTogglePlayer
+            src={[
+              "../music/Lee.mp3",
+            ]}
+            loop={true}
+            startTime={5}
+            volume={0.4}
+          />
 
           {!isTypewriterDone && (
             <motion.div

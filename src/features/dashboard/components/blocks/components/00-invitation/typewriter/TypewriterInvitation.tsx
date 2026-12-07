@@ -66,7 +66,8 @@ export default function TypewriterInvitation({
   const messageTextSize = heroConfig.invitationMessageStyles?.fontSize || 25;
 
   const charsPerLine = useMemo(() => {
-    return Math.max(6, Math.floor(windowSize.width / (messageTextSize * 1.05)));
+    return 10
+    // return Math.max(6, Math.floor(windowSize.width / (messageTextSize * 1.05)));
   }, [messageTextSize, windowSize.width]);
 
   const segments = useMemo(() => {
@@ -335,7 +336,7 @@ export default function TypewriterInvitation({
           <motion.div
             initial={{
               height: `${windowSize.height * 0.8}px`,
-              width: `${windowSize.height * 0.7}px`,
+              width: `${windowSize.height * 0.65}px`,
               y: "calc(20vh)",
             }}
             animate={
@@ -348,7 +349,7 @@ export default function TypewriterInvitation({
                   }
                 : {
                     height: `${windowSize.height * 0.8}px`,
-                    width: `${windowSize.height * 0.55}px`,
+                    width: `${windowSize.height * 0.65}px`,
                     y: activeY,
                   }
             }

@@ -104,35 +104,6 @@ export function VintageScheduleTimeLine({
             />
           </div>
 
-          {/* 3. 時間軸清單 + 場地詳情 */}
-          <div className="md:col-span-5 md:self-start">
-            <div className="space-y-2.5 sm:space-y-3.5" role="tablist">
-              {data.items.map((item) => {
-                const isSelected = item.id === activeItem.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => handleSelectEvent(item.id)}
-                    className={`flex w-full items-baseline gap-4 rounded px-2 py-1 text-left transition-all ${
-                      isSelected
-                        ? "bg-[#a63429]/10 text-[#1a120b]"
-                        : "text-[#2b2118]/85 hover:bg-[#cbb38e]/35"
-                    }`}
-                  >
-                    <span className="font-mono text-[30px] font-bold tracking-tight sm:text-3xl">
-                      {item.time}
-                    </span>
-                    <span className="text-[30px] font-bold tracking-wide sm:text-3xl">
-                      {item.title}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
         </div>
       </div>
     </section>

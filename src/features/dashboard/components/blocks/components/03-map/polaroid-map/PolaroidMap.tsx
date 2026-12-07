@@ -24,6 +24,31 @@ export default function PolaroidMap({
         className="group block w-full focus:outline-none"
       >
         <div className="relative mx-auto w-full h-88 sm:h-164 rotate-[-0.4deg] bg-transparent">
+          {/* 左上角復古地圖風格標籤 */}
+          <div
+            aria-hidden="true"
+            className="
+            pointer-events-none absolute top-[6.5%] left-[7.5%] z-40
+            inline-flex items-center gap-1.5
+            rounded-sm bg-[#F4E6C8]/95 px-2.5 py-1
+            font-serif text-xs sm:text-sm font-semibold tracking-wider text-[#3B2616]
+            border border-[#7A5638]/80
+            shadow-[0_2px_6px_rgba(59,38,22,0.28),inset_0_0_0_1px_rgba(255,248,231,0.65)]
+            transition-all duration-200
+            group-hover:scale-105 group-hover:bg-[#FAF0D7] group-hover:border-[#5C3D24]
+          "
+          >
+            {/* 復古磚紅地標圖示（呼應地圖中央的紅標） */}
+            <svg
+              className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#9E2A22] shrink-0"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+            >
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z" />
+            </svg>
+            <span>點擊開啟地圖</span>
+          </div>
+
           {/* 拍立得相紙外框 */}
           {ismap3d ? (
             <img
@@ -48,9 +73,9 @@ export default function PolaroidMap({
               <div
                 aria-hidden="true"
                 className="
-        pointer-events-none absolute -inset-x-3 -inset-y-1.5 -z-10
-        rounded-xl bg-[#EFE0BE]/85 blur-[6px]
-      "
+                pointer-events-none absolute -inset-x-3 -inset-y-1.5 -z-10
+                rounded-xl bg-[#EFE0BE]/85 blur-[6px]
+              "
               />
 
               <StyledParagraph styles={captionStyles} className="text-black" />

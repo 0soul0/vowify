@@ -219,27 +219,29 @@ function FlipUnitCard({ value, label }: FlipUnitProps) {
 
         {/* 3. 動態翻頁層（僅在數字變化時掛載） */}
         {isFlipping && (
-          <React.Fragment key={currentValue}>
-            {/* 舊數字上半部向下折疊 */}
-            <div
-              className="flip-card-top absolute inset-x-0 top-0 z-10 h-1/2 overflow-hidden rounded-t-xs border-b border-[#5C4428]/30"
-              style={topLeafStyle}
-            >
-              <span className="flex h-[200%] w-full items-center justify-center leading-none">
-                {previousValue}
-              </span>
-            </div>
+          <div>
+            <React.Fragment key={currentValue}>
+              {/* 舊數字上半部向下折疊 */}
+              <div
+                className="flip-card-top absolute inset-x-0 top-0 z-10 h-1/2 overflow-hidden rounded-t-xs border-b border-[#5C4428]/30"
+                style={topLeafStyle}
+              >
+                <span className="flex h-[200%] w-full items-center justify-center leading-none">
+                  {previousValue}
+                </span>
+              </div>
 
-            {/* 新數字下半部向下展開覆蓋 */}
-            <div
-              className="flip-card-bottom absolute inset-x-0 bottom-0 z-20 h-1/2 overflow-hidden rounded-b-xs shadow-[0_3px_6px_rgba(43,29,20,0.25)]"
-              style={bottomLeafStyle}
-            >
-              <span className="flex h-[200%] -translate-y-1/2 w-full items-center justify-center leading-none">
-                {currentValue}
-              </span>
-            </div>
-          </React.Fragment>
+              {/* 新數字下半部向下展開覆蓋 */}
+              <div
+                className="flip-card-bottom absolute inset-x-0 bottom-0 z-20 h-1/2 overflow-hidden rounded-b-xs shadow-[0_3px_6px_rgba(43,29,20,0.25)]"
+                style={bottomLeafStyle}
+              >
+                <span className="flex h-[200%] -translate-y-1/2 w-full items-center justify-center leading-none">
+                  {currentValue}
+                </span>
+              </div>
+            </React.Fragment>
+          </div>
         )}
 
         {/* 4. 中央分割線與左右小軸承 */}

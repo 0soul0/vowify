@@ -2,9 +2,9 @@ import { TextStyles } from "../../block.type";
 
 export type ScheduleEventItem = {
   id: string;
+  icon:string;
   time: string;
   title: string;
-  note: string;
 };
 
 export type TimeLineConfig = {

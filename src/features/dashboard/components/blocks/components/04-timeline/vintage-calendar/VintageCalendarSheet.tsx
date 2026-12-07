@@ -136,121 +136,25 @@ export function VintageCalendarSheet({
 
           {/* 復古手繪格線日曆表格 */}
           <div className="relative z-10 bg-[#ead7b7]/20 text-sm">
-            {/* 獨立的手繪線條層（套用 SVG 濾鏡，避免文字一起變模糊） */}
-            <div
-              aria-hidden="true"
-              style={{
-                filter: "url(#hand-drawn-ink)",
-                borderRadius: "50px 15px 150px 15px / 15px 140px 15px 170px",
-              }}
-              className="pointer-events-none absolute inset-0 z-20 border-[2px] border-[#523e2b]/85"
-            />
-
-            {/* 欄位表頭 */}
-            <div className="relative grid grid-cols-6 bg-[#dcc39c]/35 text-center font-mono text-[11px] text-[#4a3827]">
-              <div className="relative py-2 font-semibold">
-                NO.
-                <span
-                  aria-hidden="true"
-                  style={{ filter: "url(#hand-drawn-ink)" }}
-                  className="pointer-events-none absolute inset-y-0 right-0 w-[1.5px] bg-[#523e2b]/75"
-                />
-              </div>
-              <div className="relative col-span-3 py-2 tracking-widest">
-                TIME / EVENT
-                <span
-                  aria-hidden="true"
-                  style={{ filter: "url(#hand-drawn-ink)" }}
-                  className="pointer-events-none absolute inset-y-0 right-0 w-[1.5px] bg-[#523e2b]/75"
-                />
-              </div>
-              <div className="col-span-2 py-2 font-semibold tracking-widest text-[#9e2f24]">
-                WEDDING DAY
-              </div>
-
-              {/* 表頭手繪橫線 */}
-              <div
-                aria-hidden="true"
-                style={{ filter: "url(#hand-drawn-ink)" }}
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[#523e2b]/80"
-              />
-            </div>
-
             {/* 可點擊的行程列 */}
             {items.map((item, index) => {
-              const isActive = item.id === activeId;
               return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onSelect(item.id)}
-                  className={`group relative grid w-full grid-cols-6 text-left text-[20px] font-bold transition-colors focus:outline-none sm:text-[20px] ${
-                    isActive ? "bg-[#9e2f24]/15" : "hover:bg-[#cfae82]/35"
-                  }`}
-                >
-                  {/* 選中時的手繪紅筆圈選外框 */}
-                  {isActive && (
-                    <span
+                <div key={item.id} className="text-[22px]">
+                  <div className="relative col-span-3 flex items-center">
+                    <img
+                      src={item.icon}
+                      alt=""
                       aria-hidden="true"
-                      style={{
-                        filter: "url(#hand-drawn-ink)",
-                        borderRadius:
-                          "18px 240px 14px 210px / 210px 14px 240px 18px",
-                      }}
-                      className="pointer-events-none absolute inset-[2px] z-20 border-[2px] border-[#9e2f24]/75"
+                      className="h-16 w-16 shrink-0 object-contain"
                     />
-                  )}
-
-                  <div className="relative flex items-center justify-center py-3.5 font-mono font-semibold italic text-[#9e2f24] sm:py-4">
-                    {index + 1}
-                    <span
-                      aria-hidden="true"
-                      style={{ filter: "url(#hand-drawn-ink)" }}
-                      className="pointer-events-none absolute inset-y-0 right-0 w-[1.5px] bg-[#523e2b]/65"
-                    />
-                  </div>
-
-                  <div className="relative col-span-3 flex items-center gap-1.5 px-2 py-3.5 sm:py-4">
                     <span className="font-mono font-bold text-[#38291b]">
                       {item.time}
                     </span>
-                    <span className="font-bold text-[#1e150e]">
+                    <span className="font-bold text-[#1e150e] ps-2">
                       {item.title}
                     </span>
-                    <span
-                      aria-hidden="true"
-                      style={{ filter: "url(#hand-drawn-ink)" }}
-                      className="pointer-events-none absolute inset-y-0 right-0 w-[1.5px] bg-[#523e2b]/65"
-                    />
                   </div>
-
-                  {calendarDays.map((day, idx) => (
-                    <div
-                      key={idx}
-                      className={`text-1xl relative flex items-center justify-center py-3.5 font-mono sm:py-4 ${
-                        isActive && idx === 1
-                          ? "font-extrabold text-[#9e2f24] underline decoration-wavy"
-                          : "text-[#473626]/85"
-                      }`}
-                    >
-                      {day}
-                      {idx < calendarDays.length - 1 && (
-                        <span
-                          aria-hidden="true"
-                          style={{ filter: "url(#hand-drawn-ink)" }}
-                          className="pointer-events-none absolute inset-y-0 right-0 w-[1.5px] bg-[#523e2b]/65"
-                        />
-                      )}
-                    </div>
-                  ))}
-
-                  {/* 列與列之間的手繪橫線 */}
-                  <div
-                    aria-hidden="true"
-                    style={{ filter: "url(#hand-drawn-ink)" }}
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] bg-[#523e2b]/65"
-                  />
-                </button>
+                </div>
               );
             })}
           </div>
