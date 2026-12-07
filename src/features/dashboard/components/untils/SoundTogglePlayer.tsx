@@ -204,7 +204,7 @@ export function SoundTogglePlayer({
     if (playTrigger === 0) return;
     const audio = audioRef.current;
     if (!audio) return;
-    console.log("tees")
+  
     handleToggle();
   }, [playTrigger, startTime]);
 
