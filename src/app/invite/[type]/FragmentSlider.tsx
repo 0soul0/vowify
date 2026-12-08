@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { titleFont } from "./page";
 
@@ -14,44 +14,221 @@ interface FragmentSliderProps {
   children: SlideFragmentItem[];
 }
 
+interface DrumTransitionState {
+  id: number;
+  fromIndex: number;
+  toIndex: number;
+  direction: "next" | "prev";
+}
+
+const DRUM_DURATION_MS = 2000;
+
 export default function FragmentSlider({ children }: FragmentSliderProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const transitionSeqRef = useRef(0);
+
   const [activeIndex, setActiveIndex] = useState(0);
+  const [transition, setTransition] = useState<DrumTransitionState | null>(
+    null
+  );
 
   const total = children.length;
 
-  const handleScroll = () => {
-    const el = containerRef.current;
-    if (!el || el.clientWidth === 0) return;
-    const index = Math.round(el.scrollLeft / el.clientWidth);
-    const clampedIndex = Math.max(0, Math.min(total - 1, index));
-    setActiveIndex(clampedIndex);
-  };
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
 
-  const scrollToSlide = (index: number) => {
-    const el = containerRef.current;
-    if (!el) return;
-    const targetIndex = Math.max(0, Math.min(total - 1, index));
-    el.scrollTo({
-      left: targetIndex * el.clientWidth,
-      behavior: "smooth",
-    });
-    setActiveIndex(targetIndex);
+  const goToSlide = (targetIndex: number) => {
+    const clampedIndex = Math.max(0, Math.min(total - 1, targetIndex));
+    if (clampedIndex === activeIndex) return;
+
+    const direction: "next" | "prev" =
+      clampedIndex > activeIndex ? "next" : "prev";
+
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+    }
+
+    transitionSeqRef.current += 1;
+    const nextTransition: DrumTransitionState = {
+      id: transitionSeqRef.current,
+      fromIndex: activeIndex,
+      toIndex: clampedIndex,
+      direction,
+    };
+
+    setActiveIndex(clampedIndex);
+    setTransition(nextTransition);
+
+    timerRef.current = setTimeout(() => {
+      setTransition((current) =>
+        current?.id === nextTransition.id ? null : current
+      );
+    }, DRUM_DURATION_MS);
   };
 
   if (total === 0) return null;
 
+  const isTransitioning = transition !== null;
+  const leavingIndex = transition?.fromIndex ?? null;
+  const direction = transition?.direction ?? "next";
+  const transitionKey = transition?.id ?? 0;
+
   return (
     <div className="relative w-full">
-      {/* 頂部 Fragment 切換列 */}
-      <div className="mb-4 flex items-center justify-center gap-6">
+      {/* 機械滾筒切頁 Keyframes */}
+      <style jsx>{`
+        .drum-viewport {
+          perspective: 1400px;
+          perspective-origin: 50% 50%;
+          overflow: hidden;
+        }
+
+        .drum-stage {
+          position: relative;
+          width: 100%;
+          transform-style: preserve-3d;
+        }
+
+        .drum-face {
+          width: 100%;
+          backface-visibility: hidden;
+          -webkit-backface-visibility: hidden;
+          transform-origin: 50% 50% -140px;
+          will-change: transform, opacity;
+        }
+
+        .drum-face-outgoing {
+          position: absolute;
+          inset: 0 auto auto 0;
+          z-index: 1;
+          pointer-events: none;
+        }
+
+        .drum-face-incoming {
+          position: relative;
+          z-index: 2;
+        }
+
+        /* 往後切（順向滾動）：舊頁往上／向後滾出，新頁從下方／前方滾入 */
+        @keyframes drumOutNext {
+          0% {
+            opacity: 1;
+            transform: rotateX(0deg) translateZ(0px);
+          }
+          100% {
+            opacity: 0.15;
+            transform: rotateX(76deg) translateZ(-60px);
+          }
+        }
+
+        @keyframes drumInNext {
+          0% {
+            opacity: 0.2;
+            transform: rotateX(-76deg) translateZ(-60px);
+          }
+          100% {
+            opacity: 1;
+            transform: rotateX(0deg) translateZ(0px);
+          }
+        }
+
+        /* 往前切（反向滾動）：舊頁往下／向後滾出，新頁從上方／前方滾入 */
+        @keyframes drumOutPrev {
+          0% {
+            opacity: 1;
+            transform: rotateX(0deg) translateZ(0px);
+          }
+          100% {
+            opacity: 0.15;
+            transform: rotateX(-76deg) translateZ(-60px);
+          }
+        }
+
+        @keyframes drumInPrev {
+          0% {
+            opacity: 0.2;
+            transform: rotateX(76deg) translateZ(-60px);
+          }
+          100% {
+            opacity: 1;
+            transform: rotateX(0deg) translateZ(0px);
+          }
+        }
+
+        @keyframes drumRollerShade {
+          0% {
+            opacity: 0.45;
+          }
+          50% {
+            opacity: 0.22;
+          }
+          100% {
+            opacity: 0;
+          }
+        }
+
+        .drum-out-next {
+          animation: drumOutNext 2000ms cubic-bezier(0.2, 0.85, 0.25, 1) both;
+        }
+
+        .drum-in-next {
+          animation: drumInNext 2000ms cubic-bezier(0.2, 0.85, 0.25, 1) both;
+        }
+
+        .drum-out-prev {
+          animation: drumOutPrev 2000ms cubic-bezier(0.2, 0.85, 0.25, 1) both;
+        }
+
+        .drum-in-prev {
+          animation: drumInPrev 2000ms cubic-bezier(0.2, 0.85, 0.25, 1) both;
+        }
+
+        .drum-shade-overlay {
+          animation: drumRollerShade 2000ms cubic-bezier(0.2, 0.85, 0.25, 1) both;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .drum-face {
+            transform-origin: center center;
+            will-change: opacity;
+          }
+          .drum-out-next,
+          .drum-in-next,
+          .drum-out-prev,
+          .drum-in-prev,
+          .drum-shade-overlay {
+            animation-duration: 120ms;
+            animation-timing-function: ease-out;
+            animation-name: reducedFade;
+          }
+        }
+
+        @keyframes reducedFade {
+          0% {
+            opacity: 0.35;
+            transform: none;
+          }
+          100% {
+            opacity: 1;
+            transform: none;
+          }
+        }
+      `}</style>
+
+      {/* 頂部 Fragment 切換列（保留既有復古紙卡與按鈕樣式） */}
+      <div className="mb-4 flex flex-wrap items-center justify-center gap-6">
         {children.map((item, idx) => {
           const isActive = activeIndex === idx;
           return (
             <button
               key={item.id}
               type="button"
-              onClick={() => scrollToSlide(idx)}
+              onClick={() => goToSlide(idx)}
               style={{
                 fontSize: "23px",
                 fontWeight: 500,
@@ -83,7 +260,7 @@ export default function FragmentSlider({ children }: FragmentSliderProps) {
                 }`}
               />
 
-              {/* 內圈細微做舊縫線感（僅在未選中時輕透顯示，增加紙卡感） */}
+              {/* 內圈細微做舊縫線感 */}
               {!isActive && (
                 <span
                   aria-hidden="true"
@@ -106,14 +283,14 @@ export default function FragmentSlider({ children }: FragmentSliderProps) {
         })}
       </div>
 
-      {/* 左右滑動容器 */}
+      {/* 滾筒切頁主容器 */}
       <div className="relative w-full">
         <button
           type="button"
           aria-label="上一頁"
-          onClick={() => scrollToSlide(activeIndex - 1)}
+          onClick={() => goToSlide(activeIndex - 1)}
           disabled={activeIndex === 0}
-          className="absolute left-2 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-stone-800 shadow backdrop-blur-sm transition hover:bg-white disabled:pointer-events-none disabled:opacity-30"
+          className="absolute left-2 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-stone-800 shadow backdrop-blur-sm transition hover:bg-white disabled:pointer-events-none disabled:opacity-30 cursor-pointer"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
@@ -121,23 +298,59 @@ export default function FragmentSlider({ children }: FragmentSliderProps) {
         <button
           type="button"
           aria-label="下一頁"
-          onClick={() => scrollToSlide(activeIndex + 1)}
+          onClick={() => goToSlide(activeIndex + 1)}
           disabled={activeIndex === total - 1}
-          className="absolute right-2 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-stone-800 shadow backdrop-blur-sm transition hover:bg-white disabled:pointer-events-none disabled:opacity-30"
+          className="absolute right-2 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-stone-800 shadow backdrop-blur-sm transition hover:bg-white disabled:pointer-events-none disabled:opacity-30 cursor-pointer"
         >
           <ChevronRight className="h-5 w-5" />
         </button>
 
-        <div
-          ref={containerRef}
-          onScroll={handleScroll}
-          className="flex w-full snap-x snap-mandatory overflow-x-auto scroll-smooth [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {children.map((item) => (
-            <div key={item.id} className="w-full shrink-0 snap-center">
-              {item.content}
+        <div className="drum-viewport relative w-full">
+          <div className="drum-stage">
+            {/* 退場舊分頁 */}
+            {isTransitioning &&
+              leavingIndex !== null &&
+              children[leavingIndex] && (
+                <div
+                  key={`out-${children[leavingIndex].id}-${transitionKey}`}
+                  aria-hidden="true"
+                  className={`drum-face drum-face-outgoing ${
+                    direction === "next" ? "drum-out-next" : "drum-out-prev"
+                  }`}
+                >
+                  {children[leavingIndex].content}
+                </div>
+              )}
+
+            {/* 進場／目前分頁 */}
+            <div
+              key={`in-${children[activeIndex].id}-${
+                isTransitioning ? transitionKey : "idle"
+              }`}
+              className={`drum-face drum-face-incoming ${
+                isTransitioning
+                  ? direction === "next"
+                    ? "drum-in-next"
+                    : "drum-in-prev"
+                  : ""
+              }`}
+            >
+              {children[activeIndex].content}
             </div>
-          ))}
+
+            {/* 滾筒轉動時的上下邊緣曲面陰影 */}
+            {isTransitioning && (
+              <div
+                key={`shade-${transitionKey}`}
+                aria-hidden="true"
+                className="drum-shade-overlay pointer-events-none absolute inset-0 z-20"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(28, 22, 14, 0.28) 0%, rgba(255, 248, 232, 0.08) 18%, transparent 45%, transparent 55%, rgba(255, 248, 232, 0.08) 82%, rgba(28, 22, 14, 0.32) 100%)",
+                }}
+              />
+            )}
+          </div>
         </div>
       </div>
 
@@ -148,8 +361,8 @@ export default function FragmentSlider({ children }: FragmentSliderProps) {
             key={item.id}
             type="button"
             aria-label={`切換至${item.label}`}
-            onClick={() => scrollToSlide(idx)}
-            className={`h-2 rounded-full transition-all ${
+            onClick={() => goToSlide(idx)}
+            className={`h-2 rounded-full transition-all cursor-pointer ${
               activeIndex === idx
                 ? "w-6 bg-stone-800"
                 : "w-2 bg-stone-300 hover:bg-stone-400"

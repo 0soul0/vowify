@@ -6,6 +6,8 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import * as XLSX from "xlsx";
 
 type DietaryType = "meat" | "veg";
+type SessionKey = "ceremony" | "banquet";
+type TabKey = "all" | SessionKey;
 
 interface GuestSample {
   id: number;
@@ -13,9 +15,67 @@ interface GuestSample {
   status: number | string;
   guest_count: number;
   dietary: DietaryType | string;
+  sessions?: SessionKey[] | string[] | string | null;
   message?: string | null;
   created_at: string;
 }
+
+const SESSION_LABEL_MAP: Record<string, string> = {
+  ceremony: "結婚聚會",
+  banquet: "晚宴",
+};
+
+const TABS: { key: TabKey; label: string }[] = [
+  { key: "all", label: "全部總覽" },
+  { key: "ceremony", label: "結婚聚會 (ceremony)" },
+  { key: "banquet", label: "晚宴 (banquet)" },
+];
+
+const parseSessions = (sessions: GuestSample["sessions"]): string[] => {
+  if (!sessions) return [];
+
+  if (Array.isArray(sessions)) {
+    return sessions
+      .map((s) => String(s).trim().toLowerCase())
+      .filter(Boolean);
+  }
+
+  if (typeof sessions === "string") {
+    const trimmed = sessions.trim();
+    if (!trimmed) return [];
+
+    if (trimmed.startsWith("[")) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (Array.isArray(parsed)) {
+          return parsed
+            .map((s) => String(s).trim().toLowerCase())
+            .filter(Boolean);
+        }
+      } catch {
+        // 若非合法 JSON 則退回以逗號分隔解析
+      }
+    }
+
+    return trimmed
+      .split(",")
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
+  }
+
+  return [];
+};
+
+const formatSessions = (sessions: GuestSample["sessions"]): string => {
+  const parsed = parseSessions(sessions);
+  if (parsed.length === 0) return "-";
+
+  return parsed
+    .map((key) =>
+      SESSION_LABEL_MAP[key] ? `${SESSION_LABEL_MAP[key]} (${key})` : key
+    )
+    .join("、");
+};
 
 const formatStatus = (status: number | string) => {
   if (Number(status) === 1 || status === "1" || status === "accepted") {
@@ -31,6 +91,42 @@ const formatDietary = (dietary: string) => {
   if (dietary === "meat") return "葷食";
   if (dietary === "veg") return "素食";
   return dietary || "-";
+};
+
+const calculateGuestStats = (list: GuestSample[]) => {
+  return list.reduce(
+    (acc, guest) => {
+      const count = Number(guest.guest_count) || 0;
+      const statusLabel = formatStatus(guest.status);
+
+      acc.total += count;
+      acc.responded = list.length;
+
+      if (statusLabel === "接受") {
+        acc.accepted += count;
+      } else if (statusLabel === "拒絕") {
+        if (count === 0) {
+          acc.declined++;
+        }
+      }
+
+      if (guest.dietary === "meat") {
+        acc.meat += count;
+      } else if (guest.dietary === "veg") {
+        acc.veg += count;
+      }
+
+      return acc;
+    },
+    {
+      total: 0,
+      responded: 0,
+      accepted: 0,
+      declined: 0,
+      meat: 0,
+      veg: 0,
+    }
+  );
 };
 
 function NotFound() {
@@ -59,6 +155,7 @@ function GuestsContent() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [expandedIds, setExpandedIds] = useState<Record<number, boolean>>({});
+  const [activeTab, setActiveTab] = useState<TabKey>("all");
 
   useEffect(() => {
     if (pwd !== "0307") {
@@ -93,41 +190,37 @@ function GuestsContent() {
     setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const stats = useMemo(() => {
-    return guests.reduce(
-      (acc, guest) => {
-        const count = Number(guest.guest_count) || 0;
-        const statusLabel = formatStatus(guest.status);
+  // 各分頁筆數徽章
+  const tabCounts = useMemo(() => {
+    let ceremonyCount = 0;
+    let banquetCount = 0;
 
-        acc.total += count;
+    for (const guest of guests) {
+      const sessionList = parseSessions(guest.sessions);
+      if (sessionList.includes("ceremony")) ceremonyCount++;
+      if (sessionList.includes("banquet")) banquetCount++;
+    }
 
-        if (statusLabel === "接受") {
-          acc.accepted += count;
-        } else if (statusLabel === "拒絕") {
-          if (count === 0) {
-            acc.declined++;
-          }
-        }
-
-        if (guest.dietary === "meat") {
-          acc.meat += count;
-        } else if (guest.dietary === "veg") {
-          acc.veg += count;
-        }
-        acc.responded = guests.length;
-
-        return acc;
-      },
-      {
-        total: 0,
-        responded: 0,
-        accepted: 0,
-        declined: 0,
-        meat: 0,
-        veg: 0,
-      },
-    );
+    return {
+      all: guests.length,
+      ceremony: ceremonyCount,
+      banquet: banquetCount,
+    };
   }, [guests]);
+
+  // 依目前分頁篩選賓客
+  const filteredGuests = useMemo(() => {
+    if (activeTab === "all") return guests;
+    return guests.filter((guest) =>
+      parseSessions(guest.sessions).includes(activeTab)
+    );
+  }, [guests, activeTab]);
+
+  // 目前分頁的獨立統計
+  const stats = useMemo(
+    () => calculateGuestStats(filteredGuests),
+    [filteredGuests]
+  );
 
   if (pwd !== "0307") {
     return <NotFound />;
@@ -152,13 +245,14 @@ function GuestsContent() {
   }
 
   const handleExportExcel = () => {
-    if (guests.length === 0) return;
+    if (filteredGuests.length === 0) return;
 
-    const formattedData = guests.map((guest) => ({
+    const formattedData = filteredGuests.map((guest) => ({
       編號: guest.id,
       姓名: guest.name,
       回覆狀態: formatStatus(guest.status),
       人數: Number(guest.guest_count) || 0,
+      場次: formatSessions(guest.sessions),
       飲食習慣: formatDietary(guest.dietary),
       留言: guest.message?.trim() || "-",
       建立時間: new Date(guest.created_at).toLocaleString(),
@@ -170,32 +264,45 @@ function GuestsContent() {
       { wch: 16 },
       { wch: 12 },
       { wch: 8 },
+      { wch: 22 },
       { wch: 12 },
       { wch: 45 },
       { wch: 22 },
     ];
 
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Guests");
+    XLSX.utils.book_append_sheet(
+      workbook,
+      worksheet,
+      activeTab === "all" ? "Guests" : activeTab
+    );
 
-    XLSX.writeFile(workbook, "99_vowify_guset_sample.xlsx");
+    const fileName =
+      activeTab === "all"
+        ? "99_vowify_guset_sample.xlsx"
+        : `99_vowify_guset_sample_${activeTab}.xlsx`;
+
+    XLSX.writeFile(workbook, fileName);
   };
+
+  const activeTabLabel =
+    TABS.find((t) => t.key === activeTab)?.label ?? "全部總覽";
 
   const statCards = [
     {
-      label: "總回覆筆數",
+      label: "回覆筆數",
       value: stats.responded,
       labelClass: "text-blue-700",
       valueClass: "text-blue-600",
     },
     {
-      label: "接受人數",
+      label: "參加人數",
       value: stats.accepted,
       labelClass: "text-green-700",
       valueClass: "text-green-600",
     },
     {
-      label: "拒絕人數",
+      label: "不參加人數",
       value: stats.declined,
       labelClass: "text-red-700",
       valueClass: "text-red-600",
@@ -223,20 +330,50 @@ function GuestsContent() {
             賓客名單
           </h1>
           <p className="text-sm text-gray-500 mt-1">
-            查看賓客回覆狀態、餐點統計與祝福留言（最長 200 字）。
+            依場次切換查看回覆狀態、餐點統計與祝福留言（目前檢視：{activeTabLabel}）。
           </p>
         </div>
 
         <button
           onClick={handleExportExcel}
-          disabled={guests.length === 0}
-          className="self-start sm:self-auto bg-green-600 hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white text-sm font-medium px-4 py-2.5 rounded-lg shadow-sm transition"
+          disabled={filteredGuests.length === 0}
+          className="self-start sm:self-auto bg-green-600 hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white text-sm font-medium px-4 py-2.5 rounded-lg shadow-sm transition cursor-pointer"
         >
-          匯出 Excel (.xlsx)
+          匯出目前分頁 (.xlsx)
         </button>
       </div>
 
-      {/* 統計數據卡片（5 欄等分） */}
+      {/* 場次分頁切換列 */}
+      <div className="inline-flex flex-wrap gap-2 rounded-xl border border-gray-200 bg-gray-100/80 p-1.5">
+        {TABS.map((tab) => {
+          const isSelected = activeTab === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setActiveTab(tab.key)}
+              className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition cursor-pointer ${
+                isSelected
+                  ? "bg-white text-gray-900 shadow-sm"
+                  : "text-gray-600 hover:text-gray-900"
+              }`}
+            >
+              <span>{tab.label}</span>
+              <span
+                className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${
+                  isSelected
+                    ? "bg-blue-50 text-blue-700"
+                    : "bg-gray-200/80 text-gray-700"
+                }`}
+              >
+                {tabCounts[tab.key]}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 目前分頁統計數據卡片（5 欄等分） */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
         {statCards.map((card) => (
           <div
@@ -264,23 +401,24 @@ function GuestsContent() {
               <th className="px-4 py-3.5 whitespace-nowrap">姓名</th>
               <th className="px-4 py-3.5 whitespace-nowrap">回覆狀態</th>
               <th className="px-4 py-3.5 whitespace-nowrap">人數</th>
+              <th className="px-4 py-3.5 whitespace-nowrap">場次</th>
               <th className="px-4 py-3.5 whitespace-nowrap">飲食習慣</th>
               <th className="px-4 py-3.5 min-w-[240px]">留言</th>
               <th className="px-4 py-3.5 whitespace-nowrap">建立時間</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100 bg-white">
-            {guests.length === 0 ? (
+            {filteredGuests.length === 0 ? (
               <tr>
                 <td
-                  colSpan={7}
+                  colSpan={8}
                   className="px-4 py-10 text-center text-gray-500"
                 >
-                  查無資料。
+                  此場次目前查無資料。
                 </td>
               </tr>
             ) : (
-              guests.map((guest) => {
+              filteredGuests.map((guest) => {
                 const statusLabel = formatStatus(guest.status);
                 const isAccepted = statusLabel === "接受";
                 const isDeclined = statusLabel === "拒絕";
@@ -301,18 +439,22 @@ function GuestsContent() {
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap align-top">
                       <span
-                        className={`inline-flex items-center px-2.5 py-0.5 text-xs font-medium rounded-full ${isAccepted
+                        className={`inline-flex items-center px-2.5 py-0.5 text-xs font-medium rounded-full ${
+                          isAccepted
                             ? "bg-green-100 text-green-800"
                             : isDeclined
                               ? "bg-red-100 text-red-800"
                               : "bg-blue-100 text-blue-800"
-                          }`}
+                        }`}
                       >
                         {statusLabel}
                       </span>
                     </td>
                     <td className="px-4 py-3.5 text-gray-700 tabular-nums whitespace-nowrap align-top">
                       {guest.guest_count}
+                    </td>
+                    <td className="px-4 py-3.5 text-gray-700 whitespace-nowrap align-top">
+                      {formatSessions(guest.sessions)}
                     </td>
                     <td className="px-4 py-3.5 text-gray-700 whitespace-nowrap align-top">
                       {formatDietary(guest.dietary)}
@@ -324,8 +466,9 @@ function GuestsContent() {
                       {cleanMessage ? (
                         <div>
                           <p
-                            className={`break-words whitespace-pre-line leading-relaxed ${!isExpanded && isLongMessage ? "line-clamp-2" : ""
-                              }`}
+                            className={`break-words whitespace-pre-line leading-relaxed ${
+                              !isExpanded && isLongMessage ? "line-clamp-2" : ""
+                            }`}
                           >
                             {cleanMessage}
                           </p>
