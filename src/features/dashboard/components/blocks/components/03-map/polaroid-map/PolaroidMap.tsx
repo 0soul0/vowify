@@ -5,8 +5,9 @@ import { titleFont } from "@/app/invite/[type]/page";
 
 export default function PolaroidMap({
   is3d,
+  type,
   mapConfig,
-}: { is3d: string } & MapProps) {
+}: { is3d: string; type: string } & MapProps) {
   const { queryStyles, captionStyles, noteStyles } = mapConfig;
 
   const encodedQuery = encodeURIComponent(queryStyles.text);
@@ -14,8 +15,10 @@ export default function PolaroidMap({
 
   const ismap3d = is3d == "true";
 
+  const map_icon = type == "church" ? "/images/map_3D_church.png" : "/images/map_3D.png";
+
   return (
-    <section className="relative bg-transparent w-full mx-auto flex items-center justify-center overflow-hidden select-none pt-4 px-1 pb-5">
+    <section className="relative bg-transparent w-full mx-auto flex items-center justify-center overflow-hidden select-none pt-4 px-3 pb-5">
       <a
         href={externalMapUrl}
         target="_blank"
@@ -52,7 +55,7 @@ export default function PolaroidMap({
           {/* 拍立得相紙外框 */}
           {ismap3d ? (
             <img
-              src="/images/map_3D.png"
+              src={map_icon}
               alt=""
               aria-hidden="true"
               className="w-full h-full p-3"

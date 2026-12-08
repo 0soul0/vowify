@@ -801,6 +801,7 @@ export default function InvitationClient({
             <SocialCards cards={data.social_cards} />
 
             <PolaroidMap
+              type="church"
               is3d={"false"}
               mapConfig={{
                 queryStyles: {

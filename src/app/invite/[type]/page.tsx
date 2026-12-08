@@ -17,6 +17,8 @@ import { StyledParagraph } from "@/features/dashboard/components/blocks/shared/S
 import { VintageMemo } from "../VintageMemo";
 import VintageGuestbook from "@/features/dashboard/components/blocks/components/08-forum/VintageGuestbook";
 import { useSearchParams } from "next/navigation";
+import FragmentSlider from "./FragmentSlider";
+import { label } from "framer-motion/client";
 
 // export const caoshuFont = localFont({
 //   src: "../../../../public/fonts/AaJuHuaTi-2.ttf",
@@ -33,6 +35,12 @@ export const caoshuFont = localFont({
 //秋茄字型(僅漢字)
 export const titleFont = localFont({
   src: "../../../../public/fonts/ToneOZ-Tsuipita-TC.ttf",
+  display: "swap",
+  variable: "--font-caoshu",
+});
+
+export const chenYuluoyan = localFont({
+  src: "../../../../public/fonts/ChenYuluoyan.ttf",
   display: "swap",
   variable: "--font-caoshu",
 });
@@ -82,6 +90,25 @@ const DEFAULT_SOCIAL_CARDS = [
   },
 ];
 
+export interface ScheduleStepItem {
+  id: string;
+  icon: string;
+  time: string;
+  title: string;
+}
+
+export interface ScheduleSession {
+  key: string; // 或限定為 "church" | "ceremony" | string
+  items: ScheduleStepItem[];
+  title: string;
+  mainTitleText: string;
+  mainTitleFontSize: number;
+  addressText: string;
+  addressFontSize: number;
+  captionFontSize: number;
+  transportation: string[];
+}
+
 interface InvitationRecord {
   slug?: string;
   wedding_date?: string;
@@ -108,11 +135,7 @@ interface InvitationRecord {
     noteText?: string[];
     noteFontSize?: number;
   };
-  timeline_config?: {
-    mainTitleText?: string;
-    mainTitleFontSize?: number;
-    items?: Array<{ id: string; icon: string; time: string; title: string }>;
-  };
+  timeline_config: ScheduleSession[];
   rsvp_config?: {
     monogram?: string;
     replyByText?: string;
@@ -140,14 +163,7 @@ interface InvitationViewState {
   mapCaptionFontSize: number;
   noteText: string[];
   noteFontSize: number;
-  scheduleTitleText: string;
-  scheduleTitleFontSize: number;
-  schedule: Array<{
-    id: string;
-    icon: string;
-    time: string;
-    title: string;
-  }>;
+  schedule: ScheduleSession[];
   rsvpMonogram: string;
   rsvpReplyByText: string;
   rsvpReplyByFontSize: number;
@@ -158,6 +174,7 @@ function buildInvitationView(
   inviteSlug: string,
 ): InvitationViewState {
   return {
+    schedule: record?.timeline_config || [],
     weddingDate: record?.wedding_date || DEFAULT_WEDDING_DATE,
     musicUrl: record?.music_url || "/music/waltz.mp3",
     typewriterCoupleText:
@@ -194,14 +211,6 @@ function buildInvitationView(
       "開車前來 - 停至典華B2停車場，再搭電梯至1F櫃台，如停車場已滿可停至周邊停車場(費用需自付)",
     ],
     noteFontSize: 16,
-    scheduleTitleText:
-      record?.timeline_config?.mainTitleText || "新莊典華 · S1樓",
-    scheduleTitleFontSize: record?.timeline_config?.mainTitleFontSize || 30,
-    schedule:
-      Array.isArray(record?.timeline_config?.items) &&
-      record.timeline_config.items.length > 0
-        ? record.timeline_config.items
-        : [],
     rsvpMonogram: record?.rsvp_config?.monogram || "H&S",
     rsvpReplyByText:
       record?.rsvp_config?.replyByText || "敬請於 2027 年 03 月 13 日前回覆",
@@ -214,10 +223,9 @@ const Text = ({
 }: {
   params: Promise<{ type: string; msg: string }>;
 }) => {
-  const [isTypewriterDone, setIsTypewriterDone] = useState(false);
+  const [isTypewriterDone, setIsTypewriterDone] = useState(true);
   const { type } = use(params);
   const inviteSlug = decodeURIComponent(type);
-  const msg = useSearchParams().get("msg") ?? "false";
   const is3d = useSearchParams().get("is3d") ?? "true";
 
   const [invitationView, setInvitationView] = useState<InvitationViewState>(
@@ -268,7 +276,6 @@ const Text = ({
 
   const {
     weddingDate,
-    musicUrl,
     typewriterCoupleText,
     typewriterCoupleFontSize,
     typewriterMessageText,
@@ -280,18 +287,9 @@ const Text = ({
     heroMessageText,
     heroMessageFontSize,
     cards,
-    mapAddressText,
-    mapAddressFontSize,
-    mapCaptionText,
-    mapCaptionFontSize,
-    noteText,
-    noteFontSize,
-    scheduleTitleText,
-    scheduleTitleFontSize,
     schedule,
     rsvpMonogram,
     rsvpReplyByText,
-    rsvpReplyByFontSize,
   } = invitationView;
 
   const typewriterKey = `typewriter-${inviteSlug}-${typewriterCoupleText}-${typewriterMessageText}`;
@@ -309,6 +307,7 @@ const Text = ({
             loop={true}
             startTime={5}
             volume={0.4}
+            className="z-60"
           />
 
           {!isTypewriterDone && (
@@ -372,45 +371,59 @@ const Text = ({
 
               <SocialCards cards={cards} />
 
-              <PolaroidMap
-                is3d={is3d}
-                mapConfig={{
-                  queryStyles: {
-                    ...defaultTextStyles,
-                    text: mapAddressText,
-                    fontSize: mapAddressFontSize,
-                    color: "#000000",
-                  },
-                  captionStyles: {
-                    ...defaultTextStyles,
-                    text: mapCaptionText,
-                    fontSize: mapCaptionFontSize,
-                    color: "#000000",
-                  },
-                }}
-              />
-
-              <VintageMemo title="交通方式與備註" text={noteText} />
-
-              <VintageScheduleTimeLine
-                timeLineConfig={{
-                  mainTitleStyles: {
-                    ...defaultTextStyles,
-                    text: scheduleTitleText,
-                    fontSize: scheduleTitleFontSize,
-                  },
-                  targetDate: weddingDate,
-                  items: schedule,
-                }}
-              />
+              <FragmentSlider>
+                {schedule.map((session) => ({
+                  id: session.key,
+                  label: session.title,
+                  content: (
+                    <>
+                      <VintageScheduleTimeLine
+                        timeLineConfig={{
+                          mainTitleStyles: {
+                            ...defaultTextStyles,
+                            text: session.mainTitleText,
+                            fontSize: session.mainTitleFontSize,
+                          },
+                          targetDate: weddingDate,
+                          items: session.items,
+                        }}
+                      />
+                      <PolaroidMap
+                        type={session.key}
+                        is3d={is3d}
+                        mapConfig={{
+                          queryStyles: {
+                            ...defaultTextStyles,
+                            text: session.addressText || "",
+                            fontSize: session.addressFontSize || 20,
+                            color: "#000000",
+                          },
+                          captionStyles: {
+                            ...defaultTextStyles,
+                            text: session.mainTitleText,
+                            fontSize: session.captionFontSize || 20,
+                            color: "#000000",
+                          },
+                        }}
+                      />
+                      <VintageMemo
+                        title="交通方式與備註"
+                        text={session.transportation}
+                      />
+                    </>
+                  ),
+                }))}
+              </FragmentSlider>
 
               <WaxSealRsvp
+                type={schedule.map((session) => session.key)}
+                // type={["ceremony", "banquet"]}
                 rsvpConfig={{
                   monogram: rsvpMonogram,
                   replyByTextStyle: {
                     ...defaultTextStyles,
                     text: rsvpReplyByText,
-                    fontSize: rsvpReplyByFontSize,
+                    fontSize: 20,
                   },
                 }}
               />

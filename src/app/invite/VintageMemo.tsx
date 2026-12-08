@@ -16,21 +16,6 @@ interface VintageMemoProps {
   className?: string;
 }
 
-function renderLineBreaks(value: ReactNode): ReactNode {
-  if (typeof value !== "string") return value;
-
-  const normalized = value.replace(/<br\s*\/?>/gi, "\n").replace(/\\n/g, "\n");
-
-  const lines = normalized.split("\n");
-
-  return lines.map((line, index) => (
-    <span key={index}>
-      {line}
-      {index < lines.length - 1 && <br />}
-    </span>
-  ));
-}
-
 export function VintageMemo({
   title,
   text,
@@ -41,7 +26,7 @@ export function VintageMemo({
 }: VintageMemoProps) {
   return (
     <section
-      className="pt-4 px-1 pb-5"
+      className="pt-4 px-3 pb-5"
       style={{
         position: "relative",
         width: "100%",

@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { useMobile } from "@/shared/context/MobileContext";
 import localFont from "next/font/local";
 import "../globals.css";
-import { caoshuFont, titleFont } from "@/app/invite/[type]/page";
+import { caoshuFont, chenYuluoyan, titleFont } from "@/app/invite/[type]/page";
 type Quaternion = [number, number, number, number];
 
 interface FlipUnitProps {
@@ -327,7 +327,7 @@ export default function VintageHero({
   }, [invitationMessageStyles]);
 
   return (
-    <section className="relative bg-transparent w-full min-h-screen mx-auto flex flex-col-reverse md:block items-stretch justify-end md:justify-start overflow-x-clip md:overflow-hidden select-none">
+    <section className="relative bg-transparent w-full min-h-screen mx-auto flex flex-col-reverse md:block items-stretch justify-end md:justify-start overflow-x-clip md:overflow-hidden select-none ps-6 pe-4">
       <img
         src="../images/all-background-torn.png"
         alt=""
@@ -343,7 +343,7 @@ export default function VintageHero({
           initial={{ opacity: 0 }}
           animate={{ opacity: isFrameFadingIn ? 1 : 0 }}
           transition={{ duration: 0.75, ease: "easeOut" }}
-          className="relative md:absolute md:inset-0 z-0 w-full md:h-full flex items-center justify-center touch-pan-y px-6 pointer-events-none"
+          className="relative md:absolute md:inset-0 z-0 w-full md:h-full flex items-center justify-center touch-pan-y pointer-events-none"
           // style={{ perspective: "1600px" }}
         >
           {/* 可任意 360 度 3D 旋轉的實心相框主體 */}
@@ -426,7 +426,7 @@ export default function VintageHero({
                 fontWeight: 700,
                 fontFamily: titleFont.style.fontFamily,
               }}
-              className={`${titleFont.variable} text-black leading-tight`}
+              className="text-black leading-tight"
             >
               {displayCoupleStyles?.text}
             </h1>
@@ -436,7 +436,7 @@ export default function VintageHero({
                 fontWeight: 700,
                 fontFamily: titleFont.style.fontFamily,
               }}
-              className={`${titleFont.variable} text-black leading-tight`}
+              className="text-black leading-tight"
             >
               {heroCoupleEngText}
             </p>
@@ -444,16 +444,16 @@ export default function VintageHero({
 
           <p
             style={{
-              fontSize: `${invitationMessageTextSizebasePx}px`,
+              fontSize: `28px`,
               fontWeight: 500,
             }}
-            className=" text-white/95 max-w-md text-center mx-auto px-2"
+            className=" text-white/95 max-w-md text-left mx-auto px-2"
           >
             {formattedMessageLines.map((line, idx) => (
               <span
                 key={idx}
-                className={`${caoshuFont.variable} text-black`}
-                style={{ fontFamily: caoshuFont.style.fontFamily }}
+                className="block whitespace-pre-line text-black"
+                style={{ fontFamily: chenYuluoyan.style.fontFamily }}
               >
                 {line}
               </span>

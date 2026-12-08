@@ -1,6 +1,7 @@
 "use server";
 
 import { InvitationData } from "@/app/invite/edit/InvitationClient";
+import { AttendanceSession } from "@/features/dashboard/components/blocks/components/06-rsvp/wax-seal/WaxSealRsvp";
 import { supabase } from "@/lib/supabase";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
@@ -13,6 +14,7 @@ export interface SubmitGuestSampleInput {
   guestCount?: number;
   dietary: string;
   message: string;
+  sessions: AttendanceSession[];
 }
 
 export interface GuestSampleRecord {
@@ -35,6 +37,7 @@ export async function submitGuestSample(
   guestCount: SubmitGuestSampleInput["guestCount"] = 1,
   dietary: SubmitGuestSampleInput["dietary"],
   message: SubmitGuestSampleInput["message"],
+  sessions: SubmitGuestSampleInput["sessions"],
 ): Promise<SubmitGuestSampleResult> {
   const trimmedName = name.trim();
   if (!trimmedName) {
@@ -54,6 +57,7 @@ export async function submitGuestSample(
       guest_count: normalizedCount,
       dietary,
       message,
+      sessions,
     })
     .select("*")
     .single();

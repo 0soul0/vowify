@@ -67,7 +67,7 @@ export function VintageScheduleTimeLine({
 
   return (
     //  <section className="relative bg-transparent w-full mx-auto flex items-center justify-center overflow-hidden select-none"></section>
-    <section className="relative bg-transparent w-full mx-auto flex items-center justify-center overflow-hidden select-none pt-4 px-1 pb-5">
+    <section className="relative bg-transparent w-full mx-auto flex items-center justify-center overflow-hidden select-none pt-4 px-3 pb-5">
       <div
         className="relative mx-auto overflow-hidden bg-transparent px-3 w-full rounded-md "
         aria-label="Wedding Schedule"

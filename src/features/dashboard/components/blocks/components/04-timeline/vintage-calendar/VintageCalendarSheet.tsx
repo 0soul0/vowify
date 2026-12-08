@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { ScheduleEventItem } from "../timeline.types";
-import { titleFont } from "@/app/invite/[type]/page";
+import { chenYuluoyan, titleFont } from "@/app/invite/[type]/page";
 
 interface VintageCalendarSheetProps {
   title: string;
@@ -93,18 +93,18 @@ export function VintageCalendarSheet({
             <h3
               style={{
                 fontWeight: 700,
-                fontFamily: titleFont.style.fontFamily,
+                fontFamily: chenYuluoyan.style.fontFamily,
               }}
-              className="text-[24px] font-bold tracking-wider text-[#241a12]"
+              className="text-[30px] tracking-wider text-[#241a12]"
             >
               {title}
             </h3>
             <h3
               style={{
                 fontWeight: 700,
-                fontFamily: titleFont.style.fontFamily,
+                fontFamily: chenYuluoyan.style.fontFamily,
               }}
-              className="text-[21px] font-bold tracking-wider text-[#241a12]"
+              className="text-[32px] tracking-wider text-[#241a12]"
             >
               {targetDate}
             </h3>
@@ -139,20 +139,29 @@ export function VintageCalendarSheet({
             {/* 可點擊的行程列 */}
             {items.map((item, index) => {
               return (
-                <div key={item.id} className="text-[22px]">
+                <div
+                  style={{
+                    fontWeight: 600,
+                    fontFamily: chenYuluoyan.style.fontFamily,
+                  }}
+                  key={item.id}
+                  className="text-[32px]"
+                >
                   <div className="relative col-span-3 flex items-center">
-                    <img
-                      src={item.icon}
-                      alt=""
-                      aria-hidden="true"
-                      className="h-16 w-16 shrink-0 object-contain"
-                    />
-                    <span className="font-mono font-bold text-[#38291b]">
+                    <div
+                      className={`relative h-14 w-19 shrink-0 overflow-hidden ${index == 0 ? "translate-y-2.5" : ""}`}
+                    >
+                      <img
+                        src={item.icon}
+                        alt=""
+                        aria-hidden="true"
+                        className="h-full w-full scale-180 object-contain"
+                      />
+                    </div>
+                    <span className="font-mono text-[#38291b]">
                       {item.time}
                     </span>
-                    <span className="font-bold text-[#1e150e] ps-2">
-                      {item.title}
-                    </span>
+                    <span className=" text-[#1e150e] ps-2">{item.title}</span>
                   </div>
                 </div>
               );

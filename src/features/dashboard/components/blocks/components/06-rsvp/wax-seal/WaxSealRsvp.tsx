@@ -9,12 +9,22 @@ import { caoshuFont, titleFont } from "@/app/invite/[type]/page";
 import { createPortal } from "react-dom";
 
 export type DietaryPreference = "meat" | "veg";
+// export type AttendanceSession = "ceremony" | "banquet";
+
+const SESSION_LABELS: Record<string, string> = {
+  ceremony: "結婚聚會",
+  banquet: "婚宴",
+};
 
 const MAX_MESSAGE_LENGTH = 200;
 
-export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
+export const WaxSealRsvp = ({
+  rsvpConfig,
+  type,
+}: RsvpProps & { type: string[] }) => {
   const [guestName, setGuestName] = useState("");
   const [status, setStatus] = useState<RsvpStatus>(RSVP_STATUS.IDLE);
+  const [acceptSessions, setAcceptSessions] = useState<string[]>([]);
   const [guestCount, setGuestCount] = useState<number>(1);
   const [dietary, setDietary] = useState<DietaryPreference>("meat"); // 預設吃葷
   const [message, setMessage] = useState(""); // 祝福留言板
@@ -26,12 +36,31 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
 
   const fontFamily = replyByTextStyle.fontFamily || "caoshuFont";
 
-  const handleStatusSelect = (selected: RsvpStatus) => {
-    setStatus(selected);
+  const handleToggleSession = (session: string) => {
     setErrorMsg(null);
-    if (selected === RSVP_STATUS.ACCEPT && guestCount < 1) {
-      setGuestCount(1);
-    }
+    setAcceptSessions((prev) => {
+      const exists = prev.includes(session);
+      const next = exists
+        ? prev.filter((item) => item !== session)
+        : [...prev, session];
+
+      if (next.length > 0) {
+        setStatus(RSVP_STATUS.ACCEPT);
+        if (guestCount < 1) {
+          setGuestCount(1);
+        }
+      } else {
+        setStatus(RSVP_STATUS.IDLE);
+      }
+
+      return next;
+    });
+  };
+
+  const handleDeclineSelect = () => {
+    setAcceptSessions([]);
+    setStatus(RSVP_STATUS.DECLINE);
+    setErrorMsg(null);
   };
 
   const adjustGuests = (delta: number) => {
@@ -45,18 +74,25 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
       return;
     }
     if (!status || status === RSVP_STATUS.IDLE) {
-      setErrorMsg("請選擇您是否出席。");
+      setErrorMsg("請選擇您要出席的場次或回覆無法到場。");
       return;
     }
+    if (status === RSVP_STATUS.ACCEPT && acceptSessions.length === 0) {
+      setErrorMsg("請至少勾選一項出席場次（結婚聚會或婚宴）。");
+      return;
+    }
+
+    const isAccepting = status === RSVP_STATUS.ACCEPT;
 
     const payload: SubmitGuestSampleInput & {
       dietary?: DietaryPreference;
       message?: string;
     } = {
       name: guestName.trim(),
-      status: status === RSVP_STATUS.ACCEPT ? "1" : "0", // 1:接受 0:不接受
-      guestCount: status === RSVP_STATUS.ACCEPT ? guestCount : 0,
-      dietary: status === RSVP_STATUS.ACCEPT ? dietary : "meat",
+      status: isAccepting ? "1" : "0", // 1:接受 0:不接受
+      guestCount: isAccepting ? guestCount : 0,
+      sessions: isAccepting ? acceptSessions : [],
+      dietary: isAccepting ? dietary : "meat",
       message: message.trim(),
     };
 
@@ -64,13 +100,14 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
       setIsSubmitting(true);
       setErrorMsg(null);
 
-      // 注意：請確保 submitGuestSample 函式簽名已支援第四個參數 dietary 與第五個參數 message
+      // 若後端 submitGuestSample 尚未支援 sessions，可視需要改為傳入物件或擴充參數
       const res = await submitGuestSample(
         payload.name,
         payload.status,
         payload.guestCount,
         payload.dietary,
         payload.message,
+        payload.sessions,
       );
 
       if (res.ok) {
@@ -87,6 +124,10 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
       setIsSubmitting(false);
     }
   };
+
+  const selectedSessionText = acceptSessions
+    .map((s) => SESSION_LABELS[s])
+    .join("、");
 
   return (
     <section className="relative bg-transparent w-full mx-auto flex items-center justify-center overflow-hidden select-none pt-6 px-3 pb-7 sm:px-5">
@@ -140,44 +181,112 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
                 />
               </div>
 
-              {/* 出席／婉拒單選區 */}
-              <div
-                role="radiogroup"
-                aria-label="Attendance response"
-                className="flex flex-col sm:flex-row items-start sm:items-center justify-center gap-3 sm:gap-7 w-fit mx-auto"
+              {/* 複選提示小字 */}
+              <p
+                style={{ fontFamily: titleFont.style.fontFamily }}
+                className="mb-3 text-center text-xs tracking-[0.15em] text-[#7E6D58]"
               >
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={status === RSVP_STATUS.ACCEPT}
-                  onClick={() => handleStatusSelect(RSVP_STATUS.ACCEPT)}
-                  className="group flex items-baseline gap-2 text-left focus:outline-none cursor-pointer whitespace-nowrap"
-                >
-                  <span className="inline-flex items-center justify-center w-5 border-b border-[#4A3D30] text-[#6B2D33] font-bold text-sm leading-none pb-0.5">
-                    {status === RSVP_STATUS.ACCEPT ? "✓" : "\u00A0"}
-                  </span>
-                  <span
-                    style={{ fontFamily: titleFont.style.fontFamily }}
-                    className={`transition-colors text-[18px] ${
-                      status === RSVP_STATUS.ACCEPT
-                        ? "text-[#6B2D33] font-medium"
-                        : "text-[#332A21] group-hover:text-[#6B2D33]"
-                    }`}
-                  >
-                    樂意出席
-                  </span>
-                </button>
+                — 出席場次可複選 —
+              </p>
+
+              {/* 出席場次多選（手繪墨水括弧）／婉拒單選（復古菱形），左側垂直對齊 */}
+              <div
+                role="group"
+                aria-label="Attendance response"
+                className="flex flex-col items-start justify-center gap-3.5 w-fit mx-auto"
+              >
+                {type.map((session) => {
+                  const isChecked = acceptSessions.includes(session);
+                  return (
+                    <button
+                      key={session}
+                      type="button"
+                      role="checkbox"
+                      aria-checked={isChecked}
+                      onClick={() => handleToggleSession(session)}
+                      className="group flex items-center gap-2.5 text-left focus:outline-none cursor-pointer whitespace-nowrap"
+                    >
+                      {/* 手繪墨水方括弧 [ ✓ ] */}
+                      <span className="relative inline-flex shrink-0 items-center justify-center w-6 h-5 text-[#4A3D30] group-hover:text-[#6B2D33] transition-colors">
+                        <svg
+                          viewBox="0 0 28 24"
+                          className="absolute inset-0 w-full h-full overflow-visible pointer-events-none"
+                          aria-hidden="true"
+                        >
+                          {/* 左手繪括弧 */}
+                          <path
+                            d="M8,3 C4,3 3,4 3,12 C3,20 4,21 8,21"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.6"
+                            strokeLinecap="round"
+                          />
+                          {/* 右手繪括弧 */}
+                          <path
+                            d="M20,3 C24,3 25,4 25,12 C25,20 24,21 20,21"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.6"
+                            strokeLinecap="round"
+                          />
+                          {/* 選中時的手寫鋼筆勾選筆觸 */}
+                          {isChecked && (
+                            <path
+                              d="M8,12.5 L12.5,17 L21.5,6.5"
+                              fill="none"
+                              stroke="#6B2D33"
+                              strokeWidth="2.4"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          )}
+                        </svg>
+                      </span>
+
+                      <span
+                        style={{ fontFamily: titleFont.style.fontFamily }}
+                        className={`transition-colors text-[18px] ${
+                          isChecked
+                            ? "text-[#6B2D33] font-medium"
+                            : "text-[#332A21] group-hover:text-[#6B2D33]"
+                        }`}
+                      >
+                        樂意出席{SESSION_LABELS[session]}
+                      </span>
+                    </button>
+                  );
+                })}
 
                 <button
                   type="button"
                   role="radio"
                   aria-checked={status === RSVP_STATUS.DECLINE}
-                  onClick={() => handleStatusSelect(RSVP_STATUS.DECLINE)}
-                  className="group flex items-baseline gap-2 text-left focus:outline-none cursor-pointer whitespace-nowrap"
+                  onClick={handleDeclineSelect}
+                  className="group flex items-center gap-2.5 text-left focus:outline-none cursor-pointer whitespace-nowrap"
                 >
-                  <span className="inline-flex items-center justify-center w-5 border-b border-[#4A3D30] text-[#6B2D33] font-bold text-sm leading-none pb-0.5">
-                    {status === RSVP_STATUS.DECLINE ? "✓" : "\u00A0"}
+                  {/* 復古手繪菱形標記 ◇ / ◆ */}
+                  <span className="relative inline-flex shrink-0 items-center justify-center w-6 h-5 text-[#4A3D30] group-hover:text-[#6B2D33] transition-colors">
+                    <svg
+                      viewBox="0 0 28 24"
+                      className="w-4 h-4 overflow-visible pointer-events-none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M14,2 L24,12 L14,22 L4,12 Z"
+                        fill={
+                          status === RSVP_STATUS.DECLINE ? "#6B2D33" : "none"
+                        }
+                        stroke={
+                          status === RSVP_STATUS.DECLINE
+                            ? "#6B2D33"
+                            : "currentColor"
+                        }
+                        strokeWidth="1.8"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
                   </span>
+
                   <span
                     style={{ fontFamily: titleFont.style.fontFamily }}
                     className={`transition-colors text-[18px] ${
@@ -191,10 +300,10 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
                 </button>
               </div>
 
-              {/* 參加人數 & 飲食習慣選擇器（僅選擇 樂意出席 時展開） */}
+              {/* 參加人數 & 飲食習慣選擇器（僅勾選出席場次時展開） */}
               <div
                 className={`w-full grid transition-all duration-300 ease-in-out ${
-                  status === RSVP_STATUS.ACCEPT
+                  status === RSVP_STATUS.ACCEPT && acceptSessions.length > 0
                     ? "grid-rows-[1fr] opacity-100 mt-4 pt-3.5 sm:mt-5 sm:pt-4 border-t border-[#C7B28B]"
                     : "grid-rows-[0fr] opacity-0 mt-0 pt-0 border-t-0 pointer-events-none"
                 }`}
@@ -298,7 +407,7 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
                 </div>
               </div>
 
-              {/* 祝福留言板（選擇出席或婉拒後展開，或預設顯示皆可） */}
+              {/* 祝福留言板 */}
               <div
                 className={`w-full grid transition-all duration-300 ease-in-out ${
                   status !== RSVP_STATUS.IDLE
@@ -355,19 +464,16 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
                     disabled={isSubmitting || isSubmitted}
                     className="group relative inline-flex items-center justify-center px-8 sm:px-9 py-2.5 text-[#582328] text-xs sm:text-sm tracking-[0.22em] transition-transform duration-150 hover:-rotate-1 active:scale-95 disabled:opacity-50 disabled:pointer-events-none cursor-pointer select-none"
                   >
-                    {/* 手繪底紙與不規則雙層墨線 SVG */}
                     <svg
                       viewBox="0 0 200 60"
                       preserveAspectRatio="none"
                       className="absolute inset-0 w-full h-full overflow-visible pointer-events-none"
                       aria-hidden="true"
                     >
-                      {/* 復古米紙底色 */}
                       <path
                         d="M6,9 C55,5 145,6 193,10 C197,25 196,42 192,51 C140,55 58,54 8,50 C4,38 4,21 6,9 Z"
                         className="fill-[#F2E4C8] group-hover:fill-[#EAD6B0] transition-colors duration-200"
                       />
-                      {/* 主手繪墨水外框（粗細微變、帶手抖弧度） */}
                       <path
                         d="M5,10 C52,4 148,5 194,9 C198,24 196,43 192,52 C142,56 54,55 7,51 C3,38 4,20 5,10 Z"
                         fill="none"
@@ -376,7 +482,6 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
                         strokeLinecap="round"
                         strokeLinejoin="round"
                       />
-                      {/* 第二層隨手描繪的細輔助線 */}
                       <path
                         d="M9,7 C65,11 135,4 190,12 C194,27 193,40 189,49 C132,52 62,56 10,48 C6,35 7,22 9,7 Z"
                         fill="none"
@@ -388,7 +493,6 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
                       />
                     </svg>
 
-                    {/* 按鈕文字 */}
                     <span
                       style={{ fontFamily: titleFont.style.fontFamily }}
                       className="relative z-10 flex items-center gap-1.5 font-medium text-[22px]"
@@ -424,15 +528,12 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
                 className="pointer-events-none absolute inset-0 z-0 h-full w-full object-fill drop-shadow-[0_20px_48px_rgba(0,0,0,0.65)]"
               />
 
-              {/* 內容層 */}
               <div className="relative z-10 px-8 py-9 sm:px-12 sm:py-11 md:px-14 md:py-12">
-                {/* 細線內框裝飾 */}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-5 sm:inset-6 border border-[#8C7046]/45"
                 />
 
-                {/* 火漆蠟封勾選章 */}
                 <div className="relative mx-auto mb-3.5 sm:mb-4 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center drop-shadow-[0_6px_14px_rgba(45,16,19,0.45)]">
                   <img
                     src="/images/wax-seal.png"
@@ -453,7 +554,6 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
                   回覆已送出
                 </h2>
 
-                {/* 復古菱形分隔線 */}
                 <div
                   aria-hidden="true"
                   className="my-3 sm:my-3.5 flex items-center justify-center gap-2 text-[#8C7046]"
@@ -468,11 +568,10 @@ export const WaxSealRsvp = ({ rsvpConfig }: RsvpProps) => {
                   className="mx-auto max-w-xs sm:max-w-sm text-base sm:text-lg md:text-xl leading-relaxed text-[#3D3227]"
                 >
                   {status === RSVP_STATUS.ACCEPT
-                    ? `感謝 ${guestName.trim()} 的出席回覆（共 ${guestCount} 位，${dietary === "veg" ? "素食" : "葷食"}），期待與您相聚！`
+                    ? `感謝 ${guestName.trim()} 出席${selectedSessionText}（共 ${guestCount} 位，${dietary === "veg" ? "素食" : "葷食"}），期待與您相聚！`
                     : `感謝 ${guestName.trim()} 的回覆，我們心意已收到，期待未來再相見。`}
                 </p>
 
-                {/* 若有填寫留言，於彈窗內預覽顯示 */}
                 {message.trim() && (
                   <blockquote
                     style={{ fontFamily: titleFont.style.fontFamily }}
