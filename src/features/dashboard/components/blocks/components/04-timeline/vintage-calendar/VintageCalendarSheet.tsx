@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { ScheduleEventItem } from "../timeline.types";
-import { chenYuluoyan, titleFont } from "@/app/invite/[type]/page";
+import { chenYuluoyan } from "@/app/invite/[type]/page";
 
 interface VintageCalendarSheetProps {
   title: string;
@@ -19,9 +19,8 @@ export function VintageCalendarSheet({
   activeId,
   onSelect,
 }: VintageCalendarSheetProps) {
-  // 自動根據婚禮日期計算 [前一天, 婚禮當天, 後一天]
+  // 自動根據婚禮日期計算 [前一天, 婚禮當天]
   const calendarDays = useMemo(() => {
-    // 若傳入 "YYYY-MM-DD" 字串，拆解建立本地 Date 以避免時區偏移導致日期少一天
     const baseDate =
       typeof targetDate === "string"
         ? (() => {
@@ -37,13 +36,12 @@ export function VintageCalendarSheet({
     return [-1, 0].map((offset) => {
       const target = new Date(baseDate);
       target.setDate(baseDate.getDate() + offset);
-      // 補零成兩位數 (例如 08, 18)，若不需要補零可改為 String(target.getDate())
       return String(target.getDate()).padStart(2, "0");
     });
   }, [targetDate]);
 
   return (
-    <div className="relative mx-auto w-full select-none transition-transform duration-300 md:-rotate-1 md:hover:rotate-0">
+    <div className="relative mx-auto w-full select-none transition-transform duration-300 md:-rotate-1 md:hover:rotate-0 lg:rotate-0">
       {/* 隱藏的 SVG 手繪墨水濾鏡：讓直挺的 CSS 框線產生手畫微抖與紙張暈墨感 */}
       <svg className="pointer-events-none absolute h-0 w-0" aria-hidden="true">
         <defs>
@@ -72,7 +70,7 @@ export function VintageCalendarSheet({
       </svg>
 
       {/* 日曆本體：使用 schedule-bg.png 作為線圈復古紙張背景 */}
-      <div className="relative flex flex-col justify-between overflow-hidden px-5 pb-9 pt-12 sm:px-7 sm:pb-11 sm:pt-14">
+      <div className="relative flex flex-col justify-between overflow-hidden px-5 pb-9 pt-12 sm:px-7 sm:pb-11 sm:pt-14 lg:px-12 lg:pb-14 lg:pt-20">
         <img
           src="/images/schedule-bg.png"
           alt=""
@@ -89,13 +87,13 @@ export function VintageCalendarSheet({
           }}
         >
           {/* 日曆主標題列 + 右上角褪色紅墨水印記 */}
-          <div className="relative z-10 mb-3.5 items-center justify-between pb-2">
+          <div className="relative z-10 mb-3.5 lg:mb-5 items-center justify-between pb-2 lg:pb-3">
             <h3
               style={{
                 fontWeight: 700,
                 fontFamily: chenYuluoyan.style.fontFamily,
               }}
-              className="text-[25px] md:text-[37px] tracking-wider text-[#241a12]"
+              className="text-[25px] md:text-[37px] lg:text-[42px] tracking-wider text-[#241a12]"
             >
               {title}
             </h3>
@@ -104,7 +102,7 @@ export function VintageCalendarSheet({
                 fontWeight: 700,
                 fontFamily: chenYuluoyan.style.fontFamily,
               }}
-              className="text-[32px] md:text-[48px] tracking-wider text-[#241a12]"
+              className="text-[32px] md:text-[48px] lg:text-[54px] tracking-wider text-[#241a12]"
             >
               {targetDate}
             </h3>
@@ -138,18 +136,32 @@ export function VintageCalendarSheet({
           <div className="relative z-10 bg-[#ead7b7]/20 text-sm">
             {/* 可點擊的行程列 */}
             {items.map((item, index) => {
+              const isSelected = item.id === activeId;
               return (
                 <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => onSelect(item.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onSelect(item.id);
+                    }
+                  }}
                   style={{
                     fontWeight: 600,
                     fontFamily: chenYuluoyan.style.fontFamily,
                   }}
                   key={item.id}
-                  className="text-[28px] md:text-[42px]"
+                  className={`text-[28px] md:text-[42px] lg:text-[46px] transition-colors lg:cursor-pointer lg:rounded-sm lg:py-1 ${
+                    isSelected ? "lg:bg-[#cbb082]/35" : "lg:hover:bg-[#cbb082]/20"
+                  }`}
                 >
                   <div className="relative col-span-3 flex items-center">
                     <div
-                      className={`relative h-10 w-15 md:h-15 md:w-23 shrink-0 overflow-hidden ${index == 0 ? "translate-y-2.5" : ""}`}
+                      className={`relative h-10 w-15 md:h-15 md:w-23 lg:h-16 lg:w-24 shrink-0 overflow-hidden ${
+                        index == 0 ? "translate-y-2.5" : ""
+                      }`}
                     >
                       <img
                         src={item.icon}
@@ -161,7 +173,7 @@ export function VintageCalendarSheet({
                     <span className="font-mono text-[#38291b] md:px-4">
                       {item.time}
                     </span>
-                    <span className=" text-[#1e150e] ps-2">{item.title}</span>
+                    <span className="text-[#1e150e] ps-2">{item.title}</span>
                   </div>
                 </div>
               );

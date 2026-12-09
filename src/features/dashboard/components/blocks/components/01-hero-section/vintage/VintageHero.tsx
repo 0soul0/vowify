@@ -55,7 +55,7 @@ function FlipUnitCard({ value, label }: FlipUnitProps) {
       const timer = setTimeout(() => {
         setIsFlipping(false);
         setPreviousValue(formattedValue);
-      }, 500); // 需與 CSS 總動畫時間 (0.22s + 0.28s) 一致
+      }, 500);
 
       return () => clearTimeout(timer);
     }
@@ -76,19 +76,19 @@ function FlipUnitCard({ value, label }: FlipUnitProps) {
 
   return (
     <div
-      className="relative flex flex-col items-center rounded-sm border border-[#A8895E]/70 px-2 py-2 sm:py-2.5 text-center shadow-[inset_0_1px_2px_rgba(255,248,232,0.85),0_4px_12px_rgba(0,0,0,0.35)]"
+      className="relative flex flex-col items-center rounded-sm border border-[#A8895E]/70 px-2 py-2 sm:py-2.5 lg:px-3 lg:py-3 text-center shadow-[inset_0_1px_2px_rgba(255,248,232,0.85),0_4px_12px_rgba(0,0,0,0.35)]"
       style={cardBgStyle}
     >
       {/* 底部單位標籤 (DAYS / HRS / MIN / SEC) */}
       <div
-        className={`order-2 relative z-30 mt-1.5 text-[16px] sm:text-[18px] tracking-[0.18em] text-[#6E5132] font-semibold ${playfairItalic.className}`}
+        className={`order-2 relative z-30 mt-1.5 text-[16px] sm:text-[18px] lg:text-[15px] tracking-[0.18em] text-[#6E5132] font-semibold ${playfairItalic.className}`}
       >
         {label}
       </div>
 
       {/* 3D 翻頁數字容器 */}
       <div
-        className="order-1 relative w-full h-11 sm:h-12 font-bold tracking-[0.08em] text-[#2B1D14] tabular-nums select-none text-3xl rounded-xs shadow-[inset_0_1px_3px_rgba(43,29,20,0.2)]"
+        className="order-1 relative w-full h-11 sm:h-12 lg:h-14 font-bold tracking-[0.08em] text-[#2B1D14] tabular-nums select-none text-3xl lg:text-4xl rounded-xs shadow-[inset_0_1px_3px_rgba(43,29,20,0.2)]"
         style={{ perspective: "750px", transformStyle: "preserve-3d" }}
       >
         {/* 1. 靜態上半部（顯示新數字） */}
@@ -115,7 +115,6 @@ function FlipUnitCard({ value, label }: FlipUnitProps) {
         {isFlipping && (
           <div>
             <React.Fragment key={currentValue}>
-              {/* 舊數字上半部向下折疊 */}
               <div
                 className="flip-card-top absolute inset-x-0 top-0 z-10 h-1/2 overflow-hidden rounded-t-xs border-b border-[#5C4428]/30"
                 style={topLeafStyle}
@@ -125,7 +124,6 @@ function FlipUnitCard({ value, label }: FlipUnitProps) {
                 </span>
               </div>
 
-              {/* 新數字下半部向下展開覆蓋 */}
               <div
                 className="flip-card-bottom absolute inset-x-0 bottom-0 z-20 h-1/2 overflow-hidden rounded-b-xs shadow-[0_3px_6px_rgba(43,29,20,0.25)]"
                 style={bottomLeafStyle}
@@ -165,6 +163,7 @@ export default function VintageHero({
     targetDate != null ? calculateTimeLeft(targetDate) : EMPTY_TIME_LEFT,
   );
   const { isMobile } = useMobile();
+
   useEffect(() => {
     const frameTimer = setTimeout(() => {
       setIsFrameFadingIn(true);
@@ -223,32 +222,32 @@ export default function VintageHero({
   const contentTextSize = nameTextSize * 0.85;
 
   return (
-    <section className="relative bg-transparent w-full min-h-screen mx-auto flex flex-col md:flex-col overflow-x-clip select-none px-4 pt-6">
+    <section className="relative bg-transparent w-full max-w-[1440px] min-h-screen mx-auto flex flex-col lg:grid lg:grid-cols-12 lg:items-center lg:gap-8 xl:gap-12 overflow-x-clip select-none px-4 sm:px-8 lg:px-10 pt-6 pb-10 lg:py-8">
       <img
         src="../images/all-background-torn.png"
         alt=""
         aria-hidden="true"
-        className="fixed inset-0 -z-10 h-full w-full drop-shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
+        className="fixed inset-0 -z-10 h-full w-full object-cover drop-shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
       />
 
       {/* =========================================================
-2. 前景資訊層
+2. 前景資訊層（桌機左側 5 欄）
        ========================================================= */}
-      <div className="relative z-10 pointer-events-none w-full mx-auto flex flex-col md:bacl">
+      <div className="relative z-10 pointer-events-none w-full lg:col-span-5 mx-auto flex flex-col justify-between gap-6 lg:gap-8">
         {/* 頂部區塊：新人姓名 + invitationMessage */}
         <div
-          className="pointer-events-auto w-full mx-auto flex flex-col items-center text-center select-text"
+          className="pointer-events-auto relative w-full mx-auto flex flex-col items-center lg:items-start text-center lg:text-left select-text"
           style={{
             fontFamily:
               '"Courier Prime", "Courier New", var(--font-serif-tc), Georgia, serif',
           }}
         >
-          <div className="w-full flex flex-col items-center justify-center text-center gap-2 ">
+          <div className="relative w-full flex flex-col items-center lg:items-start justify-center gap-2 lg:gap-3">
             <div
               aria-hidden="true"
               className="
                 pointer-events-none absolute -inset-x-3 -inset-y-1.5 -z-10
-                rounded-xl md:bg-[#EFE0BE]/20 blur-[6px]
+                rounded-xl lg:bg-[#EFE0BE]/25 blur-[6px]
               "
             />
             <h1
@@ -276,12 +275,12 @@ export default function VintageHero({
               fontSize: `${contentTextSize}px`,
               fontWeight: 500,
             }}
-            className="text-white/95 w-full mx-auto"
+            className="text-white/95 w-full mx-auto mt-2 lg:mt-4 max-w-xl"
           >
             {formattedMessageLines.map((line, idx) => (
               <span
                 key={idx}
-                className="block whitespace-pre-line text-black"
+                className="block whitespace-pre-line text-black leading-relaxed"
                 style={{ fontFamily: chenYuluoyan.style.fontFamily }}
               >
                 {line}
@@ -291,8 +290,8 @@ export default function VintageHero({
         </div>
 
         {/* 底部倒數器 */}
-        <div className="w-full flex flex-col items-center mb-6 sm:mb-10">
-          <div className="pointer-events-auto w-full max-w-md flex flex-col items-center text-center select-text">
+        <div className="w-full flex flex-col items-center lg:items-start mb-6 sm:mb-10 lg:mb-0">
+          <div className="pointer-events-auto w-full max-w-md flex flex-col items-center lg:items-start text-center select-text">
             {targetDate && (
               <div className="w-full mt-2">
                 <div className="grid grid-cols-4 gap-2 sm:gap-3">
@@ -311,19 +310,19 @@ export default function VintageHero({
       </div>
 
       {/* =========================================================
-1. 背景層：3D 復古歲月感相框
+1. 背景層：3D 復古歲月感相框（桌機右側 7 欄放大呈現）
        ========================================================= */}
       {photoUrl && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: isFrameFadingIn ? 1 : 0 }}
           transition={{ duration: 0.75, ease: "easeOut" }}
-          className="relative md:absolute md:inset-0 z-0 w-full h-full flex items-center justify-center touch-pan-y pointer-events-none"
+          className="relative lg:col-span-7 z-0 w-full h-full flex items-center justify-center touch-pan-y pointer-events-none mt-2 lg:mt-0"
         >
           <div
-            className="relative w-full max-w-4xl h-full mx-auto select-none"
+            className="relative w-full max-w-2xl sm:max-w-3xl lg:max-w-none aspect-[2/3] lg:aspect-auto lg:h-[78vh] lg:min-h-[580px] lg:max-h-[820px] mx-auto select-none"
             style={{
-              perspective: "900px",
+              perspective: "1100px",
             }}
           >
             <div
@@ -335,7 +334,7 @@ export default function VintageHero({
               }}
             >
               {/* 側邊厚度層：往後方堆疊出木框側壁 */}
-              {[-12, -9, -6, -3].map((z) => (
+              {[-14, -10, -7, -3].map((z) => (
                 <div
                   key={z}
                   className="pointer-events-none absolute inset-0 rounded-[28px] border-2 border-[#4d2d18]/90 bg-[#3f2412]/40"
@@ -347,7 +346,7 @@ export default function VintageHero({
 
               {/* 正面主體：木頭相框 + 照片 + 凹槽內陰影 */}
               <div
-                className="relative w-full h-full rounded-[28px] shadow-[0_18px_28px_rgba(0,0,0,0.25)]"
+                className="relative w-full h-full rounded-[28px] shadow-[0_22px_36px_rgba(0,0,0,0.3)]"
                 style={{
                   transform: "translateZ(0px)",
                 }}
@@ -361,7 +360,7 @@ export default function VintageHero({
                 />
 
                 {/* 前景：照片 + 凹槽內陰影 */}
-                <div className="absolute inset-0 z-10 px-7 py-7">
+                <div className="absolute inset-0 z-10 px-4 py-9 lg:px-11 lg:py-11">
                   <div className="relative w-full h-full rounded-[20px] translate-y-0.5 overflow-hidden">
                     <img
                       src={photoUrl}

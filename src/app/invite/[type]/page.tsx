@@ -234,7 +234,7 @@ const Text = ({
 }: {
   params: Promise<{ type: string; msg: string }>;
 }) => {
-  const [isTypewriterDone, setIsTypewriterDone] = useState(false);
+  const [isTypewriterDone, setIsTypewriterDone] = useState(true);
   const { type } = use(params);
   const inviteSlug = decodeURIComponent(type);
   const is3d = useSearchParams().get("is3d") ?? "true";
