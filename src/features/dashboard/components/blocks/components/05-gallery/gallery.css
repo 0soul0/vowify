@@ -687,16 +687,16 @@
 
 @media (min-width: 640px) {
   .fan-card {
-    width: 13rem;
-    height: 18.5rem;
+    width: 19rem;
+    height: 27.5rem;
     border-radius: 0.25rem;
   }
 }
 
 @media (min-width: 1024px) {
   .fan-card {
-    width: 16.5rem;
-    height: 24rem;
+    width: 24.5rem;
+    height: 36rem;
     border-radius: 0.25rem;
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { titleFont } from "@/app/invite/[type]/page";
+import { useMobile } from "@/shared/context/MobileContext";
 import React, { useMemo } from "react";
 
 interface WaxSealProps {
@@ -11,11 +12,13 @@ interface WaxSealProps {
 export function WaxSeal({ letter, className = "" }: WaxSealProps) {
   const displayText = (letter || "").trim().toUpperCase() || "A";
   const charCount = Array.from(displayText).length;
+  const { isMobile } = useMobile();
 
   const metrics = useMemo(() => {
     // 1 字=1x (84x86)，2 字=1.22x (102x105)，3 字以上逐步放大，上限 1.75x
+    const time = isMobile ? 1 : 1.5;
     const multiplier =
-      charCount <= 1 ? 1 : Math.min(1.75, 1.22 + (charCount - 2) * 0.18);
+      charCount <= 1 ? 1 : Math.min(1.75, 1.22 + (charCount - 2) * 0.18) * time;
 
     const width = Math.round(84 * multiplier);
     const height = Math.round(86 * multiplier);
@@ -29,7 +32,7 @@ export function WaxSeal({ letter, className = "" }: WaxSealProps) {
           : Math.max(20, Math.round(38 / (1 + (charCount - 1) * 0.42)));
 
     return { width, height, svgFontSize };
-  }, [charCount]);
+  }, [charCount, isMobile]);
 
   return (
     <div

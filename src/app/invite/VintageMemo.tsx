@@ -16,17 +16,10 @@ interface VintageMemoProps {
   className?: string;
 }
 
-export function VintageMemo({
-  title,
-  text,
-  children,
-  bgImage, // 替換為你儲存的正面筆記本圖片路徑
-  style,
-  className = "",
-}: VintageMemoProps) {
+export function VintageMemo({ title, text, bgImage }: VintageMemoProps) {
   return (
     <section
-      className="pt-4 px-3 pb-5"
+      className="pt-4 px-6 pb-5"
       style={{
         position: "relative",
         width: "100%",
@@ -43,7 +36,7 @@ export function VintageMemo({
         <h3
           style={{
             margin: "0 0 clamp(8px, 2vw, 14px) 0",
-            fontSize: "28px",
+            // fontSize: "28px",
             fontWeight: 700,
             letterSpacing: "0.05em",
             borderBottom: "1px dashed rgba(92, 68, 51, 0.35)",
@@ -52,6 +45,7 @@ export function VintageMemo({
             overflowWrap: "break-word",
             fontFamily: titleFont.style.fontFamily,
           }}
+          className="text-[28px] md:text-[42px]"
         >
           {title}
         </h3>
@@ -65,21 +59,23 @@ export function VintageMemo({
           margin: 0,
           width: "100%",
           minWidth: 0,
-          fontSize: "18px",
+          // fontSize: "18px",
           fontWeight: 600,
           lineHeight: 1.75,
           letterSpacing: "0.03em",
         }}
+        className="text-[18px] md:text-[27px]"
       >
         <img
           src="../images/icon_mrt.png"
           alt="MRT icon"
           style={{
-            width: "28px",
-            height: "28px",
+            // width: "28px",
+            // height: "28px",
             marginTop: 0,
             flexShrink: 0,
           }}
+          className="h-9 w-9  md:h-14 md:w-14"
         />
         <span
           style={{
@@ -101,21 +97,23 @@ export function VintageMemo({
           margin: 0,
           width: "100%",
           minWidth: 0,
-          fontSize: "18px",
+          // fontSize: "18px",
           fontWeight: 600,
           lineHeight: 1.75,
           letterSpacing: "0.03em",
         }}
+        className="text-[18px] md:text-[27px]"
       >
         <img
           src="../images/icon_car.png"
           alt="MRT icon"
           style={{
-            width: "28px",
-            height: "28px",
+            // width: "28px",
+            // height: "28px",
             marginTop: 0,
             flexShrink: 0,
           }}
+          className="h-9 w-9  md:h-14 md:w-14"
         />
         <span
           style={{

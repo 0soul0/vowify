@@ -14,6 +14,8 @@ import {
 import React from "react";
 import { HeroConfig } from "../../01-hero-section/hero.type";
 import { defaultTextStyles } from "../../../block.type";
+import { useMobile } from "@/shared/context/MobileContext";
+import { playfairItalic } from "@/app/invite/[type]/page";
 
 // const INVITATION_TYPING_LINES = [
 //   "TOGETHER WITH THEIR FAMILIES",
@@ -65,11 +67,11 @@ export default function TypewriterInvitation({
     width: 1200,
     height: 800,
   });
-
+  const { isMobile } = useMobile();
   const messageTextSize = heroConfig.invitationMessageStyles?.fontSize || 25;
-
+  console.log(isMobile);
   const charsPerLine = useMemo(() => {
-    return 10;
+    return 12;
     // return Math.max(6, Math.floor(windowSize.width / (messageTextSize * 1.05)));
   }, [messageTextSize, windowSize.width]);
 
@@ -103,7 +105,7 @@ export default function TypewriterInvitation({
       ["", "", String(INVITATION_TYPING_LINES[0]?.[2] ?? messageTextSize)],
     ]);
     setStage(INVITATION_STATUS.START);
-    onTriggerPlay()
+    onTriggerPlay();
   };
 
   const handleResize = () => {
@@ -147,7 +149,8 @@ export default function TypewriterInvitation({
 
       if (charIdx < activeText.length) {
         const char = activeText[charIdx];
-        const delay = 90 + seededRandom() * 70;
+        // const delay = 70;
+        const delay = 0;
 
         setActiveKey(resolveKeyForChar(char));
         if (releaseTimer) clearTimeout(releaseTimer);
@@ -289,7 +292,7 @@ export default function TypewriterInvitation({
     return sum + perLineVh;
   }, 0);
 
-  const activeY = `calc(20vh - ${totalLineVh.toFixed(2)}vh)`;
+  const activeY = `calc(35vh - ${totalLineVh.toFixed(2)}vh)`;
 
   return (
     <div className="relative w-full min-h-screen overflow-x-hidden overflow-y-auto text-[#2C221A] select-none font-serif flex items-center justify-center">
@@ -340,7 +343,7 @@ export default function TypewriterInvitation({
           <motion.div
             initial={{
               height: `${windowSize.height * 0.8}px`,
-              width: `${windowSize.height * 0.65}px`,
+              width: `${windowSize.width * 0.8}px`,
               y: "calc(20vh)",
             }}
             animate={
@@ -352,8 +355,8 @@ export default function TypewriterInvitation({
                     y: 0,
                   }
                 : {
-                    height: `${windowSize.height * 0.8}px`,
-                    width: `${windowSize.height * 0.65}px`,
+                    height: `${windowSize.height * 1}px`,
+                    width: `${windowSize.width * 1}px`,
                     y: activeY,
                   }
             }
@@ -372,10 +375,10 @@ export default function TypewriterInvitation({
             {/* 信紙文字（鎖定基準寬度，放大時維持原本排版與斷行） */}
             <div className="relative z-10 w-full h-full overflow-hidden flex flex-col justify-start items-center">
               <div
-                style={{
-                  maxWidth: paperWidthPx ? `${paperWidthPx}px` : undefined,
-                }}
-                className="w-full flex flex-col items-center text-center origin-top"
+              // style={{
+              //   maxWidth: paperWidthPx ? `${paperWidthPx}px` : undefined,
+              // }}
+              // className="w-full flex flex-col items-center text-center origin-top"
               >
                 {enhancedChildren}
               </div>
@@ -386,8 +389,8 @@ export default function TypewriterInvitation({
           {stage !== INVITATION_STATUS.COMPLETED && (
             <motion.div
               initial={{
-                height: `${windowSize.height * 0.7 * 1.2 * 0.75}px`,
-                width: `${windowSize.height * 0.7 * 1.2}px`,
+                height: `${windowSize.height * 0.4 * 1.3}px`,
+                width: `${windowSize.width * 1.3}px`,
                 bottom: 0,
                 y: "calc(20vh)",
               }}
@@ -395,17 +398,17 @@ export default function TypewriterInvitation({
               animate={
                 stage === INVITATION_STATUS.TRANSITIONING
                   ? {
-                      height: `${windowSize.height * 0.7 * 1.2 * 0.75 * 1.25}px`,
-                      width: `${windowSize.height * 0.7 * 1.2 * 1.25}px`,
+                      height: `${windowSize.height}px`,
+                      width: `${windowSize.width}px`,
                       bottom: 0,
                       y: "calc(100vh)",
                       opacity: 0,
                     }
                   : {
-                      height: `${windowSize.height * 0.7 * 1.2 * 0.75}px`,
-                      width: `${windowSize.height * 0.7 * 1.2}px`,
+                      height: `${windowSize.height * 0.4 * 1.3}px`,
+                      width: `${windowSize.width * 1.3}px`,
                       bottom: 0,
-                      y: "calc(20vh)",
+                      y: "calc(10vh)",
                       opacity: 1,
                     }
               }
@@ -509,8 +512,10 @@ export default function TypewriterInvitation({
                 <div className="flex justify-center my-1">
                   <div className="px-4 py-0.5 rounded-sm bg-gradient-to-b from-[#2A2118] to-[#140F0B] border border-[#C5A059] shadow-[0_2px_6px_rgba(0,0,0,0.8)] flex items-center gap-2">
                     <span className="w-1 h-1 rounded-full bg-[#D4AF37]" />
-                    <span className="text-[10px] font-semibold tracking-[0.3em] uppercase text-[#EBD08A]">
-                      Underwood • 2025
+                    <span
+                      className={`text-[17px] md:text-[25px] font-semibold tracking-[0.3em] uppercase text-[#EBD08A] ${playfairItalic.className}`}
+                    >
+                      Lord • 2025
                     </span>
                     <span className="w-1 h-1 rounded-full bg-[#D4AF37]" />
                   </div>
@@ -581,7 +586,7 @@ export default function TypewriterInvitation({
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#D4AF37] opacity-65" />
                       <span className="relative inline-flex rounded-full h-4 w-4 bg-[#F6EFEA] shadow" />
                     </span>
-                    <span className="px-5 py-2 rounded-full bg-[#140F0B]/95 text-[#F2E6D0] text-[20px] font-medium tracking-widest border border-[#C5A059] shadow-2xl">
+                    <span className="px-5 py-2 rounded-full bg-[#140F0B]/95 text-[#F2E6D0] text-[20px] md:text-[30px] font-medium tracking-widest border border-[#C5A059] shadow-2xl">
                       點擊打字機開啟情書
                     </span>
                   </motion.div>

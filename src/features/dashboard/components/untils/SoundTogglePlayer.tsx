@@ -236,8 +236,8 @@ export function SoundTogglePlayer({
         {isPlaying ? (
           /* 聲音開啟圖示 */
           <svg
-            width="22"
-            height="22"
+            // width="22"
+            // height="22"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -245,6 +245,7 @@ export function SoundTogglePlayer({
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden="true"
+            className="w-6 h-6 md:w-9 md:h-9"
           >
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
             <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
@@ -253,8 +254,8 @@ export function SoundTogglePlayer({
         ) : (
           /* 聲音關閉 / 靜音圖示 */
           <svg
-            width="22"
-            height="22"
+            // width="22"
+            // height="22"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -262,6 +263,7 @@ export function SoundTogglePlayer({
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden="true"
+            className="w-6 h-6 md:w-9 md:h-9"
           >
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
             <line x1="23" y1="9" x2="17" y2="15" />

@@ -498,7 +498,11 @@ export default function SocialCards({ cards }: SocialCardsProps) {
           <div
             ref={centerPinAnchorRef}
             aria-hidden="true"
-            className="pointer-events-none absolute z-40 h-62 sm:h-74 lg:h-96 flex justify-center"
+            style={{
+              transform: "translateY(100px)",
+            }}
+            // h-62 sm:h-74 lg:h-196
+            className="pointer-events-none absolute z-40 h-62 md:h-110 lg:h-140 flex justify-center"
           >
             {/* 釘孔陰影（緊貼圖釘針尖扎入點，不飄浮） */}
             <span
@@ -707,7 +711,6 @@ export default function SocialCards({ cards }: SocialCardsProps) {
               </svg>
             </span>
           </div>
-          
         </div>
       </div>
 

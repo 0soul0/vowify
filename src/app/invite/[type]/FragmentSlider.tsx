@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { titleFont } from "./page";
+import { caoshuFont, titleFont } from "./page";
 
 export interface SlideFragmentItem {
   id: string;
@@ -230,11 +230,11 @@ export default function FragmentSlider({ children }: FragmentSliderProps) {
               type="button"
               onClick={() => goToSlide(idx)}
               style={{
-                fontSize: "23px",
+                // fontSize: "23px",
                 fontWeight: 500,
-                fontFamily: titleFont.style.fontFamily,
+                fontFamily: caoshuFont.style.fontFamily,
               }}
-              className={`group relative overflow-hidden rounded-full px-5 py-1.5 tracking-wider transition-all duration-300 ease-out cursor-pointer select-none ${
+              className={`text-[20px] md:text-[30px] group relative overflow-hidden rounded-full px-5 py-1.5 tracking-wider transition-all duration-300 ease-out cursor-pointer select-none ${
                 isActive
                   ? "-translate-y-0.5 scale-[1.02] border border-[#4a4337]/90 bg-gradient-to-b from-[#2c2925] via-[#211f1c] to-[#171614] text-[#efe7d3] shadow-[0_5px_14px_rgba(24,20,15,0.42),inset_0_1px_0_rgba(245,235,210,0.22),inset_0_-2px_4px_rgba(0,0,0,0.65)] active:translate-y-0 active:scale-[0.97]"
                   : "border border-[#b9ad8e]/75 bg-gradient-to-b from-[#ede6d4]/95 via-[#e3dac4]/90 to-[#d5caa9]/90 text-[#3b3429] shadow-[0_2px_6px_rgba(78,66,46,0.18),inset_0_1px_0_rgba(255,250,238,0.75),inset_0_-1px_3px_rgba(125,108,78,0.28)] hover:-translate-y-0.5 hover:border-[#9e8f6e] hover:from-[#f2ecdc] hover:to-[#dcd0b2] hover:shadow-[0_4px_10px_rgba(78,66,46,0.24),inset_0_1px_0_rgba(255,252,244,0.85)] active:translate-y-0 active:scale-[0.97]"

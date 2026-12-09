@@ -12,7 +12,7 @@ export type DietaryPreference = "meat" | "veg";
 // export type AttendanceSession = "ceremony" | "banquet";
 
 const SESSION_LABELS: Record<string, string> = {
-  ceremony: "結婚聚會",
+  ceremony: "結婚聚會(不收禮)",
   banquet: "婚宴",
 };
 
@@ -164,7 +164,7 @@ export const WaxSealRsvp = ({
                 <label
                   htmlFor="rsvp-guest-name"
                   style={{ fontFamily: titleFont.style.fontFamily }}
-                  className="shrink-0 whitespace-nowrap text-[18px] leading-none select-none text-[#332A21] font-bold"
+                  className="shrink-0 whitespace-nowrap text-[18px] md:text-[27px] leading-none select-none text-[#332A21] font-bold"
                 >
                   姓名
                 </label>
@@ -184,7 +184,7 @@ export const WaxSealRsvp = ({
               {/* 複選提示小字 */}
               <p
                 style={{ fontFamily: titleFont.style.fontFamily }}
-                className="mb-3 text-center text-xs tracking-[0.15em] text-[#7E6D58]"
+                className="mb-3 text-center md:text-[24px] text-[17px] tracking-[0.15em] text-[#7E6D58]"
               >
                 — 出席場次可複選 —
               </p>
@@ -245,7 +245,7 @@ export const WaxSealRsvp = ({
 
                       <span
                         style={{ fontFamily: titleFont.style.fontFamily }}
-                        className={`transition-colors text-[18px] ${
+                        className={`transition-colors text-[18px] md:text-[27px] ${
                           isChecked
                             ? "text-[#6B2D33] font-medium"
                             : "text-[#332A21] group-hover:text-[#6B2D33]"
@@ -289,7 +289,7 @@ export const WaxSealRsvp = ({
 
                   <span
                     style={{ fontFamily: titleFont.style.fontFamily }}
-                    className={`transition-colors text-[18px] ${
+                    className={`transition-colors text-[14px] md:text-[20px] ${
                       status === RSVP_STATUS.DECLINE
                         ? "text-[#6B2D33] font-medium"
                         : "text-[#332A21] group-hover:text-[#6B2D33]"
@@ -313,7 +313,7 @@ export const WaxSealRsvp = ({
                   <div className="flex items-center justify-between w-full max-w-64 sm:max-w-70 mx-auto">
                     <span
                       style={{ fontFamily: titleFont.style.fontFamily }}
-                      className="text-[#3D3227] text-[18px]"
+                      className="text-[#3D3227] text-[18px] md:text-[27px]"
                     >
                       賓客人數
                     </span>
@@ -323,14 +323,14 @@ export const WaxSealRsvp = ({
                         onClick={() => adjustGuests(-1)}
                         disabled={guestCount <= 1}
                         aria-label="Decrease guest count"
-                        className="w-7 h-7 rounded-full border border-[#4A3D30]/70 flex items-center justify-center hover:bg-[#3D3227] hover:text-[#E7D5AE] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+                        className="w-6 h-6 md:w-10 md:h-10 rounded-full border border-[#4A3D30]/70 flex items-center justify-center hover:bg-[#3D3227] hover:text-[#E7D5AE] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
                       >
                         −
                       </button>
                       <span
                         style={{ fontFamily: titleFont.style.fontFamily }}
                         aria-live="polite"
-                        className="w-6 text-center font-medium tabular-nums text-[18px]"
+                        className="w-6 text-center font-medium tabular-nums text-[18px] md:text-[27px]"
                       >
                         {guestCount}
                       </span>
@@ -339,7 +339,7 @@ export const WaxSealRsvp = ({
                         onClick={() => adjustGuests(1)}
                         disabled={guestCount >= maxGuests}
                         aria-label="Increase guest count"
-                        className="w-7 h-7 rounded-full border border-[#4A3D30]/70 flex items-center justify-center hover:bg-[#3D3227] hover:text-[#E7D5AE] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+                        className="w-6 h-6 md:w-10 md:h-10 rounded-full border border-[#4A3D30]/70 flex items-center justify-center hover:bg-[#3D3227] hover:text-[#E7D5AE] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
                       >
                         +
                       </button>
@@ -354,7 +354,7 @@ export const WaxSealRsvp = ({
                   >
                     <span
                       style={{ fontFamily: titleFont.style.fontFamily }}
-                      className="text-[#3D3227] text-[18px]"
+                      className="text-[#3D3227] text-[18px] md:text-[27px]"
                     >
                       飲食偏好
                     </span>
@@ -371,7 +371,7 @@ export const WaxSealRsvp = ({
                         </span>
                         <span
                           style={{ fontFamily: titleFont.style.fontFamily }}
-                          className={`text-[18px] transition-colors ${
+                          className={`text-[16px] md:text-[24px] transition-colors ${
                             dietary === "meat"
                               ? "text-[#6B2D33] font-medium"
                               : "text-[#332A21] group-hover:text-[#6B2D33]"
@@ -393,7 +393,7 @@ export const WaxSealRsvp = ({
                         </span>
                         <span
                           style={{ fontFamily: titleFont.style.fontFamily }}
-                          className={`text-[19px] transition-colors ${
+                          className={`text-[16px] md:text-[24px] transition-colors ${
                             dietary === "veg"
                               ? "text-[#6B2D33] font-medium"
                               : "text-[#332A21] group-hover:text-[#6B2D33]"
@@ -420,11 +420,11 @@ export const WaxSealRsvp = ({
                     <label
                       htmlFor="rsvp-guest-message"
                       style={{ fontFamily: titleFont.style.fontFamily }}
-                      className="shrink-0 whitespace-nowrap text-[18px] leading-none select-none text-[#332A21] font-bold"
+                      className="shrink-0 whitespace-nowrap text-[18px] md:text-[27px] leading-none select-none text-[#332A21] font-bold"
                     >
                       祝福留言
                     </label>
-                    <span className="text-[11px] tabular-nums text-[#7E6D58]">
+                    <span className="text-[11px] md:text-[16px] tabular-nums text-[#7E6D58]">
                       {message.length}/{MAX_MESSAGE_LENGTH}
                     </span>
                   </div>
@@ -432,7 +432,7 @@ export const WaxSealRsvp = ({
                   <div className="relative">
                     <textarea
                       id="rsvp-guest-message"
-                      rows={3}
+                      rows={5}
                       maxLength={MAX_MESSAGE_LENGTH}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
@@ -442,7 +442,7 @@ export const WaxSealRsvp = ({
                         backgroundImage:
                           "repeating-linear-gradient(to bottom, transparent, transparent 31px, rgba(74, 61, 48, 0.35) 31px, rgba(74, 61, 48, 0.35) 32px)",
                       }}
-                      className="w-full resize-none bg-transparent px-1.5 py-1 text-[18px] leading-8 text-[#2E251D] placeholder:text-[#7E6D58]/75 focus:outline-none focus:border-[#6B2D33] transition-colors select-text"
+                      className="w-full resize-none bg-transparent px-1.5 py-1 text-[18px] md:text-[27px] leading-8 text-[#2E251D] placeholder:text-[#7E6D58]/75 focus:outline-none focus:border-[#6B2D33] transition-colors select-text"
                     />
                   </div>
                 </div>
@@ -495,7 +495,7 @@ export const WaxSealRsvp = ({
 
                     <span
                       style={{ fontFamily: titleFont.style.fontFamily }}
-                      className="relative z-10 flex items-center gap-1.5 font-medium text-[22px]"
+                      className="relative z-10 flex items-center gap-1.5 font-medium text-[18px] md:text-[26px]"
                     >
                       {isSubmitting
                         ? "傳送中..."
@@ -549,7 +549,7 @@ export const WaxSealRsvp = ({
                 <h2
                   id="rsvp-success-title"
                   style={{ fontFamily: titleFont.style.fontFamily }}
-                  className="text-2xl sm:text-[18px] md:text-3xl tracking-wider text-[#2E251D]"
+                  className="text-[24px] md:text-[36px] md:text-3xl tracking-wider text-[#2E251D]"
                 >
                   回覆已送出
                 </h2>
@@ -565,7 +565,7 @@ export const WaxSealRsvp = ({
 
                 <p
                   style={{ fontFamily: titleFont.style.fontFamily }}
-                  className="mx-auto max-w-xs sm:max-w-sm text-base sm:text-lg md:text-xl leading-relaxed text-[#3D3227]"
+                  className="mx-auto max-w-xs sm:max-w-sm text-[18px] md:text-[26px] leading-relaxed text-[#3D3227]"
                 >
                   {status === RSVP_STATUS.ACCEPT
                     ? `感謝 ${guestName.trim()} 出席${selectedSessionText}（共 ${guestCount} 位，${dietary === "veg" ? "素食" : "葷食"}），期待與您相聚！`
@@ -575,7 +575,7 @@ export const WaxSealRsvp = ({
                 {message.trim() && (
                   <blockquote
                     style={{ fontFamily: titleFont.style.fontFamily }}
-                    className="mx-auto mt-3 max-w-xs sm:max-w-sm border-l-2 border-[#8C7046]/60 pl-3 text-left text-sm sm:text-base italic text-[#524334]"
+                    className="mx-auto mt-3 max-w-xs sm:max-w-sm border-l-2 border-[#8C7046]/60 pl-3 text-left text-[18px] md:text-[26px] text-[#524334]"
                   >
                     「{message.trim()}」
                   </blockquote>
@@ -589,7 +589,7 @@ export const WaxSealRsvp = ({
                       setIsSubmitted(true);
                     }}
                     style={{ fontFamily: titleFont.style.fontFamily }}
-                    className="w-full sm:w-auto min-w-36 px-8 py-2.5 bg-[#582328] hover:bg-[#43191D] active:scale-[0.99] text-[#F2E4C8] text-xs sm:text-sm tracking-[0.22em] rounded-xs border border-[#7A3238]/60 shadow-[0_4px_12px_rgba(45,16,19,0.35)] transition-all cursor-pointer"
+                    className="w-full sm:w-auto min-w-36 px-8 py-2.5 bg-[#582328]/80 hover:bg-[#43191D] active:scale-[0.99] text-[#F2E4C8] text-[18px] md:text-[26px] tracking-[0.22em] rounded-4xl border border-[#7A3238]/60 shadow-[0_4px_12px_rgba(45,16,19,0.35)] transition-all cursor-pointer"
                   >
                     完成
                   </button>

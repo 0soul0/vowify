@@ -19,6 +19,8 @@ import VintageGuestbook from "@/features/dashboard/components/blocks/components/
 import { useSearchParams } from "next/navigation";
 import FragmentSlider from "./FragmentSlider";
 import { label } from "framer-motion/client";
+import { Playfair_Display } from "next/font/google";
+import { useMobile } from "@/shared/context/MobileContext";
 
 // export const caoshuFont = localFont({
 //   src: "../../../../public/fonts/AaJuHuaTi-2.ttf",
@@ -43,6 +45,12 @@ export const chenYuluoyan = localFont({
   src: "../../../../public/fonts/ChenYuluoyan.ttf",
   display: "swap",
   variable: "--font-caoshu",
+});
+
+export const playfairItalic = Playfair_Display({
+  subsets: ["latin"],
+  weight: "400",
+  style: "italic", // 只載入 400 斜體，不載入 normal
 });
 
 const DEFAULT_WEDDING_DATE = "2027-03-27T17:30:00+08:00";
@@ -223,11 +231,11 @@ const Text = ({
 }: {
   params: Promise<{ type: string; msg: string }>;
 }) => {
-  const [isTypewriterDone, setIsTypewriterDone] = useState(false);
+  const [isTypewriterDone, setIsTypewriterDone] = useState(true);
   const { type } = use(params);
   const inviteSlug = decodeURIComponent(type);
   const is3d = useSearchParams().get("is3d") ?? "true";
-
+  const { isMobile } = useMobile();
   const [invitationView, setInvitationView] = useState<InvitationViewState>(
     () => buildInvitationView(null, inviteSlug),
   );
@@ -277,9 +285,7 @@ const Text = ({
   const {
     weddingDate,
     typewriterCoupleText,
-    typewriterCoupleFontSize,
     typewriterMessageText,
-    typewriterMessageFontSize,
     heroPhotoUrl,
     heroCoupleText,
     heroCoupleEngText,
@@ -328,12 +334,12 @@ const Text = ({
                   displayCoupleStyles: {
                     ...defaultTextStyles,
                     text: heroCoupleText,
-                    fontSize: typewriterCoupleFontSize,
+                    fontSize: heroCoupleFontSize,
                   },
                   invitationMessageStyles: {
                     ...defaultTextStyles,
                     text: heroMessageText,
-                    fontSize: typewriterMessageFontSize,
+                    fontSize: heroMessageFontSize,
                   },
                   heroCoupleEngText: heroCoupleEngText,
                 }}
@@ -395,13 +401,17 @@ const Text = ({
                           queryStyles: {
                             ...defaultTextStyles,
                             text: session.addressText || "",
-                            fontSize: session.addressFontSize || 20,
+                            fontSize: isMobile
+                              ? session.addressFontSize
+                              : session.addressFontSize * 1.5,
                             color: "#000000",
                           },
                           captionStyles: {
                             ...defaultTextStyles,
                             text: session.mainTitleText,
-                            fontSize: session.captionFontSize || 20,
+                            fontSize: isMobile
+                              ? session.captionFontSize
+                              : session.captionFontSize * 1.5,
                             color: "#000000",
                           },
                         }}
@@ -423,7 +433,7 @@ const Text = ({
                   replyByTextStyle: {
                     ...defaultTextStyles,
                     text: rsvpReplyByText,
-                    fontSize: 20,
+                    fontSize: isMobile ? 18 : 28,
                   },
                 }}
               />

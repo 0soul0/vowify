@@ -95,7 +95,7 @@ export function VintageCalendarSheet({
                 fontWeight: 700,
                 fontFamily: chenYuluoyan.style.fontFamily,
               }}
-              className="text-[30px] tracking-wider text-[#241a12]"
+              className="text-[25px] md:text-[37px] tracking-wider text-[#241a12]"
             >
               {title}
             </h3>
@@ -104,7 +104,7 @@ export function VintageCalendarSheet({
                 fontWeight: 700,
                 fontFamily: chenYuluoyan.style.fontFamily,
               }}
-              className="text-[32px] tracking-wider text-[#241a12]"
+              className="text-[32px] md:text-[48px] tracking-wider text-[#241a12]"
             >
               {targetDate}
             </h3>
@@ -145,11 +145,11 @@ export function VintageCalendarSheet({
                     fontFamily: chenYuluoyan.style.fontFamily,
                   }}
                   key={item.id}
-                  className="text-[32px]"
+                  className="text-[28px] md:text-[42px]"
                 >
                   <div className="relative col-span-3 flex items-center">
                     <div
-                      className={`relative h-14 w-19 shrink-0 overflow-hidden ${index == 0 ? "translate-y-2.5" : ""}`}
+                      className={`relative h-10 w-15 md:h-15 md:w-23 shrink-0 overflow-hidden ${index == 0 ? "translate-y-2.5" : ""}`}
                     >
                       <img
                         src={item.icon}
@@ -158,7 +158,7 @@ export function VintageCalendarSheet({
                         className="h-full w-full scale-180 object-contain"
                       />
                     </div>
-                    <span className="font-mono text-[#38291b]">
+                    <span className="font-mono text-[#38291b] md:px-4">
                       {item.time}
                     </span>
                     <span className=" text-[#1e150e] ps-2">{item.title}</span>

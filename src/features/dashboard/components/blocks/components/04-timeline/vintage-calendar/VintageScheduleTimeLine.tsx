@@ -33,8 +33,7 @@ function formatEventDateTime(isoString: string | undefined): string {
   const month = get("month");
   const day = get("day");
   const weekday = get("weekday").replace("週", ""); // 轉成單字：六
-  const hour = get("hour");
-  const minute = get("minute");
+
 
   return `${year}.${month}.${day} (${weekday})`;
 }
@@ -94,7 +93,7 @@ export function VintageScheduleTimeLine({
           </header> */}
 
           {/* 2. 撕頁舊日曆模組 */}
-          <div className="md:col-span-7 md:row-span-2 md:my-0">
+          <div className="col-span-12">
             <VintageCalendarSheet
               title={data.mainTitleStyles?.text||""}
               targetDate={formatEventDateTime(data.targetDate)}

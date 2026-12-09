@@ -1,13 +1,15 @@
 "use client";
 
-import React, { useState, useRef, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { TimeLeft, HeroProps } from "../hero.type";
 import { motion } from "framer-motion";
-import { useMobile } from "@/shared/context/MobileContext";
-import localFont from "next/font/local";
 import "../globals.css";
-import { caoshuFont, chenYuluoyan, titleFont } from "@/app/invite/[type]/page";
-type Quaternion = [number, number, number, number];
+import {
+  chenYuluoyan,
+  playfairItalic,
+  titleFont,
+} from "@/app/invite/[type]/page";
+import { useMobile } from "@/shared/context/MobileContext";
 
 interface FlipUnitProps {
   value: string | number;
@@ -20,116 +22,6 @@ const EMPTY_TIME_LEFT: TimeLeft = {
   minutes: 0,
   seconds: 0,
 };
-
-function eulerToQuaternion(
-  degX: number,
-  degY: number,
-  degZ: number,
-): Quaternion {
-  const toRad = (d: number) => (d * Math.PI) / 180;
-  const cx = Math.cos(toRad(degX) / 2);
-  const sx = Math.sin(toRad(degX) / 2);
-  const cy = Math.cos(toRad(degY) / 2);
-  const sy = Math.sin(toRad(degY) / 2);
-  const cz = Math.cos(toRad(degZ) / 2);
-  const sz = Math.sin(toRad(degZ) / 2);
-
-  const w = cz * cy * cx + sz * sy * sx;
-  const x = cz * cy * sx - sz * sy * cx;
-  const y = cz * sy * cx + sz * cy * sx;
-  const z = sz * cy * cx - cz * sy * sx;
-
-  return normalizeQuaternion([x, y, z, w]);
-}
-
-function axisAngleToQuaternion(
-  ax: number,
-  ay: number,
-  az: number,
-  angleRad: number,
-): Quaternion {
-  const len = Math.hypot(ax, ay, az) || 1;
-  const nx = ax / len;
-  const ny = ay / len;
-  const nz = az / len;
-  const half = angleRad / 2;
-  const s = Math.sin(half);
-  return normalizeQuaternion([nx * s, ny * s, nz * s, Math.cos(half)]);
-}
-
-function multiplyQuaternion(q1: Quaternion, q2: Quaternion): Quaternion {
-  const [x1, y1, z1, w1] = q1;
-  const [x2, y2, z2, w2] = q2;
-
-  return normalizeQuaternion([
-    w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2,
-    w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2,
-    w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2,
-    w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2,
-  ]);
-}
-
-function normalizeQuaternion([x, y, z, w]: Quaternion): Quaternion {
-  const mag = Math.hypot(x, y, z, w) || 1;
-  return [x / mag, y / mag, z / mag, w / mag];
-}
-
-function quaternionToMatrix3d([x, y, z, w]: Quaternion): string {
-  const x2 = x + x;
-  const y2 = y + y;
-  const z2 = z + z;
-
-  const xx = x * x2;
-  const xy = x * y2;
-  const xz = x * z2;
-  const yy = y * y2;
-  const yz = y * z2;
-  const zz = z * z2;
-  const wx = w * x2;
-  const wy = w * y2;
-  const wz = w * z2;
-
-  const m00 = 1 - (yy + zz);
-  const m01 = xy + wz;
-  const m02 = xz - wy;
-  const m03 = 0;
-
-  const m10 = xy - wz;
-  const m11 = 1 - (xx + zz);
-  const m12 = yz + wx;
-  const m13 = 0;
-
-  const m20 = xz + wy;
-  const m21 = yz - wx;
-  const m22 = 1 - (xx + yy);
-  const m23 = 0;
-
-  const m30 = 0;
-  const m31 = 0;
-  const m32 = 0;
-  const m33 = 1;
-
-  return `matrix3d(${[
-    m00,
-    m01,
-    m02,
-    m03,
-    m10,
-    m11,
-    m12,
-    m13,
-    m20,
-    m21,
-    m22,
-    m23,
-    m30,
-    m31,
-    m32,
-    m33,
-  ]
-    .map((n) => Number(n.toFixed(6)))
-    .join(", ")})`;
-}
 
 function calculateTimeLeft(targetIso: string): TimeLeft {
   const diff = new Date(targetIso).getTime() - Date.now();
@@ -188,7 +80,9 @@ function FlipUnitCard({ value, label }: FlipUnitProps) {
       style={cardBgStyle}
     >
       {/* 底部單位標籤 (DAYS / HRS / MIN / SEC) */}
-      <div className="order-2 relative z-30 mt-1.5 text-[16px] sm:text-[18px] tracking-[0.18em] text-[#6E5132] font-semibold">
+      <div
+        className={`order-2 relative z-30 mt-1.5 text-[16px] sm:text-[18px] tracking-[0.18em] text-[#6E5132] font-semibold ${playfairItalic.className}`}
+      >
         {label}
       </div>
 
@@ -258,7 +152,6 @@ function FlipUnitCard({ value, label }: FlipUnitProps) {
 export default function VintageHero({
   heroConfig,
 }: HeroProps & { isPreview?: boolean }) {
-  // 初始角度：後仰 10 度 (X = 10)，順時針傾斜 10 度 (Z = 10)
   const [isFrameFadingIn, setIsFrameFadingIn] = useState(false);
   const {
     targetDate,
@@ -271,9 +164,8 @@ export default function VintageHero({
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(() =>
     targetDate != null ? calculateTimeLeft(targetDate) : EMPTY_TIME_LEFT,
   );
-
+  const { isMobile } = useMobile();
   useEffect(() => {
-    // 1. 相框動畫淡出
     const frameTimer = setTimeout(() => {
       setIsFrameFadingIn(true);
     }, 600);
@@ -305,8 +197,6 @@ export default function VintageHero({
   ];
 
   const displayCoupleTextbasePx = displayCoupleStyles?.fontSize ?? 28;
-  const invitationMessageTextSizebasePx =
-    invitationMessageStyles?.fontSize ?? 28;
 
   const formattedMessageLines = useMemo<string[]>(() => {
     const rawText = invitationMessageStyles?.text;
@@ -326,29 +216,112 @@ export default function VintageHero({
     return rawText.match(regex) ?? [rawText];
   }, [invitationMessageStyles]);
 
+  const nameTextSize = isMobile
+    ? displayCoupleTextbasePx
+    : displayCoupleTextbasePx * 1.5;
+  const engNameTextSize = nameTextSize * 0.78;
+  const contentTextSize = nameTextSize * 0.85;
+
   return (
-    <section className="relative bg-transparent w-full min-h-screen mx-auto flex flex-col-reverse md:block items-stretch justify-end md:justify-start overflow-x-clip md:overflow-hidden select-none ps-6 pe-4">
+    <section className="relative bg-transparent w-full min-h-screen mx-auto flex flex-col md:flex-col overflow-x-clip select-none px-4 pt-6">
       <img
         src="../images/all-background-torn.png"
         alt=""
         aria-hidden="true"
         className="fixed inset-0 -z-10 h-full w-full drop-shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
-      ></img>
+      />
 
       {/* =========================================================
-        1. 滿版背景層：3D 復古歲月感相框（motion.div 控制淡出）
+2. 前景資訊層
+       ========================================================= */}
+      <div className="relative z-10 pointer-events-none w-full mx-auto flex flex-col md:bacl">
+        {/* 頂部區塊：新人姓名 + invitationMessage */}
+        <div
+          className="pointer-events-auto w-full mx-auto flex flex-col items-center text-center select-text"
+          style={{
+            fontFamily:
+              '"Courier Prime", "Courier New", var(--font-serif-tc), Georgia, serif',
+          }}
+        >
+          <div className="w-full flex flex-col items-center justify-center text-center gap-2 ">
+            <div
+              aria-hidden="true"
+              className="
+                pointer-events-none absolute -inset-x-3 -inset-y-1.5 -z-10
+                rounded-xl md:bg-[#EFE0BE]/20 blur-[6px]
+              "
+            />
+            <h1
+              style={{
+                fontSize: `${nameTextSize}px`,
+                fontWeight: 700,
+                fontFamily: titleFont.style.fontFamily,
+              }}
+              className="text-black leading-tight"
+            >
+              {displayCoupleStyles?.text}
+            </h1>
+            <p
+              style={{
+                fontSize: `${engNameTextSize}px`,
+              }}
+              className={`text-black leading-tight ${playfairItalic.className}`}
+            >
+              {heroCoupleEngText}
+            </p>
+          </div>
+
+          <p
+            style={{
+              fontSize: `${contentTextSize}px`,
+              fontWeight: 500,
+            }}
+            className="text-white/95 w-full mx-auto"
+          >
+            {formattedMessageLines.map((line, idx) => (
+              <span
+                key={idx}
+                className="block whitespace-pre-line text-black"
+                style={{ fontFamily: chenYuluoyan.style.fontFamily }}
+              >
+                {line}
+              </span>
+            ))}
+          </p>
+        </div>
+
+        {/* 底部倒數器 */}
+        <div className="w-full flex flex-col items-center mb-6 sm:mb-10">
+          <div className="pointer-events-auto w-full max-w-md flex flex-col items-center text-center select-text">
+            {targetDate && (
+              <div className="w-full mt-2">
+                <div className="grid grid-cols-4 gap-2 sm:gap-3">
+                  {countdownUnits.map((unit) => (
+                    <FlipUnitCard
+                      key={unit.label}
+                      value={unit.value}
+                      label={unit.label}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* =========================================================
+1. 背景層：3D 復古歲月感相框
        ========================================================= */}
       {photoUrl && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: isFrameFadingIn ? 1 : 0 }}
           transition={{ duration: 0.75, ease: "easeOut" }}
-          className="relative md:absolute md:inset-0 z-0 w-full md:h-full flex items-center justify-center touch-pan-y pointer-events-none"
-          // style={{ perspective: "1600px" }}
+          className="relative md:absolute md:inset-0 z-0 w-full h-full flex items-center justify-center touch-pan-y pointer-events-none"
         >
-          {/* 可任意 360 度 3D 旋轉的實心相框主體 */}
           <div
-            className="relative w-full h-full mx-auto select-none"
+            className="relative w-full max-w-4xl h-full mx-auto select-none"
             style={{
               perspective: "900px",
             }}
@@ -356,7 +329,6 @@ export default function VintageHero({
             <div
               className="relative w-full h-full"
               style={{
-                // 固定微側角，讓相框厚度直接看得到；若想看另一側可改成 rotateY(12deg) rotateX(6deg)
                 transform: "rotateY(-3deg) rotateX(2deg)",
                 transformStyle: "preserve-3d",
                 transformOrigin: "center center",
@@ -385,7 +357,7 @@ export default function VintageHero({
                   src="/images/photo-frame.png"
                   alt="photo frame"
                   draggable={false}
-                  className="w-full h-full rounded-[28px]"
+                  className="w-full h-full rounded-[28px] object-cover"
                 />
 
                 {/* 前景：照片 + 凹槽內陰影 */}
@@ -406,79 +378,6 @@ export default function VintageHero({
           </div>
         </motion.div>
       )}
-
-      {/* =========================================================
-        2. 前景資訊層
-       ========================================================= */}
-      <div className="relative md:absolute md:inset-0 z-10 pointer-events-none w-full md:h-full flex flex-col justify-start">
-        {/* 頂部區塊：新人姓名 + invitationMessage */}
-        <div
-          className="pointer-events-auto mx-auto flex flex-col items-center text-center select-text"
-          style={{
-            fontFamily:
-              '"Courier Prime", "Courier New", var(--font-serif-tc), Georgia, serif',
-          }}
-        >
-          <div className="w-full max-w-90 sm:max-w-110 flex flex-col items-center justify-center text-center gap-1.5 sm:gap-2 pt-12">
-            <h1
-              style={{
-                fontSize: `${displayCoupleTextbasePx}px`,
-                fontWeight: 700,
-                fontFamily: titleFont.style.fontFamily,
-              }}
-              className="text-black leading-tight"
-            >
-              {displayCoupleStyles?.text}
-            </h1>
-            <p
-              style={{
-                fontSize: `22px`,
-                fontWeight: 700,
-                fontFamily: titleFont.style.fontFamily,
-              }}
-              className="text-black leading-tight"
-            >
-              {heroCoupleEngText}
-            </p>
-          </div>
-
-          <p
-            style={{
-              fontSize: `28px`,
-              fontWeight: 500,
-            }}
-            className=" text-white/95 max-w-md text-left mx-auto px-2"
-          >
-            {formattedMessageLines.map((line, idx) => (
-              <span
-                key={idx}
-                className="block whitespace-pre-line text-black"
-                style={{ fontFamily: chenYuluoyan.style.fontFamily }}
-              >
-                {line}
-              </span>
-            ))}
-          </p>
-        </div>
-        {/* 底部倒數器 */}
-        <div className="w-full flex flex-col items-center mb-10">
-          <div className="pointer-events-auto w-full max-w-90 sm:max-w-100 flex flex-col items-center text-center select-text">
-            {targetDate && (
-              <div className="w-full mt-2">
-                <div className="grid grid-cols-4 gap-2 sm:gap-2.5">
-                  {countdownUnits.map((unit) => (
-                    <FlipUnitCard
-                      key={unit.label}
-                      value={unit.value}
-                      label={unit.label}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
     </section>
   );
 }

@@ -33,8 +33,8 @@ export default function PolaroidMap({
             className="
             pointer-events-none absolute top-[6.5%] left-[7.5%] z-40
             inline-flex items-center gap-1.5
-            rounded-sm bg-[#F4E6C8]/95 px-2.5 py-1
-            font-serif text-xs sm:text-sm font-semibold tracking-wider text-[#3B2616]
+            rounded-2xl bg-[#F4E6C8]/70 px-2.5 py-1
+            font-serif text-[14px] md:text-[20px] font-semibold tracking-wider text-[#3B2616]
             border border-[#7A5638]/80
             shadow-[0_2px_6px_rgba(59,38,22,0.28),inset_0_0_0_1px_rgba(255,248,231,0.65)]
             transition-all duration-200
