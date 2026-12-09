@@ -242,7 +242,7 @@ export default function VintageHero({
               '"Courier Prime", "Courier New", var(--font-serif-tc), Georgia, serif',
           }}
         >
-          <div className="relative w-full flex flex-col items-center lg:items-start justify-center gap-2 lg:gap-3">
+          <div className="relative w-full flex flex-col items-center lg:items-start justify-center lg:gap-3">
             <div
               aria-hidden="true"
               className="
