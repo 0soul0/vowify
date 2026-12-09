@@ -1,7 +1,6 @@
 "use server";
 
-import { InvitationData } from "@/app/invite/edit/InvitationClient";
-import { AttendanceSession } from "@/features/dashboard/components/blocks/components/06-rsvp/wax-seal/WaxSealRsvp";
+
 import { supabase } from "@/lib/supabase";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
@@ -14,7 +13,55 @@ export interface SubmitGuestSampleInput {
   guestCount?: number;
   dietary: string;
   message: string;
-  sessions: AttendanceSession[];
+  sessions: string[];
+}
+
+export interface TimelineItem {
+  id: string;
+  time: string;
+  title: string;
+  icon: string;
+}
+
+export interface SocialCardItem {
+  imgUrl: string;
+  alt: string;
+}
+
+export interface InvitationData {
+  slug?: string;
+  wedding_date: string;
+  music_url: string;
+  typewriter_config: {
+    coupleText: string;
+    coupleFontSize: number;
+    messageText: string;
+    messageFontSize: number;
+  };
+  hero_config: {
+    photoUrl: string;
+    coupleText: string;
+    coupleFontSize: number;
+    messageText: string;
+    messageFontSize: number;
+  };
+  social_cards: SocialCardItem[];
+  map_config: {
+    addressText: string;
+    addressFontSize: number;
+    captionText: string;
+    captionFontSize: number;
+  };
+  timeline_config: {
+    mainTitleText: string;
+    mainTitleFontSize: number;
+    items: TimelineItem[];
+  };
+  rsvp_config: {
+    monogram: string;
+    replyByText: string;
+    replyByFontSize: number;
+  };
 }
 
 export interface GuestSampleRecord {

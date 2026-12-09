@@ -21,6 +21,7 @@ import FragmentSlider from "./FragmentSlider";
 import { label } from "framer-motion/client";
 import { Playfair_Display } from "next/font/google";
 import { useMobile } from "@/shared/context/MobileContext";
+import PolaroidFanSection from "@/features/dashboard/components/blocks/components/05-gallery/social-cards/SocialCards";
 
 // export const caoshuFont = localFont({
 //   src: "../../../../public/fonts/AaJuHuaTi-2.ttf",
@@ -117,6 +118,11 @@ export interface ScheduleSession {
   transportation: string[];
 }
 
+interface Cards {
+  imgUrl: string;
+  alt: string;
+}
+
 interface InvitationRecord {
   slug?: string;
   wedding_date?: string;
@@ -134,7 +140,7 @@ interface InvitationRecord {
     messageText?: string;
     messageFontSize?: number;
   };
-  social_cards?: Array<{ imgUrl: string; alt: string }>;
+  social_cards?: Cards[];
   map_config?: {
     addressText?: string;
     addressFontSize?: number;
@@ -205,10 +211,7 @@ function buildInvitationView(
       record?.hero_config?.messageText ||
       "歲月更迭，愛卻因主而常存。願在神的恩典與見證中，攜手走入婚姻的盟約。謹備薄酌，誠摯邀請您蒞臨祝福，一同見證這份蒙福的愛與溫柔時光。",
     heroMessageFontSize: record?.hero_config?.messageFontSize || 20,
-    cards:
-      Array.isArray(record?.social_cards) && record.social_cards.length > 0
-        ? record.social_cards
-        : DEFAULT_SOCIAL_CARDS,
+    cards: record?.social_cards || [],
     mapAddressText:
       record?.map_config?.addressText || "242新北市新莊區昌平里中央路469號",
     mapAddressFontSize: record?.map_config?.addressFontSize || 18,
@@ -231,7 +234,7 @@ const Text = ({
 }: {
   params: Promise<{ type: string; msg: string }>;
 }) => {
-  const [isTypewriterDone, setIsTypewriterDone] = useState(true);
+  const [isTypewriterDone, setIsTypewriterDone] = useState(false);
   const { type } = use(params);
   const inviteSlug = decodeURIComponent(type);
   const is3d = useSearchParams().get("is3d") ?? "true";
@@ -306,7 +309,7 @@ const Text = ({
         className={`${caoshuFont.variable} overflow-x-clip min-h-screen w-full`}
         style={{ fontFamily: caoshuFont.style.fontFamily }}
       >
-        <AnimatePresence>
+        {/* <AnimatePresence> */}
           <SoundTogglePlayer
             playTrigger={playTrigger}
             src={["../music/Lee.mp3"]}
@@ -375,7 +378,7 @@ const Text = ({
                 }}
               />
 
-              <SocialCards cards={cards} />
+              <PolaroidFanSection cards={cards} />
 
               <FragmentSlider>
                 {schedule.map((session) => ({
@@ -441,7 +444,7 @@ const Text = ({
               {/* <VintageGuestbook isOpenMsg={msg} /> */}
             </main>
           )}
-        </AnimatePresence>
+        {/* </AnimatePresence> */}
       </main>
     </>
   );

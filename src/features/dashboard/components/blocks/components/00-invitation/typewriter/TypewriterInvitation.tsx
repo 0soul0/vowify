@@ -108,15 +108,17 @@ export default function TypewriterInvitation({
     onTriggerPlay();
   };
 
+  const MAX_WIDTH = 730;
+  const MAX_HEIGHT = 920;
   const handleResize = () => {
     if (window.innerHeight > 0) {
       setWindowSize({
-        width: window.innerWidth,
-        height: window.innerHeight,
+        width: Math.min(window.innerWidth, MAX_WIDTH),
+        height: Math.min(window.innerHeight, MAX_HEIGHT),
       });
     }
   };
-
+  console.log(windowSize);
   useEffect(() => {
     handleResize();
     window.addEventListener("resize", handleResize);
@@ -594,13 +596,21 @@ export default function TypewriterInvitation({
               </div>
 
               {/* 機身底部遮罩：完美遮蔽打字機下方露出的信紙底邊 */}
+              {/* 1. 整個畫面的上方暖褐聚光背景（對應紅框區域） */}
+              <div
+                className="fixed inset-0 pointer-events-none -z-20"
+                style={{
+                  background:
+                    "radial-gradient(ellipse 75% 65% at 50% 42%, #2B1E14 0%, #1C130C 45%, #0E0906 80%, #090604 100%)",
+                }}
+              />
+
+              {/* 2. 你原本的 top-[85%] 下方桌面過渡層（與上方無縫融合並壓暗底部） */}
               <div
                 className="absolute top-[85%] left-[-100vw] right-[-100vw] h-[120vh] pointer-events-none -z-10"
                 style={{
                   background:
-                    "linear-gradient(to bottom, #130D09 0%, #0B0705 25%, #0B0705 100%)",
-                  // background:
-                  //   "radial-gradient(circle at 50% 42%, #3D2B1D 0%, #1F150E 55%, #0B0705 100%)",
+                    "linear-gradient(to bottom, rgba(19, 13, 9, 0.4) 0%, #0B0705 18%, #070403 100%)",
                 }}
               />
             </motion.div>

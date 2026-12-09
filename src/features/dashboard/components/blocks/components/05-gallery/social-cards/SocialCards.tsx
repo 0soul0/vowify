@@ -65,8 +65,8 @@ function getSlotConfig(totalCards: number, slot: number) {
   return {
     rot: distance * 21,
     scale: 1.0 - 0.2244 * absDistance * absDistance,
-    x: distance * 30,
-    y: absDistance * absDistance * 7.3,
+    x: distance * 22,
+    y: absDistance * absDistance * 4.3,
     zIndex: 10 - Math.abs(slot - center),
   };
 }
@@ -83,6 +83,24 @@ export default function SocialCards({ cards }: SocialCardsProps) {
   const hasEntered = useRef(false);
   const directionRef = useRef<"left" | "right" | null>(null);
   const prevVisible = useRef<Set<number>>(new Set());
+
+  const [selectedCard, setSelectedCard] = useState<{
+    card: CardItem;
+    index: number;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!selectedCard) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSelectedCard(null);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selectedCard]);
 
   const totalCards = cards.length;
   const needsPagination = totalCards > MAX_VISIBLE;
@@ -470,12 +488,25 @@ export default function SocialCards({ cards }: SocialCardsProps) {
                 <div className="pointer-events-none absolute z-0 shadow-[0_10px_20px_rgba(0,0,0,0.22)]" />
                 {/* 拍立得相框窗口內的婚紗照片 */}
                 <div className="absolute top-[6%] left-[6%] right-[6%] bottom-[19%] overflow-hidden z-10 bg-[#1a1714]">
-                  <img
+                  {/* <img
                     src={card.imgUrl}
                     loading="eager"
                     decoding="async"
                     alt={card.alt || `Card ${index}`}
                     className="w-full h-full"
+                  /> */}
+
+                  <img
+                    src={card.imgUrl}
+                    loading="eager"
+                    decoding="async"
+                    alt={card.alt || `Card ${index}`}
+                    onError={() => console.warn("圖片載入失敗:", card.imgUrl)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedCard({ card, index });
+                    }}
+                    className="w-full h-full object-cover cursor-zoom-in"
                   />
                 </div>
                 {/* 拍立得相紙外框 */}
@@ -502,7 +533,7 @@ export default function SocialCards({ cards }: SocialCardsProps) {
               transform: "translateY(100px)",
             }}
             // h-62 sm:h-74 lg:h-196
-            className="pointer-events-none absolute z-40 h-62 md:h-110 lg:h-140 flex justify-center"
+            className="pointer-events-none absolute z-40 h-62 md:h-110 lg:h-150 flex justify-center"
           >
             {/* 釘孔陰影（緊貼圖釘針尖扎入點，不飄浮） */}
             <span
@@ -749,6 +780,45 @@ export default function SocialCards({ cards }: SocialCardsProps) {
           </button>
         </div>
       )}
+
+      {/* 點擊圖片後的放大檢視燈箱 */}
+      {selectedCard && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={
+            selectedCard.card.alt ||
+            `放大檢視第 ${selectedCard.index + 1} 張圖片`
+          }
+          onClick={() => setSelectedCard(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs cursor-zoom-out"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative flex flex-col items-center cursor-default"
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedCard(null)}
+              aria-label="關閉放大圖片"
+              className="self-end mb-2 px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white text-[13px] md:text-[18px] transition cursor-pointer"
+            >
+              ✕ 關閉
+            </button>
+            <img
+              src={selectedCard.card.imgUrl}
+              alt={selectedCard.card.alt || `Card ${selectedCard.index}`}
+              className="max-w-full max-h-[80vh] w-auto h-auto object-contain rounded-lg shadow-2xl"
+            />
+            {/* {selectedCard.card.alt && (
+              <p className="mt-3 text-sm text-white/90 text-center">
+                {selectedCard.card.alt}
+              </p>
+            )} */}
+          </div>
+        </div>
+      )}
+
     </section>
   );
 }
