@@ -199,7 +199,7 @@ function buildInvitationView(
     typewriterMessageText:
       record?.typewriter_config?.messageText ||
       record?.hero_config?.messageText ||
-      "時光流轉，愛意如初。謹訂於良辰吉時敬備喜酌，誠摯邀請您蒞臨見證，與我們共度這段溫柔而珍貴的時刻。",
+      "我們愛，因為神先愛我們。\n感謝神使我們相遇、相愛，未來我們決定攜手相伴步入人生新篇章，一起經歷並見證神奇妙的愛，我們也願將這份喜悅分享給一路陪伴我們的您們～",
     typewriterMessageFontSize: record?.typewriter_config?.messageFontSize || 25,
     heroPhotoUrl:
       record?.hero_config?.photoUrl ||
@@ -209,7 +209,7 @@ function buildInvitationView(
     heroCoupleFontSize: record?.hero_config?.coupleFontSize || 40,
     heroMessageText:
       record?.hero_config?.messageText ||
-      "歲月更迭，愛卻因主而常存。願在神的恩典與見證中，攜手走入婚姻的盟約。謹備薄酌，誠摯邀請您蒞臨祝福，一同見證這份蒙福的愛與溫柔時光。",
+      "我們愛，因為神先愛我們。\n感謝神使我們相遇、相愛，未來我們決定攜手相伴步入人生新篇章，一起經歷並見證神奇妙的愛，我們也願將這份喜悅分享給一路陪伴我們的您們～",
     heroMessageFontSize: record?.hero_config?.messageFontSize || 20,
     cards: record?.social_cards || [],
     mapAddressText:
@@ -310,140 +310,140 @@ const Text = ({
         style={{ fontFamily: caoshuFont.style.fontFamily }}
       >
         {/* <AnimatePresence> */}
-          <SoundTogglePlayer
-            playTrigger={playTrigger}
-            src={["../music/Lee.mp3"]}
-            loop={true}
-            startTime={5}
-            volume={0.4}
-            className="z-60"
-          />
+        <SoundTogglePlayer
+          playTrigger={playTrigger}
+          src={["../music/Lee.mp3"]}
+          loop={true}
+          startTime={5}
+          volume={0.4}
+          className="z-60"
+        />
 
-          {!isTypewriterDone && (
-            <motion.div
-              key="typewriter-overlay"
-              initial={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed inset-0 z-50 h-dvh w-full overflow-hidden min-h-screen"
+        {!isTypewriterDone && (
+          <motion.div
+            key="typewriter-overlay"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-0 z-50 h-dvh w-full overflow-hidden min-h-screen"
+          >
+            <TypewriterInvitation
+              onTriggerPlay={() => setPlayTrigger((n) => n + 1)}
+              key={typewriterKey}
+              invitationConfig={{
+                onComplete: () => setIsTypewriterDone(true),
+              }}
+              heroConfig={{
+                displayCoupleStyles: {
+                  ...defaultTextStyles,
+                  text: heroCoupleText,
+                  fontSize: heroCoupleFontSize,
+                },
+                invitationMessageStyles: {
+                  ...defaultTextStyles,
+                  text: heroMessageText,
+                  fontSize: heroMessageFontSize,
+                },
+                heroCoupleEngText: heroCoupleEngText,
+              }}
             >
-              <TypewriterInvitation
-                onTriggerPlay={() => setPlayTrigger((n) => n + 1)}
-                key={typewriterKey}
-                invitationConfig={{
-                  onComplete: () => setIsTypewriterDone(true),
-                }}
-                heroConfig={{
-                  displayCoupleStyles: {
-                    ...defaultTextStyles,
-                    text: heroCoupleText,
-                    fontSize: heroCoupleFontSize,
-                  },
-                  invitationMessageStyles: {
-                    ...defaultTextStyles,
-                    text: heroMessageText,
-                    fontSize: heroMessageFontSize,
-                  },
-                  heroCoupleEngText: heroCoupleEngText,
-                }}
-              >
-                <VintageHero />
-              </TypewriterInvitation>
-            </motion.div>
-          )}
-          {isTypewriterDone && (
-            <main className="relative min-h-dvh w-full pb-10">
-              {/* <img
+              <VintageHero />
+            </TypewriterInvitation>
+          </motion.div>
+        )}
+        {isTypewriterDone && (
+          <main className="relative min-h-dvh w-full pb-10">
+            {/* <img
                 src="../images/all-background-long.png"
                 alt=""
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover object-center drop-shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
               /> */}
 
-              <VintageHero
-                heroConfig={{
-                  photoUrl: heroPhotoUrl,
-                  targetDate: weddingDate,
-                  displayCoupleStyles: {
-                    ...defaultTextStyles,
-                    text: heroCoupleText,
-                    fontSize: heroCoupleFontSize,
-                  },
-                  invitationMessageStyles: {
-                    ...defaultTextStyles,
-                    text: heroMessageText,
-                    fontSize: heroMessageFontSize,
-                  },
-                  heroCoupleEngText: heroCoupleEngText,
-                }}
-              />
+            <VintageHero
+              heroConfig={{
+                photoUrl: heroPhotoUrl,
+                targetDate: weddingDate,
+                displayCoupleStyles: {
+                  ...defaultTextStyles,
+                  text: heroCoupleText,
+                  fontSize: heroCoupleFontSize,
+                },
+                invitationMessageStyles: {
+                  ...defaultTextStyles,
+                  text: heroMessageText,
+                  fontSize: heroMessageFontSize,
+                },
+                heroCoupleEngText: heroCoupleEngText,
+              }}
+            />
 
-              <PolaroidFanSection cards={cards} />
+            <PolaroidFanSection cards={cards} />
 
-              <FragmentSlider>
-                {schedule.map((session) => ({
-                  id: session.key,
-                  label: session.title,
-                  content: (
-                    <>
-                      <VintageScheduleTimeLine
-                        timeLineConfig={{
-                          mainTitleStyles: {
-                            ...defaultTextStyles,
-                            text: session.mainTitleText,
-                            fontSize: session.mainTitleFontSize,
-                          },
-                          targetDate: weddingDate,
-                          items: session.items,
-                        }}
-                      />
-                      <PolaroidMap
-                        type={session.key}
-                        is3d={is3d}
-                        mapConfig={{
-                          queryStyles: {
-                            ...defaultTextStyles,
-                            text: session.addressText || "",
-                            fontSize: isMobile
-                              ? session.addressFontSize
-                              : session.addressFontSize * 1.5,
-                            color: "#000000",
-                          },
-                          captionStyles: {
-                            ...defaultTextStyles,
-                            text: session.mainTitleText,
-                            fontSize: isMobile
-                              ? session.captionFontSize
-                              : session.captionFontSize * 1.5,
-                            color: "#000000",
-                          },
-                        }}
-                      />
-                      <VintageMemo
-                        title="交通方式與備註"
-                        text={session.transportation}
-                      />
-                    </>
-                  ),
-                }))}
-              </FragmentSlider>
+            <FragmentSlider>
+              {schedule.map((session) => ({
+                id: session.key,
+                label: session.title,
+                content: (
+                  <>
+                    <VintageScheduleTimeLine
+                      timeLineConfig={{
+                        mainTitleStyles: {
+                          ...defaultTextStyles,
+                          text: session.mainTitleText,
+                          fontSize: session.mainTitleFontSize,
+                        },
+                        targetDate: weddingDate,
+                        items: session.items,
+                      }}
+                    />
+                    <PolaroidMap
+                      type={session.key}
+                      is3d={is3d}
+                      mapConfig={{
+                        queryStyles: {
+                          ...defaultTextStyles,
+                          text: session.addressText || "",
+                          fontSize: isMobile
+                            ? session.addressFontSize
+                            : session.addressFontSize * 1.5,
+                          color: "#000000",
+                        },
+                        captionStyles: {
+                          ...defaultTextStyles,
+                          text: session.mainTitleText,
+                          fontSize: isMobile
+                            ? session.captionFontSize
+                            : session.captionFontSize * 1.5,
+                          color: "#000000",
+                        },
+                      }}
+                    />
+                    <VintageMemo
+                      title="交通方式與備註"
+                      text={session.transportation}
+                    />
+                  </>
+                ),
+              }))}
+            </FragmentSlider>
 
-              <WaxSealRsvp
-                type={schedule.map((session) => session.key)}
-                // type={["ceremony", "banquet"]}
-                rsvpConfig={{
-                  monogram: rsvpMonogram,
-                  replyByTextStyle: {
-                    ...defaultTextStyles,
-                    text: rsvpReplyByText,
-                    fontSize: isMobile ? 18 : 28,
-                  },
-                }}
-              />
+            <WaxSealRsvp
+              type={schedule.map((session) => session.key)}
+              // type={["ceremony", "banquet"]}
+              rsvpConfig={{
+                monogram: rsvpMonogram,
+                replyByTextStyle: {
+                  ...defaultTextStyles,
+                  text: rsvpReplyByText,
+                  fontSize: isMobile ? 18 : 28,
+                },
+              }}
+            />
 
-              {/* <VintageGuestbook isOpenMsg={msg} /> */}
-            </main>
-          )}
+            {/* <VintageGuestbook isOpenMsg={msg} /> */}
+          </main>
+        )}
         {/* </AnimatePresence> */}
       </main>
     </>

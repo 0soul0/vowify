@@ -34,7 +34,7 @@ class TypewriterSoundEngine {
     filter.Q.setValueAtTime(2.5, now);
 
     const gain = this.ctx.createGain();
-    gain.gain.setValueAtTime(0.35, now);
+    gain.gain.setValueAtTime(0.20, now);
     gain.gain.exponentialRampToValueAtTime(0.01, now + 0.03);
 
     noise.connect(filter);
@@ -49,7 +49,7 @@ class TypewriterSoundEngine {
     osc.frequency.setValueAtTime(140, now);
     osc.frequency.exponentialRampToValueAtTime(45, now + 0.025);
 
-    oscGain.gain.setValueAtTime(0.25, now);
+    oscGain.gain.setValueAtTime(0.20, now);
     oscGain.gain.exponentialRampToValueAtTime(0.01, now + 0.025);
 
     osc.connect(oscGain);
@@ -69,7 +69,7 @@ class TypewriterSoundEngine {
     osc.type = 'sine';
     osc.frequency.setValueAtTime(2350, now); // 清脆金屬高頻
 
-    gain.gain.setValueAtTime(0.25, now);
+    gain.gain.setValueAtTime(0, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
 
     osc.connect(gain);

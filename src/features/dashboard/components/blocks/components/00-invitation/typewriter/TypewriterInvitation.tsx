@@ -152,7 +152,7 @@ export default function TypewriterInvitation({
       if (charIdx < activeText.length) {
         const char = activeText[charIdx];
         // const delay = 70;
-        const delay = 0;
+        const delay = 70 + seededRandom(lineIdx) * 50;
 
         setActiveKey(resolveKeyForChar(char));
         if (releaseTimer) clearTimeout(releaseTimer);
@@ -294,7 +294,7 @@ export default function TypewriterInvitation({
     return sum + perLineVh;
   }, 0);
 
-  const activeY = `calc(35vh - ${totalLineVh.toFixed(2)}vh)`;
+  const activeY = `calc(10vh - ${totalLineVh.toFixed(2)}vh)`;
 
   return (
     <div className="relative w-full min-h-screen overflow-x-hidden overflow-y-auto text-[#2C221A] select-none font-serif flex items-center justify-center">
@@ -319,13 +319,13 @@ export default function TypewriterInvitation({
           initial={{ scale: 0.7 }}
           animate={
             stage === INVITATION_STATUS.COMPLETED ||
-            stage === INVITATION_STATUS.TRANSITIONING
+              stage === INVITATION_STATUS.TRANSITIONING
               ? {
-                  scale: 1,
-                }
+                scale: 1,
+              }
               : {
-                  scale: 0.7,
-                }
+                scale: 0.7,
+              }
           }
           transition={{
             duration: 1.2,
@@ -335,32 +335,31 @@ export default function TypewriterInvitation({
             transformOrigin: "50% 40%",
             transformStyle: "preserve-3d",
           }}
-          className={`flex flex-col items-center transform-gpu ${
-            stage === INVITATION_STATUS.COMPLETED
-              ? "fixed inset-0 z-40 overflow-y-auto"
-              : "relative z-20 w-full max-w-4xl"
-          }`}
+          className={`flex flex-col items-center transform-gpu ${stage === INVITATION_STATUS.COMPLETED
+            ? "fixed inset-0 z-40 overflow-y-auto"
+            : "relative z-20 w-full max-w-4xl"
+            }`}
         >
           {/* ================= 1. 手工棉紙本體（響應式：手機佔8成、桌機佔6成） ================= */}
           <motion.div
             initial={{
               height: `${windowSize.height * 0.8}px`,
-              width: `${windowSize.width * 0.8}px`,
-              y: "calc(20vh)",
+              width: `${windowSize.width * 1}px`,
+              y: "calc(35vh)",
             }}
             animate={
               stage === INVITATION_STATUS.COMPLETED ||
-              stage === INVITATION_STATUS.TRANSITIONING
+                stage === INVITATION_STATUS.TRANSITIONING
                 ? {
-                    height: "100dvh",
-                    width: "100vw",
-                    y: 0,
-                  }
+                  height: "100dvh",
+                  width: "100vw",
+                  y: 0,
+                }
                 : {
-                    height: `${windowSize.height * 1}px`,
-                    width: `${windowSize.width * 1}px`,
-                    y: activeY,
-                  }
+                  height: `${windowSize.height * 0.8}px`,
+                  width: `${windowSize.width * 1}px`,
+                  y: activeY,
+                }
             }
             transition={{
               duration: 1.2,
@@ -394,36 +393,35 @@ export default function TypewriterInvitation({
                 height: `${windowSize.height * 0.4 * 1.3}px`,
                 width: `${windowSize.width * 1.3}px`,
                 bottom: 0,
-                y: "calc(20vh)",
+                y: "calc(10vh)",
               }}
               onClick={handleStart}
               animate={
                 stage === INVITATION_STATUS.TRANSITIONING
                   ? {
-                      height: `${windowSize.height}px`,
-                      width: `${windowSize.width}px`,
-                      bottom: 0,
-                      y: "calc(100vh)",
-                      opacity: 0,
-                    }
+                    height: `${windowSize.height}px`,
+                    width: `${windowSize.width}px`,
+                    bottom: 0,
+                    y: "calc(100vh)",
+                    opacity: 0,
+                  }
                   : {
-                      height: `${windowSize.height * 0.4 * 1.3}px`,
-                      width: `${windowSize.width * 1.3}px`,
-                      bottom: 0,
-                      y: "calc(10vh)",
-                      opacity: 1,
-                    }
+                    height: `${windowSize.height * 0.4 * 1.3}px`,
+                    width: `${windowSize.width * 1.3}px`,
+                    bottom: 0,
+                    y: "calc(10vh)",
+                    opacity: 1,
+                  }
               }
               transition={{ duration: 3, ease: [0.22, 1, 0.36, 1] }}
               style={{
                 transformStyle: "preserve-3d",
                 transform: "translateZ(40px)", // 讓打字機略微往前凸出於信紙
               }}
-              className={`absolute z-35 flex flex-col items-center justify-center origin-top  ${
-                stage === INVITATION_STATUS.IDLE
-                  ? "cursor-pointer group"
-                  : "pointer-events-none"
-              }`}
+              className={`absolute z-35 flex flex-col items-center justify-center origin-top  ${stage === INVITATION_STATUS.IDLE
+                ? "cursor-pointer group"
+                : "pointer-events-none"
+                }`}
             >
               {/* ================= 1. 滑架總成 (佔 50% 空間，無下邊距) ================= */}
               <motion.div
@@ -544,11 +542,10 @@ export default function TypewriterInvitation({
                                 scale: isPressed ? 0.88 : 1,
                               }}
                               transition={{ duration: 0.06 }}
-                              className={`relative w-full aspect-square rounded-full flex items-center justify-center text-[2.6cqw] font-bold transition-colors ${
-                                isPressed
-                                  ? "bg-[#F5E6C4] text-[#1A130D] ring-2 ring-[#FFF3C4] shadow-[0_0_12px_#E6C567]"
-                                  : "bg-linear-to-b from-[#26201B] to-[#120E0B] text-[#F2E6D0] ring-[1.5px] ring-[#C5A059] shadow-[0_2px_0_#050403,inset_0_1px_2px_rgba(255,255,255,0.35)]"
-                              }`}
+                              className={`relative w-full aspect-square rounded-full flex items-center justify-center text-[2.6cqw] font-bold transition-colors ${isPressed
+                                ? "bg-[#F5E6C4] text-[#1A130D] ring-2 ring-[#FFF3C4] shadow-[0_0_12px_#E6C567]"
+                                : "bg-linear-to-b from-[#26201B] to-[#120E0B] text-[#F2E6D0] ring-[1.5px] ring-[#C5A059] shadow-[0_2px_0_#050403,inset_0_1px_2px_rgba(255,255,255,0.35)]"
+                                }`}
                             >
                               <span className="absolute top-[8%] inset-x-[15%] h-[28%] rounded-full bg-linear-to-b from-white/25 to-transparent pointer-events-none" />
                               <span className="relative z-10 leading-none">
@@ -568,11 +565,10 @@ export default function TypewriterInvitation({
                         scaleY: activeKey === "SPACE" ? 0.88 : 1,
                       }}
                       transition={{ duration: 0.06 }}
-                      className={`w-[48%] aspect-9/1 rounded-full border transition-colors ${
-                        activeKey === "SPACE"
-                          ? "bg-[#F5E6C4] border-[#FFF3C4] shadow-[0_0_12px_#E6C567]"
-                          : "bg-linear-to-b from-[#29221C] via-[#17130F] to-[#0D0A08] border-[#B89352] shadow-[0_3px_0_#050403]"
-                      }`}
+                      className={`w-[48%] aspect-9/1 rounded-full border transition-colors ${activeKey === "SPACE"
+                        ? "bg-[#F5E6C4] border-[#FFF3C4] shadow-[0_0_12px_#E6C567]"
+                        : "bg-linear-to-b from-[#29221C] via-[#17130F] to-[#0D0A08] border-[#B89352] shadow-[0_3px_0_#050403]"
+                        }`}
                     />
                   </div>
                 </div>
