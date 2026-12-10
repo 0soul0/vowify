@@ -14,6 +14,7 @@ import { useMobile } from "@/shared/context/MobileContext";
 interface FlipUnitProps {
   value: string | number;
   label: string;
+  isPreview?: boolean;
 }
 
 const EMPTY_TIME_LEFT: TimeLeft = {
@@ -40,7 +41,7 @@ function padTwo(n: number): string {
   return String(n).padStart(2, "0");
 }
 
-function FlipUnitCard({ value, label }: FlipUnitProps) {
+function FlipUnitCard({ value, label, isPreview }: FlipUnitProps) {
   const formattedValue = String(value).padStart(2, "0");
   const [currentValue, setCurrentValue] = useState(formattedValue);
   const [previousValue, setPreviousValue] = useState(formattedValue);
@@ -76,19 +77,22 @@ function FlipUnitCard({ value, label }: FlipUnitProps) {
 
   return (
     <div
-      className="relative flex flex-col items-center rounded-sm border border-[#A8895E]/70 px-2 py-2 sm:py-2.5 lg:px-3 lg:py-3 text-center shadow-[inset_0_1px_2px_rgba(255,248,232,0.85),0_4px_12px_rgba(0,0,0,0.35)]"
+      className={`relative flex flex-col items-center rounded-sm border border-[#A8895E]/70 px-2 py-2 sm:py-2.5 text-center shadow-[inset_0_1px_2px_rgba(255,248,232,0.85),0_4px_12px_rgba(0,0,0,0.35)] ${!isPreview ? "lg:px-3 lg:py-3" : ""
+        }`}
       style={cardBgStyle}
     >
       {/* 底部單位標籤 (DAYS / HRS / MIN / SEC) */}
       <div
-        className={`order-2 relative z-30 mt-1.5 text-[16px] sm:text-[18px] lg:text-[15px] tracking-[0.18em] text-[#6E5132] font-semibold ${playfairItalic.className}`}
+        className={`order-2 relative z-30 mt-1.5 text-[16px] sm:text-[18px] tracking-[0.18em] text-[#6E5132] font-semibold ${!isPreview ? "lg:text-[15px]" : ""
+          } ${playfairItalic.className}`}
       >
         {label}
       </div>
 
       {/* 3D 翻頁數字容器 */}
       <div
-        className="order-1 relative w-full h-11 sm:h-12 lg:h-14 font-bold tracking-[0.08em] text-[#2B1D14] tabular-nums select-none text-3xl lg:text-4xl rounded-xs shadow-[inset_0_1px_3px_rgba(43,29,20,0.2)]"
+        className={`order-1 relative w-full h-11 sm:h-12 font-bold tracking-[0.08em] text-[#2B1D14] tabular-nums select-none text-3xl rounded-xs shadow-[inset_0_1px_3px_rgba(43,29,20,0.2)] ${!isPreview ? "lg:h-14 lg:text-4xl" : ""
+          }`}
         style={{ perspective: "750px", transformStyle: "preserve-3d" }}
       >
         {/* 1. 靜態上半部（顯示新數字） */}
@@ -149,6 +153,7 @@ function FlipUnitCard({ value, label }: FlipUnitProps) {
 
 export default function VintageHero({
   heroConfig,
+  isPreview,
 }: HeroProps & { isPreview?: boolean }) {
   const [isFrameFadingIn, setIsFrameFadingIn] = useState(false);
   const {
@@ -215,14 +220,21 @@ export default function VintageHero({
     return rawText.match(regex) ?? [rawText];
   }, [invitationMessageStyles]);
 
-  const nameTextSize = isMobile
-    ? displayCoupleTextbasePx
-    : displayCoupleTextbasePx * 1.5;
+  // 預覽模式時字體大小也比照手機版（不放大 1.5 倍）
+  const nameTextSize =
+    isMobile || isPreview
+      ? displayCoupleTextbasePx
+      : displayCoupleTextbasePx * 1.5;
   const engNameTextSize = nameTextSize * 0.78;
   const contentTextSize = nameTextSize * 0.85;
 
   return (
-    <section className="relative bg-transparent w-full max-w-[1440px] min-h-screen mx-auto flex flex-col lg:grid lg:grid-cols-12 lg:items-center lg:gap-8 xl:gap-12 overflow-x-clip select-none px-4 sm:px-8 lg:px-10 pt-6 pb-10 lg:py-8">
+    <section
+      className={`relative bg-transparent w-full max-w-[1440px] min-h-screen mx-auto flex flex-col overflow-x-clip select-none px-4 sm:px-8 pt-6 pb-10 ${!isPreview
+          ? "lg:grid lg:grid-cols-12 lg:items-center lg:gap-8 xl:gap-12 lg:px-10 lg:py-8"
+          : ""
+        }`}
+    >
       <img
         src="../images/all-background-torn.png"
         alt=""
@@ -233,22 +245,27 @@ export default function VintageHero({
       {/* =========================================================
 2. 前景資訊層（桌機左側 5 欄）
        ========================================================= */}
-      <div className="relative z-10 pointer-events-none w-full lg:col-span-5 mx-auto flex flex-col justify-between gap-6 lg:gap-8">
+      <div
+        className={`relative z-10 pointer-events-none w-full mx-auto flex flex-col justify-between gap-6 ${!isPreview ? "lg:col-span-5 lg:gap-8" : ""
+          }`}
+      >
         {/* 頂部區塊：新人姓名 + invitationMessage */}
         <div
-          className="pointer-events-auto relative w-full mx-auto flex flex-col items-center lg:items-start text-center lg:text-left select-text"
+          className={`pointer-events-auto relative w-full mx-auto flex flex-col items-center text-center select-text ${!isPreview ? "lg:items-start lg:text-left" : ""
+            }`}
           style={{
             fontFamily:
               '"Courier Prime", "Courier New", var(--font-serif-tc), Georgia, serif',
           }}
         >
-          <div className="relative w-full flex flex-col items-center lg:items-start justify-center lg:gap-3">
+          <div
+            className={`relative w-full flex flex-col items-center justify-center ${!isPreview ? "lg:items-start lg:gap-3" : ""
+              }`}
+          >
             <div
               aria-hidden="true"
-              className="
-                pointer-events-none absolute -inset-x-3 -inset-y-1.5 -z-10
-                rounded-xl lg:bg-[#EFE0BE]/25 blur-[6px]
-              "
+              className={`pointer-events-none absolute -inset-x-3 -inset-y-1.5 -z-10 rounded-xl blur-[6px] ${!isPreview ? "lg:bg-[#EFE0BE]/25" : ""
+                }`}
             />
             <h1
               style={{
@@ -275,7 +292,8 @@ export default function VintageHero({
               fontSize: `${contentTextSize}px`,
               fontWeight: 500,
             }}
-            className="text-white/95 w-full mx-auto mt-2 lg:mt-4 max-w-xl"
+            className={`text-white/95 w-full mx-auto mt-2 max-w-xl ${!isPreview ? "lg:mt-4" : ""
+              }`}
           >
             {formattedMessageLines.map((line, idx) => (
               <span
@@ -290,8 +308,14 @@ export default function VintageHero({
         </div>
 
         {/* 底部倒數器 */}
-        <div className="w-full flex flex-col items-center lg:items-start mb-6 sm:mb-10 lg:mb-0">
-          <div className="pointer-events-auto w-full max-w-md flex flex-col items-center lg:items-start text-center select-text">
+        <div
+          className={`w-full flex flex-col items-center mb-6 sm:mb-10 ${!isPreview ? "lg:items-start lg:mb-0" : ""
+            }`}
+        >
+          <div
+            className={`pointer-events-auto w-full max-w-md flex flex-col items-center text-center select-text ${!isPreview ? "lg:items-start" : ""
+              }`}
+          >
             {targetDate && (
               <div className="w-full mt-2">
                 <div className="grid grid-cols-4 gap-2 sm:gap-3">
@@ -300,6 +324,7 @@ export default function VintageHero({
                       key={unit.label}
                       value={unit.value}
                       label={unit.label}
+                      isPreview={isPreview}
                     />
                   ))}
                 </div>
@@ -317,10 +342,14 @@ export default function VintageHero({
           initial={{ opacity: 0 }}
           animate={{ opacity: isFrameFadingIn ? 1 : 0 }}
           transition={{ duration: 0.75, ease: "easeOut" }}
-          className="relative lg:col-span-7 z-0 w-full h-full flex items-center justify-center touch-pan-y pointer-events-none mt-2 lg:mt-0"
+          className={`relative z-0 w-full h-full flex items-center justify-center touch-pan-y pointer-events-none mt-2 ${!isPreview ? "lg:col-span-7 lg:mt-0" : ""
+            }`}
         >
           <div
-            className="relative w-full max-w-2xl sm:max-w-3xl lg:max-w-none aspect-[2/3] lg:aspect-auto lg:h-[78vh] lg:min-h-[580px] lg:max-h-[820px] mx-auto select-none"
+            className={`relative w-full max-w-2xl sm:max-w-3xl aspect-[2/3] mx-auto select-none ${!isPreview
+                ? "lg:max-w-none lg:aspect-auto lg:h-[78vh] lg:min-h-[580px] lg:max-h-[820px]"
+                : ""
+              }`}
             style={{
               perspective: "1100px",
             }}
@@ -360,7 +389,10 @@ export default function VintageHero({
                 />
 
                 {/* 前景：照片 + 凹槽內陰影 */}
-                <div className="absolute inset-0 z-10 px-4 py-9 lg:px-11 lg:py-11">
+                <div
+                  className={`absolute inset-0 z-10 px-4 py-9 ${!isPreview ? "lg:px-11 lg:py-11" : ""
+                    }`}
+                >
                   <div className="relative w-full h-full rounded-[20px] translate-y-0.5 overflow-hidden">
                     <img
                       src={photoUrl}

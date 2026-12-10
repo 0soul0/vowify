@@ -69,7 +69,7 @@ export default function TypewriterInvitation({
   });
   const { isMobile } = useMobile();
   const messageTextSize = heroConfig.invitationMessageStyles?.fontSize || 25;
-  console.log(isMobile);
+
   const charsPerLine = useMemo(() => {
     return 12;
     // return Math.max(6, Math.floor(windowSize.width / (messageTextSize * 1.05)));
@@ -85,7 +85,7 @@ export default function TypewriterInvitation({
     [
       `${heroConfig.displayCoupleStyles.text} `,
       `${heroConfig.heroCoupleEngText} `,
-      heroConfig.displayCoupleStyles.fontSize.toString(),
+      "0",
     ],
     ...segments.map((seg): [string, string, string | number] => [
       seg,
@@ -108,7 +108,7 @@ export default function TypewriterInvitation({
     onTriggerPlay();
   };
 
-  const MAX_WIDTH = 730;
+  const MAX_WIDTH = 500;
   const MAX_HEIGHT = 920;
   const handleResize = () => {
     if (window.innerHeight > 0) {
@@ -118,7 +118,7 @@ export default function TypewriterInvitation({
       });
     }
   };
-  console.log(windowSize);
+
   useEffect(() => {
     handleResize();
     window.addEventListener("resize", handleResize);
@@ -273,31 +273,35 @@ export default function TypewriterInvitation({
     if (
       React.isValidElement<{
         heroConfig?: HeroConfig;
+        isPreview: boolean
       }>(child)
     ) {
       return React.cloneElement(child, {
         heroConfig: typedHeroConfig,
+        isPreview: true
       });
     }
     return child;
   });
 
-  const paperWidthPx =
-    windowSize.height > 0 ? Math.round(windowSize.height * 0.7) : undefined;
 
-  // 第 3 個元素（index 2）才是 fontSize
   const totalLineVh = typedLines.reduce((sum, line) => {
     const rawFontSize = Number(line?.[2]);
-    const fontSize =
-      Number.isFinite(rawFontSize) && rawFontSize > 0 ? rawFontSize : 15;
-    const perLineVh = fontSize * (3 / 15);
-    return sum + perLineVh;
+    const fontSize = Number.isFinite(rawFontSize) && rawFontSize > 0 ? rawFontSize : 0;
+    return sum + fontSize * 3;
   }, 0);
 
-  const activeY = `calc(10vh - ${totalLineVh.toFixed(2)}vh)`;
+  // const activeY = `calc(15vh - ${totalLineVh.toFixed(2)}vh)`;
+  // const paperBottom = "calc(15vh)";
+  // const typewritterBottom = "calc(-5vh)";
+
+
+  const activeY = 140 - totalLineVh;
+  const paperBottom = 140;
+  const typewritterBottom = -20;
 
   return (
-    <div className="relative w-full min-h-screen overflow-x-hidden overflow-y-auto text-[#2C221A] select-none font-serif flex items-center justify-center">
+    <div className="relative w-full min-h-dvh overflow-x-hidden overflow-y-auto text-[#2C221A] select-none font-serif flex items-end justify-center">
       {/* 暖調書房背景 */}
       <div
         className="absolute inset-0 pointer-events-none"
@@ -313,7 +317,7 @@ export default function TypewriterInvitation({
           perspective: "1400px",
           perspectiveOrigin: "50% 45%",
         }}
-        className="relative w-full h-screen flex items-center justify-center p-6 overflow-hidden"
+        className="relative w-full h-dvh flex items-end justify-center overflow-hidden"
       >
         <motion.div
           initial={{ scale: 0.7 }}
@@ -332,7 +336,7 @@ export default function TypewriterInvitation({
             ease: [0.22, 1, 0.36, 1],
           }}
           style={{
-            transformOrigin: "50% 40%",
+            transformOrigin: "50% 100%",
             transformStyle: "preserve-3d",
           }}
           className={`flex flex-col items-center transform-gpu ${stage === INVITATION_STATUS.COMPLETED
@@ -343,9 +347,9 @@ export default function TypewriterInvitation({
           {/* ================= 1. 手工棉紙本體（響應式：手機佔8成、桌機佔6成） ================= */}
           <motion.div
             initial={{
-              height: `${windowSize.height * 0.8}px`,
+              height: `${windowSize.height * 1}px`,
               width: `${windowSize.width * 1}px`,
-              y: "calc(35vh)",
+              y: paperBottom,
             }}
             animate={
               stage === INVITATION_STATUS.COMPLETED ||
@@ -353,10 +357,10 @@ export default function TypewriterInvitation({
                 ? {
                   height: "100dvh",
                   width: "100vw",
-                  y: 0,
+                  y: "0vh",
                 }
                 : {
-                  height: `${windowSize.height * 0.8}px`,
+                  height: `${windowSize.height * 1}px`,
                   width: `${windowSize.width * 1}px`,
                   y: activeY,
                 }
@@ -366,7 +370,7 @@ export default function TypewriterInvitation({
               ease: [0.22, 1, 0.36, 1],
             }}
             style={{
-              transformOrigin: "50% 40%",
+              transformOrigin: "50% 100%",
               transformStyle: "preserve-3d",
               backgroundSize: "auto, 300px 300px",
               backgroundBlendMode: "normal, multiply",
@@ -393,7 +397,7 @@ export default function TypewriterInvitation({
                 height: `${windowSize.height * 0.4 * 1.3}px`,
                 width: `${windowSize.width * 1.3}px`,
                 bottom: 0,
-                y: "calc(10vh)",
+                y: typewritterBottom,
               }}
               onClick={handleStart}
               animate={
@@ -402,14 +406,14 @@ export default function TypewriterInvitation({
                     height: `${windowSize.height}px`,
                     width: `${windowSize.width}px`,
                     bottom: 0,
-                    y: "calc(100vh)",
+                    y: "100vh",
                     opacity: 0,
                   }
                   : {
                     height: `${windowSize.height * 0.4 * 1.3}px`,
                     width: `${windowSize.width * 1.3}px`,
                     bottom: 0,
-                    y: "calc(10vh)",
+                    y: typewritterBottom,
                     opacity: 1,
                   }
               }
@@ -418,7 +422,7 @@ export default function TypewriterInvitation({
                 transformStyle: "preserve-3d",
                 transform: "translateZ(40px)", // 讓打字機略微往前凸出於信紙
               }}
-              className={`absolute z-35 flex flex-col items-center justify-center origin-top  ${stage === INVITATION_STATUS.IDLE
+              className={`absolute z-35 flex flex-col items-center justify-center origin-bottom  ${stage === INVITATION_STATUS.IDLE
                 ? "cursor-pointer group"
                 : "pointer-events-none"
                 }`}
@@ -591,24 +595,17 @@ export default function TypewriterInvitation({
                 )}
               </div>
 
-              {/* 機身底部遮罩：完美遮蔽打字機下方露出的信紙底邊 */}
-              {/* 1. 整個畫面的上方暖褐聚光背景（對應紅框區域） */}
-              <div
-                className="fixed inset-0 pointer-events-none -z-20"
-                style={{
-                  background:
-                    "radial-gradient(ellipse 75% 65% at 50% 42%, #2B1E14 0%, #1C130C 45%, #0E0906 80%, #090604 100%)",
-                }}
-              />
+
 
               {/* 2. 你原本的 top-[85%] 下方桌面過渡層（與上方無縫融合並壓暗底部） */}
               <div
-                className="absolute top-[85%] left-[-100vw] right-[-100vw] h-[120vh] pointer-events-none -z-10"
+                className="absolute left-[-100vw] right-[-100vw] top-[80%] h-[20vh] pointer-events-none -z-10"
                 style={{
                   background:
                     "linear-gradient(to bottom, rgba(19, 13, 9, 0.4) 0%, #0B0705 18%, #070403 100%)",
                 }}
               />
+
             </motion.div>
           )}
         </motion.div>

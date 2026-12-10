@@ -342,7 +342,7 @@ const Text = ({
                 invitationMessageStyles: {
                   ...defaultTextStyles,
                   text: heroMessageText,
-                  fontSize: heroMessageFontSize,
+                  fontSize: heroMessageFontSize * 0.9,
                 },
                 heroCoupleEngText: heroCoupleEngText,
               }}
@@ -406,7 +406,7 @@ const Text = ({
                           text: session.addressText || "",
                           fontSize: isMobile
                             ? session.addressFontSize
-                            : session.addressFontSize * 1.5,
+                            : session.addressFontSize * 1.3,
                           color: "#000000",
                         },
                         captionStyles: {
@@ -414,7 +414,7 @@ const Text = ({
                           text: session.mainTitleText,
                           fontSize: isMobile
                             ? session.captionFontSize
-                            : session.captionFontSize * 1.5,
+                            : session.captionFontSize * 1.3,
                           color: "#000000",
                         },
                       }}
