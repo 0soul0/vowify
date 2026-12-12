@@ -24,9 +24,9 @@ export function VintageCalendarSheet({
     const baseDate =
       typeof targetDate === "string"
         ? (() => {
-            const [y, m, d] = targetDate.split("-").map(Number);
-            return y && m && d ? new Date(y, m - 1, d) : new Date(targetDate);
-          })()
+          const [y, m, d] = targetDate.split("-").map(Number);
+          return y && m && d ? new Date(y, m - 1, d) : new Date(targetDate);
+        })()
         : new Date(targetDate);
 
     if (Number.isNaN(baseDate.getTime())) {
@@ -153,15 +153,13 @@ export function VintageCalendarSheet({
                     fontFamily: chenYuluoyan.style.fontFamily,
                   }}
                   key={item.id}
-                  className={`text-[28px] md:text-[42px] lg:text-[46px] transition-colors lg:cursor-pointer lg:rounded-sm lg:py-1 ${
-                    isSelected ? "lg:bg-[#cbb082]/35" : "lg:hover:bg-[#cbb082]/20"
-                  }`}
+                  className={`text-[28px] md:text-[42px] lg:text-[46px] transition-colors lg:cursor-pointer lg:rounded-sm lg:py-1 ${isSelected ? "lg:bg-[#cbb082]/35" : "lg:hover:bg-[#cbb082]/20"
+                    }`}
                 >
                   <div className="relative col-span-3 flex items-center">
                     <div
-                      className={`relative h-10 w-15 md:h-15 md:w-23 lg:h-16 lg:w-24 shrink-0 overflow-hidden ${
-                        index == 0 ? "translate-y-2.5" : ""
-                      }`}
+                      className={`relative h-10 w-15 md:h-15 md:w-23 lg:h-16 lg:w-24 shrink-0 overflow-hidden ${index == 0 ? "translate-y-2.5" : ""
+                        }`}
                     >
                       <img
                         src={item.icon}
@@ -170,7 +168,7 @@ export function VintageCalendarSheet({
                         className="h-full w-full scale-180 object-contain"
                       />
                     </div>
-                    <span className="font-mono text-[#38291b] md:px-4">
+                    <span className="text-[#38291b] md:px-4">
                       {item.time}
                     </span>
                     <span className="text-[#1e150e] ps-2">{item.title}</span>
