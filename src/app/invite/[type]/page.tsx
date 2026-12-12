@@ -243,7 +243,7 @@ const Text = ({
     () => buildInvitationView(null, inviteSlug),
   );
   const [isLoading, setIsLoading] = useState(true);
-  const [playTrigger, setPlayTrigger] = useState(0);
+  const [playTrigger, setPlayTrigger] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -328,7 +328,7 @@ const Text = ({
             className="fixed inset-0 z-50 h-dvh w-full overflow-hidden min-h-screen"
           >
             <TypewriterInvitation
-              onTriggerPlay={() => setPlayTrigger((n) => n + 1)}
+              onTriggerPlay={() => setPlayTrigger(true)}
               key={typewriterKey}
               invitationConfig={{
                 onComplete: () => setIsTypewriterDone(true),

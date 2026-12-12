@@ -11,13 +11,13 @@ type SoundToggleProps = {
   startTime?: number;
   /** 音量大小，範圍 0 ~ 1（預設 1） */
   volume?: number;
-  playTrigger?: number;
+  playTrigger?: boolean;
   className?: string;
 };
 
 export function SoundTogglePlayer({
   src = "/music/waltz.mp3",
-  playTrigger = 0,
+  playTrigger,
   loop = true,
   startTime = 0,
   volume = 1,
@@ -201,12 +201,8 @@ export function SoundTogglePlayer({
   };
 
   useEffect(() => {
-    if (playTrigger === 0) return;
-    const audio = audioRef.current;
-    if (!audio) return;
-  
-    handleToggle();
-  }, [playTrigger, startTime]);
+    setIsPlaying(true);
+  }, [playTrigger]);
 
   return (
     <div className={`fixed top-2 right-2 z-50 ${className}`}>
