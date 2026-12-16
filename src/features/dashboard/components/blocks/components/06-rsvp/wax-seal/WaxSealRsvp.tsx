@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { WaxSeal } from "./WaxSeal";
 import { RSVP_STATUS, RsvpProps, RsvpStatus } from "../rsvp.types";
 import { StyledParagraph } from "../../../shared/StyledParagraph ";
@@ -12,20 +12,39 @@ export type DietaryPreference = "meat" | "veg";
 // export type AttendanceSession = "ceremony" | "banquet";
 
 const SESSION_LABELS: Record<string, string> = {
-  ceremony: "結婚聚會(不收禮)",
+  ceremony: "結婚聚會(墾辭禮金)",
   banquet: "婚宴",
 };
 
 const MAX_MESSAGE_LENGTH = 200;
+
+const RELATIONSHIP_OPTIONS = [
+  "女方同事",
+  "男方同事",
+  "女方家人及親戚",
+  "男方家人及親戚",
+  "女方朋友",
+  "男方朋友",
+  "14聖徒",
+  "44聖徒",
+  "其他會所的聖徒",
+  "其他",
+] as const;
 
 export const WaxSealRsvp = ({
   rsvpConfig,
   type,
 }: RsvpProps & { type: string[] }) => {
   const [guestName, setGuestName] = useState("");
+  const [relationship, setRelationship] = useState("");
+  const [customRelationship, setCustomRelationship] = useState("");
+  const [isRelationOpen, setIsRelationOpen] = useState(false);
+  const relationRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<RsvpStatus>(RSVP_STATUS.IDLE);
   const [acceptSessions, setAcceptSessions] = useState<string[]>([]);
-  const [guestCount, setGuestCount] = useState<number>(1);
+  const [adultCount, setAdultCount] = useState<number>(1);
+  const [childCount, setChildCount] = useState<number>(0);
+  const [toddlerCount, setToddlerCount] = useState<number>(0);
   const [dietary, setDietary] = useState<DietaryPreference>("meat"); // 預設吃葷
   const [message, setMessage] = useState(""); // 祝福留言板
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -35,6 +54,30 @@ export const WaxSealRsvp = ({
   const { monogram, replyByTextStyle, maxGuests = 100 } = rsvpConfig;
 
   const fontFamily = replyByTextStyle.fontFamily || "caoshuFont";
+  const totalGuestCount = adultCount + childCount + toddlerCount;
+  const finalRelationship =
+    relationship === "其他" ? customRelationship.trim() : relationship;
+
+  useEffect(() => {
+    if (!isRelationOpen) return;
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (
+        relationRef.current &&
+        !relationRef.current.contains(event.target as Node)
+      ) {
+        setIsRelationOpen(false);
+      }
+    };
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsRelationOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [isRelationOpen]);
 
   const handleToggleSession = (session: string) => {
     setErrorMsg(null);
@@ -46,8 +89,8 @@ export const WaxSealRsvp = ({
 
       if (next.length > 0) {
         setStatus(RSVP_STATUS.ACCEPT);
-        if (guestCount < 1) {
-          setGuestCount(1);
+        if (adultCount + childCount + toddlerCount < 1) {
+          setAdultCount(1);
         }
       } else {
         setStatus(RSVP_STATUS.IDLE);
@@ -63,8 +106,12 @@ export const WaxSealRsvp = ({
     setErrorMsg(null);
   };
 
-  const adjustGuests = (delta: number) => {
-    setGuestCount((prev) => Math.min(maxGuests, Math.max(1, prev + delta)));
+  const adjustCount = (
+    setter: React.Dispatch<React.SetStateAction<number>>,
+    delta: number,
+  ) => {
+    setErrorMsg(null);
+    setter((prev) => Math.min(maxGuests, Math.max(0, prev + delta)));
   };
 
   const handleFormSubmit = async (e: React.FormEvent) => {
@@ -73,12 +120,24 @@ export const WaxSealRsvp = ({
       setErrorMsg("請在上方橫線處輸入您的姓名。");
       return;
     }
+    if (!relationship) {
+      setErrorMsg("請選擇您與新人的關係。");
+      return;
+    }
+    if (relationship === "其他" && !customRelationship.trim()) {
+      setErrorMsg("請輸入您與新人的關係。");
+      return;
+    }
     if (!status || status === RSVP_STATUS.IDLE) {
       setErrorMsg("請選擇您要出席的場次或回覆無法到場。");
       return;
     }
     if (status === RSVP_STATUS.ACCEPT && acceptSessions.length === 0) {
       setErrorMsg("請至少勾選一項出席場次（結婚聚會或婚宴）。");
+      return;
+    }
+    if (status === RSVP_STATUS.ACCEPT && totalGuestCount < 1) {
+      setErrorMsg("請至少填寫 1 位同行人數。");
       return;
     }
 
@@ -90,17 +149,20 @@ export const WaxSealRsvp = ({
     } = {
       name: guestName.trim(),
       status: isAccepting ? "1" : "0", // 1:接受 0:不接受
-      guestCount: isAccepting ? guestCount : 0,
+      guestCount: isAccepting ? totalGuestCount : 0,
       sessions: isAccepting ? acceptSessions : [],
       dietary: isAccepting ? dietary : "meat",
       message: message.trim(),
+      relationship: finalRelationship,
+      adultCount: isAccepting ? adultCount : 0,
+      childCount: isAccepting ? childCount : 0,
+      toddlerCount: isAccepting ? toddlerCount : 0,
     };
 
     try {
       setIsSubmitting(true);
       setErrorMsg(null);
 
-      // 若後端 submitGuestSample 尚未支援 sessions，可視需要改為傳入物件或擴充參數
       const res = await submitGuestSample(
         payload.name,
         payload.status,
@@ -108,6 +170,10 @@ export const WaxSealRsvp = ({
         payload.dietary,
         payload.message,
         payload.sessions,
+        payload.relationship,
+        payload.adultCount,
+        payload.childCount,
+        payload.toddlerCount,
       );
 
       if (res.ok) {
@@ -159,12 +225,12 @@ export const WaxSealRsvp = ({
                 className="text-center tracking-[0.03em] mb-4 sm:mb-6"
               />
 
-              {/* 姓名輸入列 */}
-              <div className="w-full flex items-baseline justify-center gap-2 mb-5 sm:mb-7">
+              {/* 姓名與關係輸入區（統一網格對齊） */}
+              <div className="w-full grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-4 sm:gap-y-5 mb-5 sm:mb-7 max-w-75">
                 <label
                   htmlFor="rsvp-guest-name"
                   style={{ fontFamily: titleFont.style.fontFamily }}
-                  className="shrink-0 whitespace-nowrap text-[18px] md:text-[27px] leading-none select-none text-[#332A21] font-bold"
+                  className="whitespace-nowrap text-right text-[18px] md:text-[24px] leading-none select-none text-[#332A21] font-bold"
                 >
                   姓名
                 </label>
@@ -176,9 +242,126 @@ export const WaxSealRsvp = ({
                     setGuestName(e.target.value);
                     if (errorMsg) setErrorMsg(null);
                   }}
+                  style={{ fontFamily: titleFont.style.fontFamily }}
                   aria-label="Guest title and full name"
-                  className="min-w-0 flex-1 max-w-60 bg-transparent border-b border-[#4A3D30] focus:border-[#6B2D33] focus:outline-none px-2 pb-1 text-[22px] text-[#2E251D] placeholder:text-[#7E6D58]/70 placeholder:italic transition-colors"
+                  className="w-full min-w-0 bg-transparent border-b border-[#4A3D30] focus:border-[#6B2D33] focus:outline-none px-1.5 pb-1 text-[18px] md:text-[24px] text-[#2E251D] placeholder:text-[#7E6D58]/70 placeholder:italic transition-colors"
                 />
+
+                <label
+                  htmlFor="rsvp-relationship"
+                  style={{ fontFamily: titleFont.style.fontFamily }}
+                  className="whitespace-nowrap text-right text-[18px] md:text-[24px] leading-none select-none text-[#332A21] font-bold"
+                >
+                  與新人關係
+                </label>
+                <div ref={relationRef} className="relative w-full min-w-0">
+                  <button
+                    id="rsvp-relationship"
+                    type="button"
+                    aria-haspopup="listbox"
+                    aria-expanded={isRelationOpen}
+                    onClick={() => setIsRelationOpen((prev) => !prev)}
+                    style={{ fontFamily: titleFont.style.fontFamily }}
+                    className={`w-full flex items-center justify-between gap-2 bg-transparent border-b px-1.5 pb-1 text-left text-[18px] md:text-[24px] cursor-pointer focus:outline-none transition-colors ${
+                      isRelationOpen
+                        ? "border-[#6B2D33]"
+                        : "border-[#4A3D30] hover:border-[#6B2D33]"
+                    } ${relationship ? "text-[#2E251D]" : "text-[#7E6D58]/80"}`}
+                  >
+                    <span className="truncate">
+                      {relationship || "請選擇..."}
+                    </span>
+                    <svg
+                      viewBox="0 0 16 16"
+                      aria-hidden="true"
+                      className={`w-3.5 h-3.5 shrink-0 text-[#524334] transition-transform duration-200 ${
+                        isRelationOpen ? "rotate-180 text-[#6B2D33]" : ""
+                      }`}
+                    >
+                      <path
+                        d="M3.5 6L8 10.5L12.5 6"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </button>
+
+                  {isRelationOpen && (
+                    <ul
+                      role="listbox"
+                      aria-label="與新人關係"
+                      className="absolute left-0 right-0 top-full mt-1.5 z-30 max-h-56 overflow-y-auto rounded-3xl border border-[#6E5636]/70 bg-[#F4E7CD] shadow-[0_10px_24px_rgba(45,30,18,0.28)] ring-1 ring-inset ring-[#8C7046]/35 py-1"
+                    >
+                      {RELATIONSHIP_OPTIONS.map((option) => {
+                        const isSelected = relationship === option;
+                        return (
+                          <li
+                            key={option}
+                            role="option"
+                            aria-selected={isSelected}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setRelationship(option);
+                                if (option !== "其他") {
+                                  setCustomRelationship("");
+                                }
+                                if (errorMsg) setErrorMsg(null);
+                                setIsRelationOpen(false);
+                              }}
+                              style={{
+                                fontFamily: titleFont.style.fontFamily,
+                              }}
+                              className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-[16px] md:text-[20px] transition-colors cursor-pointer ${
+                                isSelected
+                                  ? "bg-[#E6D3AE]/85 text-[#6B2D33] font-medium"
+                                  : "text-[#332A21] hover:bg-[#E6D3AE]/60 hover:text-[#6B2D33]"
+                              }`}
+                            >
+                              <span className="truncate ">{option}</span>
+                              {isSelected && (
+                                <span
+                                  aria-hidden="true"
+                                  className="text-[20px] font-bold text-[#6B2D33]"
+                                >
+                                  ✓
+                                </span>
+                              )}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+
+                {relationship === "其他" && (
+                  <>
+                    <label
+                      htmlFor="rsvp-relationship-custom"
+                      style={{ fontFamily: titleFont.style.fontFamily }}
+                      className="whitespace-nowrap text-right text-[15px] md:text-[21px] leading-none select-none text-[#524334]"
+                    >
+                      請說明
+                    </label>
+                    <input
+                      id="rsvp-relationship-custom"
+                      type="text"
+                      value={customRelationship}
+                      onChange={(e) => {
+                        setCustomRelationship(e.target.value);
+                        if (errorMsg) setErrorMsg(null);
+                      }}
+                      placeholder="請輸入與新人的關係"
+                      style={{ fontFamily: titleFont.style.fontFamily }}
+                      className="w-full min-w-0 bg-transparent border-b border-[#4A3D30] focus:border-[#6B2D33] focus:outline-none px-1.5 pb-1 text-[18px] md:text-[24px] text-[#2E251D] placeholder:text-[#7E6D58]/70 transition-colors"
+                    />
+                  </>
+                )}
               </div>
 
               {/* 複選提示小字 */}
@@ -309,41 +492,82 @@ export const WaxSealRsvp = ({
                 }`}
               >
                 <div className="overflow-hidden flex flex-col gap-3.5">
-                  {/* 賓客人數 */}
-                  <div className="flex items-center justify-between w-full max-w-64 sm:max-w-70 mx-auto">
-                    <span
-                      style={{ fontFamily: titleFont.style.fontFamily }}
-                      className="text-[#3D3227] text-[18px] md:text-[27px]"
-                    >
-                      賓客人數
-                    </span>
-                    <div className="flex items-center gap-2.5 sm:gap-3">
-                      <button
-                        type="button"
-                        onClick={() => adjustGuests(-1)}
-                        disabled={guestCount <= 1}
-                        aria-label="Decrease guest count"
-                        className="w-6 h-6 md:w-10 md:h-10 rounded-full border border-[#4A3D30]/70 flex items-center justify-center hover:bg-[#3D3227] hover:text-[#E7D5AE] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
-                      >
-                        −
-                      </button>
+                  {/* 同行人數(包含自己) */}
+                  <div className="w-full max-w-64 sm:max-w-70 mx-auto space-y-2.5">
+                    <div className="flex items-baseline justify-between">
                       <span
                         style={{ fontFamily: titleFont.style.fontFamily }}
-                        aria-live="polite"
-                        className="w-6 text-center font-medium tabular-nums text-[18px] md:text-[27px]"
+                        className="text-[#3D3227] text-[18px] md:text-[25px] font-bold"
                       >
-                        {guestCount}
+                        同行人數(包含自己)
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => adjustGuests(1)}
-                        disabled={guestCount >= maxGuests}
-                        aria-label="Increase guest count"
-                        className="w-6 h-6 md:w-10 md:h-10 rounded-full border border-[#4A3D30]/70 flex items-center justify-center hover:bg-[#3D3227] hover:text-[#E7D5AE] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+                      <span
+                        style={{ fontFamily: titleFont.style.fontFamily }}
+                        className="text-[14px] md:text-[19px] text-[#6B2D33] font-medium tabular-nums"
                       >
-                        +
-                      </button>
+                        共 {totalGuestCount} 人
+                      </span>
                     </div>
+
+                    {[
+                      {
+                        label: "大人",
+                        value: adultCount,
+                        setter: setAdultCount,
+                        ariaLabel: "adult count",
+                      },
+                      {
+                        label: "兒童",
+                        value: childCount,
+                        setter: setChildCount,
+                        ariaLabel: "child count",
+                      },
+                      {
+                        label: "6歲以下幼童",
+                        value: toddlerCount,
+                        setter: setToddlerCount,
+                        ariaLabel: "toddler count",
+                      },
+                    ].map(({ label, value, setter, ariaLabel }) => (
+                      <div
+                        key={label}
+                        className="flex items-center justify-between gap-2"
+                      >
+                        <span
+                          style={{ fontFamily: titleFont.style.fontFamily }}
+                          className="text-[#3D3227] text-[16px] md:text-[22px]"
+                        >
+                          {label}
+                        </span>
+                        <div className="flex items-center gap-2.5 sm:gap-3">
+                          <button
+                            type="button"
+                            onClick={() => adjustCount(setter, -1)}
+                            disabled={value <= 0}
+                            aria-label={`Decrease ${ariaLabel}`}
+                            className="w-6 h-6 md:w-9 md:h-9 rounded-full border border-[#4A3D30]/70 flex items-center justify-center hover:bg-[#3D3227] hover:text-[#E7D5AE] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+                          >
+                            −
+                          </button>
+                          <span
+                            style={{ fontFamily: titleFont.style.fontFamily }}
+                            aria-live="polite"
+                            className="w-6 text-center font-medium tabular-nums text-[17px] md:text-[24px]"
+                          >
+                            {value}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => adjustCount(setter, 1)}
+                            disabled={value >= maxGuests}
+                            aria-label={`Increase ${ariaLabel}`}
+                            className="w-6 h-6 md:w-9 md:h-9 rounded-full border border-[#4A3D30]/70 flex items-center justify-center hover:bg-[#3D3227] hover:text-[#E7D5AE] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+                    ))}
                   </div>
 
                   {/* 飲食偏好（預設吃葷） */}
@@ -568,8 +792,8 @@ export const WaxSealRsvp = ({
                   className="mx-auto max-w-xs sm:max-w-sm text-[18px] md:text-[26px] leading-relaxed text-[#3D3227]"
                 >
                   {status === RSVP_STATUS.ACCEPT
-                    ? `感謝 ${guestName.trim()} 出席${selectedSessionText}（共 ${guestCount} 位，${dietary === "veg" ? "素食" : "葷食"}），期待與您相聚！`
-                    : `感謝 ${guestName.trim()} 的回覆，我們心意已收到，期待未來再相見。`}
+                    ? `感謝 ${guestName.trim()}（${finalRelationship}）出席${selectedSessionText}（共 ${totalGuestCount} 位：大人 ${adultCount}、兒童 ${childCount}、6歲以下幼童 ${toddlerCount}，${dietary === "veg" ? "素食" : "葷食"}），期待與您相聚！`
+                    : `感謝 ${guestName.trim()}（${finalRelationship}）的回覆，我們心意已收到，期待未來再相見。`}
                 </p>
 
                 {message.trim() && (

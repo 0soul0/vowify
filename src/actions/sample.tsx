@@ -14,6 +14,10 @@ export interface SubmitGuestSampleInput {
   dietary: string;
   message: string;
   sessions: string[];
+  relationship?: string;
+  adultCount?: number;
+  childCount?: number;
+  toddlerCount?: number;
 }
 
 export interface TimelineItem {
@@ -70,6 +74,13 @@ export interface GuestSampleRecord {
   status: string;
   guest_count: number;
   created_at: string;
+  dietary?: string | null;
+  message?: string | null;
+  sessions?: string | null;
+  relationship?: string | null;
+  adult_count?: number | null;
+  child_count?: number | null;
+  toddler_count?: number | null;
 }
 
 export interface SubmitGuestSampleResult {
@@ -78,6 +89,11 @@ export interface SubmitGuestSampleResult {
   data?: GuestSampleRecord;
 }
 
+const normalizeCount = (value: number | undefined, fallback: number) =>
+  typeof value === "number" && Number.isFinite(value)
+    ? Math.max(0, Math.floor(value))
+    : fallback;
+
 export async function submitGuestSample(
   name: SubmitGuestSampleInput["name"],
   status: SubmitGuestSampleInput["status"],
@@ -85,16 +101,20 @@ export async function submitGuestSample(
   dietary: SubmitGuestSampleInput["dietary"],
   message: SubmitGuestSampleInput["message"],
   sessions: SubmitGuestSampleInput["sessions"],
+  relationship?: SubmitGuestSampleInput["relationship"],
+  adultCount: SubmitGuestSampleInput["adultCount"] = 0,
+  childCount: SubmitGuestSampleInput["childCount"] = 0,
+  toddlerCount: SubmitGuestSampleInput["toddlerCount"] = 0,
 ): Promise<SubmitGuestSampleResult> {
   const trimmedName = name.trim();
   if (!trimmedName) {
     return { ok: false, error: "請填寫賓客姓名" };
   }
 
-  const normalizedCount =
-    typeof guestCount === "number" && Number.isFinite(guestCount)
-      ? Math.max(0, Math.floor(guestCount))
-      : 1;
+  const normalizedCount = normalizeCount(guestCount, 1);
+  const normalizedAdultCount = normalizeCount(adultCount, 0);
+  const normalizedChildCount = normalizeCount(childCount, 0);
+  const normalizedToddlerCount = normalizeCount(toddlerCount, 0);
 
   const { data, error } = await supabase
     .from("99_vowify_guset_sample")
@@ -105,6 +125,10 @@ export async function submitGuestSample(
       dietary,
       message,
       sessions,
+      relationship: relationship?.trim() || null,
+      adult_count: normalizedAdultCount,
+      child_count: normalizedChildCount,
+      toddler_count: normalizedToddlerCount,
     })
     .select("*")
     .single();

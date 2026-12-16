@@ -8,16 +8,22 @@ import * as XLSX from "xlsx";
 type DietaryType = "meat" | "veg";
 type SessionKey = "ceremony" | "banquet";
 type TabKey = "all" | SessionKey;
+type SortField = "created_at" | "relationship";
+type SortOrder = "asc" | "desc";
 
 interface GuestSample {
   id: number;
   name: string;
   status: number | string;
   guest_count: number;
-  dietary: DietaryType | string;
-  sessions?: SessionKey[] | string[] | string | null;
-  message?: string | null;
   created_at: string;
+  dietary?: DietaryType | string | null;
+  message?: string | null;
+  sessions?: SessionKey[] | string[] | string | null;
+  relationship?: string | null;
+  adult_count?: number | null;
+  child_count?: number | null;
+  toddler_count?: number | null;
 }
 
 const SESSION_LABEL_MAP: Record<string, string> = {
@@ -35,9 +41,7 @@ const parseSessions = (sessions: GuestSample["sessions"]): string[] => {
   if (!sessions) return [];
 
   if (Array.isArray(sessions)) {
-    return sessions
-      .map((s) => String(s).trim().toLowerCase())
-      .filter(Boolean);
+    return sessions.map((s) => String(s).trim().toLowerCase()).filter(Boolean);
   }
 
   if (typeof sessions === "string") {
@@ -72,7 +76,7 @@ const formatSessions = (sessions: GuestSample["sessions"]): string => {
 
   return parsed
     .map((key) =>
-      SESSION_LABEL_MAP[key] ? `${SESSION_LABEL_MAP[key]} (${key})` : key
+      SESSION_LABEL_MAP[key] ? `${SESSION_LABEL_MAP[key]} (${key})` : key,
     )
     .join("、");
 };
@@ -87,10 +91,24 @@ const formatStatus = (status: number | string) => {
   return String(status);
 };
 
-const formatDietary = (dietary: string) => {
+const formatDietary = (dietary?: string | null) => {
   if (dietary === "meat") return "葷食";
   if (dietary === "veg") return "素食";
-  return dietary || "-";
+  return dietary?.trim() || "-";
+};
+
+const formatCreatedAt = (createdAt: string) => {
+  const date = new Date(createdAt);
+  if (Number.isNaN(date.getTime())) return createdAt || "-";
+  return date.toLocaleString("zh-TW", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  });
 };
 
 const calculateGuestStats = (list: GuestSample[]) => {
@@ -104,6 +122,9 @@ const calculateGuestStats = (list: GuestSample[]) => {
 
       if (statusLabel === "接受") {
         acc.accepted += count;
+        acc.adults += Number(guest.adult_count) || 0;
+        acc.children += Number(guest.child_count) || 0;
+        acc.toddlers += Number(guest.toddler_count) || 0;
       } else if (statusLabel === "拒絕") {
         if (count === 0) {
           acc.declined++;
@@ -123,9 +144,12 @@ const calculateGuestStats = (list: GuestSample[]) => {
       responded: 0,
       accepted: 0,
       declined: 0,
+      adults: 0,
+      children: 0,
+      toddlers: 0,
       meat: 0,
       veg: 0,
-    }
+    },
   );
 };
 
@@ -156,6 +180,8 @@ function GuestsContent() {
   const [error, setError] = useState<string | null>(null);
   const [expandedIds, setExpandedIds] = useState<Record<number, boolean>>({});
   const [activeTab, setActiveTab] = useState<TabKey>("all");
+  const [sortField, setSortField] = useState<SortField>("created_at");
+  const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
 
   useEffect(() => {
     if (pwd !== "0307") {
@@ -190,6 +216,15 @@ function GuestsContent() {
     setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const toggleSort = (field: SortField) => {
+    if (sortField === field) {
+      setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"));
+    } else {
+      setSortField(field);
+      setSortOrder("asc");
+    }
+  };
+
   // 各分頁筆數徽章
   const tabCounts = useMemo(() => {
     let ceremonyCount = 0;
@@ -212,15 +247,54 @@ function GuestsContent() {
   const filteredGuests = useMemo(() => {
     if (activeTab === "all") return guests;
     return guests.filter((guest) =>
-      parseSessions(guest.sessions).includes(activeTab)
+      parseSessions(guest.sessions).includes(activeTab),
     );
   }, [guests, activeTab]);
+
+  // 依指定欄位與順序排序
+  const sortedGuests = useMemo(() => {
+    const dir = sortOrder === "asc" ? 1 : -1;
+    return [...filteredGuests].sort((a, b) => {
+      if (sortField === "relationship") {
+        const relA = a.relationship?.trim() || "";
+        const relB = b.relationship?.trim() || "";
+        if (!relA && !relB) {
+          return (
+            new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+          );
+        }
+        if (!relA) return 1;
+        if (!relB) return -1;
+        const cmp = relA.localeCompare(relB, "zh-Hant") * dir;
+        if (cmp !== 0) return cmp;
+      }
+
+      const timeA = new Date(a.created_at).getTime();
+      const timeB = new Date(b.created_at).getTime();
+      return (timeA - timeB) * dir;
+    });
+  }, [filteredGuests, sortField, sortOrder]);
 
   // 目前分頁的獨立統計
   const stats = useMemo(
     () => calculateGuestStats(filteredGuests),
-    [filteredGuests]
+    [filteredGuests],
   );
+
+  // 依場次分開統計（供總兒童 / 總幼童人數顯示場次明細）
+  const sessionBreakdown = useMemo(() => {
+    const ceremonyGuests = guests.filter((g) =>
+      parseSessions(g.sessions).includes("ceremony"),
+    );
+    const banquetGuests = guests.filter((g) =>
+      parseSessions(g.sessions).includes("banquet"),
+    );
+
+    return {
+      ceremony: calculateGuestStats(ceremonyGuests),
+      banquet: calculateGuestStats(banquetGuests),
+    };
+  }, [guests]);
 
   if (pwd !== "0307") {
     return <NotFound />;
@@ -245,24 +319,32 @@ function GuestsContent() {
   }
 
   const handleExportExcel = () => {
-    if (filteredGuests.length === 0) return;
+    if (sortedGuests.length === 0) return;
 
-    const formattedData = filteredGuests.map((guest) => ({
+    const formattedData = sortedGuests.map((guest) => ({
       編號: guest.id,
       姓名: guest.name,
+      關係: guest.relationship?.trim() || "-",
       回覆狀態: formatStatus(guest.status),
-      人數: Number(guest.guest_count) || 0,
+      總人數: Number(guest.guest_count) || 0,
+      大人: Number(guest.adult_count) || 0,
+      兒童: Number(guest.child_count) || 0,
+      幼童: Number(guest.toddler_count) || 0,
       場次: formatSessions(guest.sessions),
       飲食習慣: formatDietary(guest.dietary),
       留言: guest.message?.trim() || "-",
-      建立時間: new Date(guest.created_at).toLocaleString(),
+      建立時間: formatCreatedAt(guest.created_at),
     }));
 
     const worksheet = XLSX.utils.json_to_sheet(formattedData);
     worksheet["!cols"] = [
       { wch: 8 },
       { wch: 16 },
+      { wch: 14 },
       { wch: 12 },
+      { wch: 8 },
+      { wch: 8 },
+      { wch: 8 },
       { wch: 8 },
       { wch: 22 },
       { wch: 12 },
@@ -274,7 +356,7 @@ function GuestsContent() {
     XLSX.utils.book_append_sheet(
       workbook,
       worksheet,
-      activeTab === "all" ? "Guests" : activeTab
+      activeTab === "all" ? "Guests" : activeTab,
     );
 
     const fileName =
@@ -288,6 +370,13 @@ function GuestsContent() {
   const activeTabLabel =
     TABS.find((t) => t.key === activeTab)?.label ?? "全部總覽";
 
+  const sessionSubtext = (key: "adults" | "children" | "toddlers") =>
+    activeTab === "all"
+      ? `結婚聚會 ${sessionBreakdown.ceremony[key]} · 晚宴 ${sessionBreakdown.banquet[key]}`
+      : activeTab === "ceremony"
+        ? "結婚聚會統計"
+        : "晚宴統計";
+
   const statCards = [
     {
       label: "回覆筆數",
@@ -298,8 +387,30 @@ function GuestsContent() {
     {
       label: "參加人數",
       value: stats.accepted,
+      subtext: `大人 ${stats.adults} · 兒童 ${stats.children} · 幼童 ${stats.toddlers}`,
       labelClass: "text-green-700",
       valueClass: "text-green-600",
+    },
+    {
+      label: "總大人人數",
+      value: stats.adults,
+      subtext: sessionSubtext("adults"),
+      labelClass: "text-indigo-700",
+      valueClass: "text-indigo-600",
+    },
+    {
+      label: "總兒童人數",
+      value: stats.children,
+      subtext: sessionSubtext("children"),
+      labelClass: "text-purple-700",
+      valueClass: "text-purple-600",
+    },
+    {
+      label: "總幼童人數",
+      value: stats.toddlers,
+      subtext: sessionSubtext("toddlers"),
+      labelClass: "text-pink-700",
+      valueClass: "text-pink-600",
     },
     {
       label: "不參加人數",
@@ -330,7 +441,8 @@ function GuestsContent() {
             賓客名單
           </h1>
           <p className="text-sm text-gray-500 mt-1">
-            依場次切換查看回覆狀態、餐點統計與祝福留言（目前檢視：{activeTabLabel}）。
+            依場次切換查看回覆狀態、餐點統計與祝福留言（目前檢視：
+            {activeTabLabel}）。
           </p>
         </div>
 
@@ -343,38 +455,69 @@ function GuestsContent() {
         </button>
       </div>
 
-      {/* 場次分頁切換列 */}
-      <div className="inline-flex flex-wrap gap-2 rounded-xl border border-gray-200 bg-gray-100/80 p-1.5">
-        {TABS.map((tab) => {
-          const isSelected = activeTab === tab.key;
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => setActiveTab(tab.key)}
-              className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition cursor-pointer ${
-                isSelected
-                  ? "bg-white text-gray-900 shadow-sm"
-                  : "text-gray-600 hover:text-gray-900"
-              }`}
-            >
-              <span>{tab.label}</span>
-              <span
-                className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${
+      {/* 場次分頁切換與排序列 */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="inline-flex flex-wrap gap-2 rounded-xl border border-gray-200 bg-gray-100/80 p-1.5">
+          {TABS.map((tab) => {
+            const isSelected = activeTab === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setActiveTab(tab.key)}
+                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition cursor-pointer ${
                   isSelected
-                    ? "bg-blue-50 text-blue-700"
-                    : "bg-gray-200/80 text-gray-700"
+                    ? "bg-white text-gray-900 shadow-sm"
+                    : "text-gray-600 hover:text-gray-900"
                 }`}
               >
-                {tabCounts[tab.key]}
-              </span>
-            </button>
-          );
-        })}
+                <span>{tab.label}</span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${
+                    isSelected
+                      ? "bg-blue-50 text-blue-700"
+                      : "bg-gray-200/80 text-gray-700"
+                  }`}
+                >
+                  {tabCounts[tab.key]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl border border-gray-200 bg-gray-100/80 p-1.5 text-xs">
+          <span className="px-2 text-gray-500 font-medium">排序：</span>
+          {(
+            [
+              { field: "created_at", label: "建立時間" },
+              { field: "relationship", label: "關係" },
+            ] as const
+          ).map(({ field, label }) => {
+            const active = sortField === field;
+            return (
+              <button
+                key={field}
+                type="button"
+                onClick={() => toggleSort(field)}
+                className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 font-medium transition cursor-pointer ${
+                  active
+                    ? "bg-white text-gray-900 shadow-sm"
+                    : "text-gray-600 hover:text-gray-900"
+                }`}
+              >
+                <span>{label}</span>
+                <span className="text-[11px] text-gray-500">
+                  {active ? (sortOrder === "asc" ? "↑" : "↓") : "↕"}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* 目前分頁統計數據卡片（5 欄等分） */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+      {/* 目前分頁統計數據卡片 */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
         {statCards.map((card) => (
           <div
             key={card.label}
@@ -388,6 +531,11 @@ function GuestsContent() {
             >
               {card.value}
             </div>
+            {card.subtext && (
+              <div className="text-[11px] text-gray-500 mt-1 tabular-nums">
+                {card.subtext}
+              </div>
+            )}
           </div>
         ))}
       </div>
@@ -399,26 +547,60 @@ function GuestsContent() {
             <tr>
               <th className="px-4 py-3.5 whitespace-nowrap">編號</th>
               <th className="px-4 py-3.5 whitespace-nowrap">姓名</th>
+              <th className="px-4 py-3.5 whitespace-nowrap">
+                <button
+                  type="button"
+                  onClick={() => toggleSort("relationship")}
+                  className="inline-flex items-center gap-1 hover:text-gray-900 transition cursor-pointer"
+                >
+                  <span>關係</span>
+                  <span className="text-[11px]">
+                    {sortField === "relationship"
+                      ? sortOrder === "asc"
+                        ? "↑"
+                        : "↓"
+                      : "↕"}
+                  </span>
+                </button>
+              </th>
               <th className="px-4 py-3.5 whitespace-nowrap">回覆狀態</th>
-              <th className="px-4 py-3.5 whitespace-nowrap">人數</th>
+              <th className="px-4 py-3.5 whitespace-nowrap">總人數</th>
+              <th className="px-4 py-3.5 whitespace-nowrap">大人</th>
+              <th className="px-4 py-3.5 whitespace-nowrap">兒童</th>
+              <th className="px-4 py-3.5 whitespace-nowrap">幼童</th>
               <th className="px-4 py-3.5 whitespace-nowrap">場次</th>
               <th className="px-4 py-3.5 whitespace-nowrap">飲食習慣</th>
-              <th className="px-4 py-3.5 min-w-[240px]">留言</th>
-              <th className="px-4 py-3.5 whitespace-nowrap">建立時間</th>
+              <th className="px-4 py-3.5 whitespace-nowrap">
+                <button
+                  type="button"
+                  onClick={() => toggleSort("created_at")}
+                  className="inline-flex items-center gap-1 hover:text-gray-900 transition cursor-pointer"
+                >
+                  <span>建立時間</span>
+                  <span className="text-[11px]">
+                    {sortField === "created_at"
+                      ? sortOrder === "asc"
+                        ? "↑"
+                        : "↓"
+                      : "↕"}
+                  </span>
+                </button>
+              </th>
+              <th className="px-4 py-3.5 min-w-60">留言</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100 bg-white">
-            {filteredGuests.length === 0 ? (
+            {sortedGuests.length === 0 ? (
               <tr>
                 <td
-                  colSpan={8}
+                  colSpan={12}
                   className="px-4 py-10 text-center text-gray-500"
                 >
                   此場次目前查無資料。
                 </td>
               </tr>
             ) : (
-              filteredGuests.map((guest) => {
+              sortedGuests.map((guest, index) => {
                 const statusLabel = formatStatus(guest.status);
                 const isAccepted = statusLabel === "接受";
                 const isDeclined = statusLabel === "拒絕";
@@ -432,10 +614,13 @@ function GuestsContent() {
                     className="hover:bg-gray-50/80 transition-colors"
                   >
                     <td className="px-4 py-3.5 text-gray-500 tabular-nums whitespace-nowrap align-top">
-                      #{guest.id}
+                      #{index+1}
                     </td>
                     <td className="px-4 py-3.5 font-medium text-gray-900 whitespace-nowrap align-top">
                       {guest.name}
+                    </td>
+                    <td className="px-4 py-3.5 text-gray-700 whitespace-nowrap align-top">
+                      {guest.relationship?.trim() || "-"}
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap align-top">
                       <span
@@ -453,11 +638,26 @@ function GuestsContent() {
                     <td className="px-4 py-3.5 text-gray-700 tabular-nums whitespace-nowrap align-top">
                       {guest.guest_count}
                     </td>
+                    <td className="px-4 py-3.5 text-gray-700 tabular-nums whitespace-nowrap align-top">
+                      {guest.adult_count ?? 0}
+                    </td>
+                    <td className="px-4 py-3.5 text-gray-700 tabular-nums whitespace-nowrap align-top">
+                      {guest.child_count ?? 0}
+                    </td>
+                    <td className="px-4 py-3.5 text-gray-700 tabular-nums whitespace-nowrap align-top">
+                      {guest.toddler_count ?? 0}
+                    </td>
                     <td className="px-4 py-3.5 text-gray-700 whitespace-nowrap align-top">
                       {formatSessions(guest.sessions)}
                     </td>
                     <td className="px-4 py-3.5 text-gray-700 whitespace-nowrap align-top">
                       {formatDietary(guest.dietary)}
+                    </td>
+                    <td
+                      className="px-4 py-3.5 text-gray-500 text-xs tabular-nums whitespace-nowrap align-top"
+                      title={guest.created_at}
+                    >
+                      {formatCreatedAt(guest.created_at)}
                     </td>
                     <td
                       className="px-4 py-3.5 text-gray-700 max-w-md align-top"
@@ -485,9 +685,6 @@ function GuestsContent() {
                       ) : (
                         <span className="text-gray-400">-</span>
                       )}
-                    </td>
-                    <td className="px-4 py-3.5 text-gray-500 text-xs tabular-nums whitespace-nowrap align-top">
-                      {new Date(guest.created_at).toLocaleString()}
                     </td>
                   </tr>
                 );
