@@ -19,14 +19,14 @@ const SESSION_LABELS: Record<string, string> = {
 const MAX_MESSAGE_LENGTH = 200;
 
 const RELATIONSHIP_OPTIONS = [
-  "女方同事",
-  "男方同事",
   "女方家人及親戚",
   "男方家人及親戚",
   "女方朋友",
   "男方朋友",
-  "14聖徒",
-  "44聖徒",
+  "女方同事",
+  "男方同事",
+  "14會所的聖徒",
+  "44會所的聖徒",
   "其他會所的聖徒",
   "其他",
 ] as const;
@@ -262,11 +262,10 @@ export const WaxSealRsvp = ({
                     aria-expanded={isRelationOpen}
                     onClick={() => setIsRelationOpen((prev) => !prev)}
                     style={{ fontFamily: titleFont.style.fontFamily }}
-                    className={`w-full flex items-center justify-between gap-2 bg-transparent border-b px-1.5 pb-1 text-left text-[18px] md:text-[24px] cursor-pointer focus:outline-none transition-colors ${
-                      isRelationOpen
-                        ? "border-[#6B2D33]"
-                        : "border-[#4A3D30] hover:border-[#6B2D33]"
-                    } ${relationship ? "text-[#2E251D]" : "text-[#7E6D58]/80"}`}
+                    className={`w-full flex items-center justify-between gap-2 bg-transparent border-b px-1.5 pb-1 text-left text-[18px] md:text-[24px] cursor-pointer focus:outline-none transition-colors ${isRelationOpen
+                      ? "border-[#6B2D33]"
+                      : "border-[#4A3D30] hover:border-[#6B2D33]"
+                      } ${relationship ? "text-[#2E251D]" : "text-[#7E6D58]/80"}`}
                   >
                     <span className="truncate">
                       {relationship || "請選擇..."}
@@ -274,9 +273,8 @@ export const WaxSealRsvp = ({
                     <svg
                       viewBox="0 0 16 16"
                       aria-hidden="true"
-                      className={`w-3.5 h-3.5 shrink-0 text-[#524334] transition-transform duration-200 ${
-                        isRelationOpen ? "rotate-180 text-[#6B2D33]" : ""
-                      }`}
+                      className={`w-3.5 h-3.5 shrink-0 text-[#524334] transition-transform duration-200 ${isRelationOpen ? "rotate-180 text-[#6B2D33]" : ""
+                        }`}
                     >
                       <path
                         d="M3.5 6L8 10.5L12.5 6"
@@ -316,11 +314,10 @@ export const WaxSealRsvp = ({
                               style={{
                                 fontFamily: titleFont.style.fontFamily,
                               }}
-                              className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-[16px] md:text-[20px] transition-colors cursor-pointer ${
-                                isSelected
-                                  ? "bg-[#E6D3AE]/85 text-[#6B2D33] font-medium"
-                                  : "text-[#332A21] hover:bg-[#E6D3AE]/60 hover:text-[#6B2D33]"
-                              }`}
+                              className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-[16px] md:text-[20px] transition-colors cursor-pointer ${isSelected
+                                ? "bg-[#E6D3AE]/85 text-[#6B2D33] font-medium"
+                                : "text-[#332A21] hover:bg-[#E6D3AE]/60 hover:text-[#6B2D33]"
+                                }`}
                             >
                               <span className="truncate ">{option}</span>
                               {isSelected && (
@@ -428,11 +425,10 @@ export const WaxSealRsvp = ({
 
                       <span
                         style={{ fontFamily: titleFont.style.fontFamily }}
-                        className={`transition-colors text-[18px] md:text-[27px] ${
-                          isChecked
-                            ? "text-[#6B2D33] font-medium"
-                            : "text-[#332A21] group-hover:text-[#6B2D33]"
-                        }`}
+                        className={`transition-colors text-[18px] md:text-[27px] ${isChecked
+                          ? "text-[#6B2D33] font-medium"
+                          : "text-[#332A21] group-hover:text-[#6B2D33]"
+                          }`}
                       >
                         樂意出席{SESSION_LABELS[session]}
                       </span>
@@ -472,11 +468,10 @@ export const WaxSealRsvp = ({
 
                   <span
                     style={{ fontFamily: titleFont.style.fontFamily }}
-                    className={`transition-colors text-[14px] md:text-[20px] ${
-                      status === RSVP_STATUS.DECLINE
-                        ? "text-[#6B2D33] font-medium"
-                        : "text-[#332A21] group-hover:text-[#6B2D33]"
-                    }`}
+                    className={`transition-colors text-[14px] md:text-[20px] ${status === RSVP_STATUS.DECLINE
+                      ? "text-[#6B2D33] font-medium"
+                      : "text-[#332A21] group-hover:text-[#6B2D33]"
+                      }`}
                   >
                     很遺憾無法到場
                   </span>
@@ -485,11 +480,10 @@ export const WaxSealRsvp = ({
 
               {/* 參加人數 & 飲食習慣選擇器（僅勾選出席場次時展開） */}
               <div
-                className={`w-full grid transition-all duration-300 ease-in-out ${
-                  status === RSVP_STATUS.ACCEPT && acceptSessions.length > 0
-                    ? "grid-rows-[1fr] opacity-100 mt-4 pt-3.5 sm:mt-5 sm:pt-4 border-t border-[#C7B28B]"
-                    : "grid-rows-[0fr] opacity-0 mt-0 pt-0 border-t-0 pointer-events-none"
-                }`}
+                className={`w-full grid transition-all duration-300 ease-in-out ${status === RSVP_STATUS.ACCEPT && acceptSessions.length > 0
+                  ? "grid-rows-[1fr] opacity-100 mt-4 pt-3.5 sm:mt-5 sm:pt-4 border-t border-[#C7B28B]"
+                  : "grid-rows-[0fr] opacity-0 mt-0 pt-0 border-t-0 pointer-events-none"
+                  }`}
               >
                 <div className="overflow-hidden flex flex-col gap-3.5">
                   {/* 同行人數(包含自己) */}
@@ -595,11 +589,10 @@ export const WaxSealRsvp = ({
                         </span>
                         <span
                           style={{ fontFamily: titleFont.style.fontFamily }}
-                          className={`text-[16px] md:text-[24px] transition-colors ${
-                            dietary === "meat"
-                              ? "text-[#6B2D33] font-medium"
-                              : "text-[#332A21] group-hover:text-[#6B2D33]"
-                          }`}
+                          className={`text-[16px] md:text-[24px] transition-colors ${dietary === "meat"
+                            ? "text-[#6B2D33] font-medium"
+                            : "text-[#332A21] group-hover:text-[#6B2D33]"
+                            }`}
                         >
                           吃葷
                         </span>
@@ -617,11 +610,10 @@ export const WaxSealRsvp = ({
                         </span>
                         <span
                           style={{ fontFamily: titleFont.style.fontFamily }}
-                          className={`text-[16px] md:text-[24px] transition-colors ${
-                            dietary === "veg"
-                              ? "text-[#6B2D33] font-medium"
-                              : "text-[#332A21] group-hover:text-[#6B2D33]"
-                          }`}
+                          className={`text-[16px] md:text-[24px] transition-colors ${dietary === "veg"
+                            ? "text-[#6B2D33] font-medium"
+                            : "text-[#332A21] group-hover:text-[#6B2D33]"
+                            }`}
                         >
                           吃素
                         </span>
@@ -633,11 +625,10 @@ export const WaxSealRsvp = ({
 
               {/* 祝福留言板 */}
               <div
-                className={`w-full grid transition-all duration-300 ease-in-out ${
-                  status !== RSVP_STATUS.IDLE
-                    ? "grid-rows-[1fr] opacity-100 mt-4 pt-3.5 sm:mt-5 sm:pt-4 border-t border-[#C7B28B]"
-                    : "grid-rows-[0fr] opacity-0 mt-0 pt-0 border-t-0 pointer-events-none"
-                }`}
+                className={`w-full grid transition-all duration-300 ease-in-out ${status !== RSVP_STATUS.IDLE
+                  ? "grid-rows-[1fr] opacity-100 mt-4 pt-3.5 sm:mt-5 sm:pt-4 border-t border-[#C7B28B]"
+                  : "grid-rows-[0fr] opacity-0 mt-0 pt-0 border-t-0 pointer-events-none"
+                  }`}
               >
                 <div className="overflow-hidden w-full max-w-64 sm:max-w-70 mx-auto">
                   <div className="flex items-baseline justify-between mb-1.5">
@@ -792,18 +783,9 @@ export const WaxSealRsvp = ({
                   className="mx-auto max-w-xs sm:max-w-sm text-[18px] md:text-[26px] leading-relaxed text-[#3D3227]"
                 >
                   {status === RSVP_STATUS.ACCEPT
-                    ? `感謝 ${guestName.trim()}（${finalRelationship}）出席${selectedSessionText}（共 ${totalGuestCount} 位：大人 ${adultCount}、兒童 ${childCount}、6歲以下幼童 ${toddlerCount}，${dietary === "veg" ? "素食" : "葷食"}），期待與您相聚！`
-                    : `感謝 ${guestName.trim()}（${finalRelationship}）的回覆，我們心意已收到，期待未來再相見。`}
+                    ? `感謝 ${guestName.trim()}出席${selectedSessionText}，期待與您相聚！`
+                    : `感謝 ${guestName.trim()}的回覆，我們心意已收到，期待未來再相見。`}
                 </p>
-
-                {message.trim() && (
-                  <blockquote
-                    style={{ fontFamily: titleFont.style.fontFamily }}
-                    className="mx-auto mt-3 max-w-xs sm:max-w-sm border-l-2 border-[#8C7046]/60 pl-3 text-left text-[18px] md:text-[26px] text-[#524334]"
-                  >
-                    「{message.trim()}」
-                  </blockquote>
-                )}
 
                 <div className="mt-6 sm:mt-7 flex justify-center">
                   <button
