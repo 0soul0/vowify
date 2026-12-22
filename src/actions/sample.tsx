@@ -89,6 +89,47 @@ export interface SubmitGuestSampleResult {
   data?: GuestSampleRecord;
 }
 
+const SESSION_LABELS: Record<string, string> = {
+  ceremony: "結婚聚會",
+  banquet: "晚宴",
+};
+
+const parseSessions = (sessions: unknown): string[] => {
+  if (!sessions) return [];
+
+  if (Array.isArray(sessions)) {
+    return sessions
+      .map((s) => String(s).trim().toLowerCase())
+      .filter(Boolean);
+  }
+
+  if (typeof sessions === "string") {
+    const trimmed = sessions.trim();
+    if (!trimmed) return [];
+
+    if (trimmed.startsWith("[")) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (Array.isArray(parsed)) {
+          return parsed
+            .map((s) => String(s).trim().toLowerCase())
+            .filter(Boolean);
+        }
+      } catch {
+        // 若非合法 JSON 則退回分隔字元解析
+      }
+    }
+
+    return trimmed
+      .replace(/^\{|\}$/g, "")
+      .split(",")
+      .map((s) => s.replace(/^["']|["']$/g, "").trim().toLowerCase())
+      .filter(Boolean);
+  }
+
+  return [];
+};
+
 const normalizeCount = (value: number | undefined, fallback: number) =>
   typeof value === "number" && Number.isFinite(value)
     ? Math.max(0, Math.floor(value))
@@ -109,6 +150,59 @@ export async function submitGuestSample(
   const trimmedName = name.trim();
   if (!trimmedName) {
     return { ok: false, error: "請填寫賓客姓名" };
+  }
+
+  const incomingSessions = parseSessions(sessions);
+
+  const { data: existingRows, error: checkError } = await supabase
+    .from("99_vowify_guset_sample")
+    .select("status, sessions")
+    .eq("name", trimmedName);
+
+  if (checkError) {
+    return { ok: false, error: checkError.message };
+  }
+
+  const rows = existingRows ?? [];
+  const hasDeclinedRecord = rows.some(
+    (row) => String(row.status).trim() === "0" || row.status === "declined",
+  );
+
+  if (hasDeclinedRecord) {
+    return {
+      ok: false,
+      error: `「${trimmedName}」已回覆無法到場，無法再新增報名。`,
+    };
+  }
+
+  const isIncomingDecline =
+    String(status).trim() === "0" || status === "declined";
+
+  if (isIncomingDecline && rows.length > 0) {
+    return {
+      ok: false,
+      error: `「${trimmedName}」已有報名紀錄，無法再提交無法到場。`,
+    };
+  }
+
+  if (incomingSessions.length > 0) {
+    const registeredSessions = new Set(
+      rows.flatMap((row) => parseSessions(row.sessions)),
+    );
+
+    const duplicatedSessions = incomingSessions.filter((s) =>
+      registeredSessions.has(s),
+    );
+
+    if (duplicatedSessions.length > 0) {
+      const duplicatedText = duplicatedSessions
+        .map((s) => SESSION_LABELS[s] ?? s)
+        .join("、");
+      return {
+        ok: false,
+        error: `「${trimmedName}」已報名過「${duplicatedText}」，請勿重複報名相同場次。`,
+      };
+    }
   }
 
   const normalizedCount = normalizeCount(guestCount, 1);

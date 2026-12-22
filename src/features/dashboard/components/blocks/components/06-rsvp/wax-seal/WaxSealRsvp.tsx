@@ -689,15 +689,6 @@ export const WaxSealRsvp = ({
                 </div>
               </div>
 
-              {errorMsg && (
-                <p
-                  role="alert"
-                  className="mt-3 sm:mt-4 text-center text-xs tracking-wide text-[#8B2630]"
-                >
-                  {errorMsg}
-                </p>
-              )}
-
               <div className="mt-5 sm:mt-6 flex justify-center">
                 <button
                   type="submit"
@@ -750,14 +741,22 @@ export const WaxSealRsvp = ({
         </div>
       </div>
 
-      {showSuccessDialog &&
+      {(showSuccessDialog || Boolean(errorMsg)) &&
         typeof document !== "undefined" &&
         createPortal(
-          <div className="fixed inset-0 z-50 w-screen h-full overflow-y-auto bg-black/65 backdrop-blur-[3px] flex items-center justify-center p-4">
+          <div
+            className="fixed inset-0 z-50 w-screen h-full overflow-y-auto bg-black/65 backdrop-blur-[3px] flex items-center justify-center p-4"
+            onClick={() => {
+              if (errorMsg && !showSuccessDialog) {
+                setErrorMsg(null);
+              }
+            }}
+          >
             <div
-              role="dialog"
+              role={errorMsg && !showSuccessDialog ? "alertdialog" : "dialog"}
               aria-modal="true"
-              aria-labelledby="rsvp-success-title"
+              aria-labelledby="rsvp-dialog-title"
+              onClick={(e) => e.stopPropagation()}
               className="relative my-auto w-full max-w-[92vw] sm:max-w-md md:max-w-lg text-center text-[#2E251D] font-serif"
             >
               <img
@@ -781,16 +780,16 @@ export const WaxSealRsvp = ({
                     className="pointer-events-none h-full w-full object-contain"
                   />
                   <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-lg sm:text-xl font-bold text-[#F2E4C8]/90">
-                    ✓
+                    {errorMsg && !showSuccessDialog ? "!" : "✓"}
                   </span>
                 </div>
 
                 <h2
-                  id="rsvp-success-title"
+                  id="rsvp-dialog-title"
                   style={{ fontFamily: titleFont.style.fontFamily }}
                   className="text-[24px] md:text-[36px] md:text-3xl tracking-wider text-[#2E251D]"
                 >
-                  回覆已送出
+                  {errorMsg && !showSuccessDialog ? "無法送出回覆" : "回覆已送出"}
                 </h2>
 
                 <div
@@ -804,24 +803,34 @@ export const WaxSealRsvp = ({
 
                 <p
                   style={{ fontFamily: titleFont.style.fontFamily }}
-                  className="mx-auto max-w-xs sm:max-w-sm text-[18px] md:text-[26px] leading-relaxed text-[#3D3227]"
+                  className={`mx-auto max-w-xs sm:max-w-sm text-[18px] md:text-[26px] leading-relaxed ${
+                    errorMsg && !showSuccessDialog
+                      ? "text-[#8B2630]"
+                      : "text-[#3D3227]"
+                  }`}
                 >
-                  {status === RSVP_STATUS.ACCEPT
-                    ? `感謝 ${guestName.trim()}出席${selectedSessionText}，期待與您相聚！`
-                    : `感謝 ${guestName.trim()}的回覆，我們心意已收到，期待未來再相見。`}
+                  {errorMsg && !showSuccessDialog
+                    ? errorMsg
+                    : status === RSVP_STATUS.ACCEPT
+                      ? `感謝 ${guestName.trim()}出席${selectedSessionText}，期待與您相聚！`
+                      : `感謝 ${guestName.trim()}的回覆，我們心意已收到，期待未來再相見。`}
                 </p>
 
                 <div className="mt-6 sm:mt-7 flex justify-center">
                   <button
                     type="button"
                     onClick={() => {
-                      setShowSuccessDialog(false);
-                      setIsSubmitted(true);
+                      if (errorMsg && !showSuccessDialog) {
+                        setErrorMsg(null);
+                      } else {
+                        setShowSuccessDialog(false);
+                        setIsSubmitted(true);
+                      }
                     }}
                     style={{ fontFamily: titleFont.style.fontFamily }}
                     className="w-full sm:w-auto min-w-36 px-8 py-2.5 bg-[#582328]/80 hover:bg-[#43191D] active:scale-[0.99] text-[#F2E4C8] text-[18px] md:text-[26px] tracking-[0.22em] rounded-4xl border border-[#7A3238]/60 shadow-[0_4px_12px_rgba(45,16,19,0.35)] transition-all cursor-pointer"
                   >
-                    完成
+                    {errorMsg && !showSuccessDialog ? "我知道了" : "完成"}
                   </button>
                 </div>
               </div>
