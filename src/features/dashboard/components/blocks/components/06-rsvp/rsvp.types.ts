@@ -30,4 +30,5 @@ export type RsvpConfig = {
   // onSuccess?: (record: RsvpRecord) => void;
   /** 最大可攜伴人數上限，預設 6 */
   maxGuests?: number;
+  rsvpIsOpen: boolean;
 };

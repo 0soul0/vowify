@@ -154,6 +154,7 @@ interface InvitationRecord {
     monogram?: string;
     replyByText?: string;
     replyByFontSize?: number;
+    isOpen?: boolean;
   };
 }
 
@@ -179,6 +180,7 @@ interface InvitationViewState {
   noteFontSize: number;
   schedule: ScheduleSession[];
   rsvpMonogram: string;
+  rsvpIsOpen: boolean;
   rsvpReplyByText: string;
   rsvpReplyByFontSize: number;
 }
@@ -223,6 +225,7 @@ function buildInvitationView(
     ],
     noteFontSize: 16,
     rsvpMonogram: record?.rsvp_config?.monogram || "H&S",
+    rsvpIsOpen: record?.rsvp_config?.isOpen ?? true,
     rsvpReplyByText:
       record?.rsvp_config?.replyByText || "敬請於 2027 年 03 月 13 日前回覆",
     rsvpReplyByFontSize: record?.rsvp_config?.replyByFontSize || 20,
@@ -298,6 +301,7 @@ const Text = ({
     cards,
     schedule,
     rsvpMonogram,
+    rsvpIsOpen,
     rsvpReplyByText,
   } = invitationView;
 
@@ -306,7 +310,7 @@ const Text = ({
   return (
     <>
       <main
-        className={`${caoshuFont.variable} overflow-x-clip min-h-screen w-full`}
+        className={`${caoshuFont.variable} overflow-x-clip min-h-screen w-full `}
         style={{ fontFamily: caoshuFont.style.fontFamily }}
       >
         {/* <AnimatePresence> */}
@@ -318,6 +322,18 @@ const Text = ({
           volume={0.4}
           className="z-60"
         />
+
+        {!isTypewriterDone && (
+          <button
+            type="button"
+            onClick={() => setIsTypewriterDone(true)}
+            aria-label="Skip"
+            style={{ position: "fixed", top: 40, right: 0, zIndex: 9999 }}
+            className="bg-transparent text-cyan-50 px-4 py-1.5 text-sm font-medium hover:scale-105 active:scale-95 cursor-pointer"
+          >
+            Skip
+          </button>
+        )}
 
         {!isTypewriterDone && (
           <motion.div
@@ -433,9 +449,12 @@ const Text = ({
               // type={["ceremony", "banquet"]}
               rsvpConfig={{
                 monogram: rsvpMonogram,
+                rsvpIsOpen: rsvpIsOpen,
                 replyByTextStyle: {
                   ...defaultTextStyles,
-                  text: rsvpReplyByText,
+                  text: rsvpIsOpen
+                    ? rsvpReplyByText
+                    : "名額已滿，報名截止，感謝！",
                   fontSize: isMobile ? 18 : 28,
                 },
               }}

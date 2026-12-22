@@ -51,7 +51,12 @@ export const WaxSealRsvp = ({
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
-  const { monogram, replyByTextStyle, maxGuests = 100 } = rsvpConfig;
+  const {
+    monogram,
+    replyByTextStyle,
+    maxGuests = 100,
+    rsvpIsOpen,
+  } = rsvpConfig;
 
   const fontFamily = replyByTextStyle.fontFamily || "caoshuFont";
   const totalGuestCount = adultCount + childCount + toddlerCount;
@@ -105,6 +110,12 @@ export const WaxSealRsvp = ({
     setStatus(RSVP_STATUS.DECLINE);
     setErrorMsg(null);
   };
+
+  useEffect(() => {
+    if (!rsvpIsOpen) {
+      handleDeclineSelect();
+    }
+  }, [rsvpIsOpen]);
 
   const adjustCount = (
     setter: React.Dispatch<React.SetStateAction<number>>,
@@ -262,10 +273,11 @@ export const WaxSealRsvp = ({
                     aria-expanded={isRelationOpen}
                     onClick={() => setIsRelationOpen((prev) => !prev)}
                     style={{ fontFamily: titleFont.style.fontFamily }}
-                    className={`w-full flex items-center justify-between gap-2 bg-transparent border-b px-1.5 pb-1 text-left text-[18px] md:text-[24px] cursor-pointer focus:outline-none transition-colors ${isRelationOpen
-                      ? "border-[#6B2D33]"
-                      : "border-[#4A3D30] hover:border-[#6B2D33]"
-                      } ${relationship ? "text-[#2E251D]" : "text-[#7E6D58]/80"}`}
+                    className={`w-full flex items-center justify-between gap-2 bg-transparent border-b px-1.5 pb-1 text-left text-[18px] md:text-[24px] cursor-pointer focus:outline-none transition-colors ${
+                      isRelationOpen
+                        ? "border-[#6B2D33]"
+                        : "border-[#4A3D30] hover:border-[#6B2D33]"
+                    } ${relationship ? "text-[#2E251D]" : "text-[#7E6D58]/80"}`}
                   >
                     <span className="truncate">
                       {relationship || "請選擇..."}
@@ -273,8 +285,9 @@ export const WaxSealRsvp = ({
                     <svg
                       viewBox="0 0 16 16"
                       aria-hidden="true"
-                      className={`w-3.5 h-3.5 shrink-0 text-[#524334] transition-transform duration-200 ${isRelationOpen ? "rotate-180 text-[#6B2D33]" : ""
-                        }`}
+                      className={`w-3.5 h-3.5 shrink-0 text-[#524334] transition-transform duration-200 ${
+                        isRelationOpen ? "rotate-180 text-[#6B2D33]" : ""
+                      }`}
                     >
                       <path
                         d="M3.5 6L8 10.5L12.5 6"
@@ -314,10 +327,11 @@ export const WaxSealRsvp = ({
                               style={{
                                 fontFamily: titleFont.style.fontFamily,
                               }}
-                              className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-[16px] md:text-[20px] transition-colors cursor-pointer ${isSelected
-                                ? "bg-[#E6D3AE]/85 text-[#6B2D33] font-medium"
-                                : "text-[#332A21] hover:bg-[#E6D3AE]/60 hover:text-[#6B2D33]"
-                                }`}
+                              className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-[16px] md:text-[20px] transition-colors cursor-pointer ${
+                                isSelected
+                                  ? "bg-[#E6D3AE]/85 text-[#6B2D33] font-medium"
+                                  : "text-[#332A21] hover:bg-[#E6D3AE]/60 hover:text-[#6B2D33]"
+                              }`}
                             >
                               <span className="truncate ">{option}</span>
                               {isSelected && (
@@ -341,7 +355,7 @@ export const WaxSealRsvp = ({
                     <label
                       htmlFor="rsvp-relationship-custom"
                       style={{ fontFamily: titleFont.style.fontFamily }}
-                      className="whitespace-nowrap text-right text-[15px] md:text-[21px] leading-none select-none text-[#524334]"
+                      className="whitespace-nowrap text-right text-[18px] md:text-[24px] leading-none select-none text-[#332A21] font-bold"
                     >
                       請說明
                     </label>
@@ -361,274 +375,286 @@ export const WaxSealRsvp = ({
                 )}
               </div>
 
-              {/* 複選提示小字 */}
-              <p
-                style={{ fontFamily: titleFont.style.fontFamily }}
-                className="mb-3 text-center md:text-[24px] text-[17px] tracking-[0.15em] text-[#7E6D58]"
-              >
-                — 出席場次可複選 —
-              </p>
+              {rsvpIsOpen && (
+                <div>
+                  {/* 複選提示小字 */}
+                  {type.length > 1 && (
+                    <p
+                      style={{ fontFamily: titleFont.style.fontFamily }}
+                      className="mb-3 text-center md:text-[24px] text-[17px] tracking-[0.15em] text-[#7E6D58]"
+                    >
+                      — 出席場次可複選 —
+                    </p>
+                  )}
 
-              {/* 出席場次多選（手繪墨水括弧）／婉拒單選（復古菱形），左側垂直對齊 */}
-              <div
-                role="group"
-                aria-label="Attendance response"
-                className="flex flex-col items-start justify-center gap-3.5 w-fit mx-auto"
-              >
-                {type.map((session) => {
-                  const isChecked = acceptSessions.includes(session);
-                  return (
+                  {/* 出席場次多選（手繪墨水括弧）／婉拒單選（復古菱形），左側垂直對齊 */}
+                  <div
+                    role="group"
+                    aria-label="Attendance response"
+                    className="flex flex-col items-start justify-center gap-3.5 w-fit mx-auto"
+                  >
+                    {type.map((session) => {
+                      const isChecked = acceptSessions.includes(session);
+                      return (
+                        <button
+                          key={session}
+                          type="button"
+                          role="checkbox"
+                          aria-checked={isChecked}
+                          onClick={() => handleToggleSession(session)}
+                          className="group flex items-center gap-2.5 text-left focus:outline-none cursor-pointer whitespace-nowrap"
+                        >
+                          {/* 手繪墨水方括弧 [ ✓ ] */}
+                          <span className="relative inline-flex shrink-0 items-center justify-center w-6 h-5 text-[#4A3D30] group-hover:text-[#6B2D33] transition-colors">
+                            <svg
+                              viewBox="0 0 28 24"
+                              className="absolute inset-0 w-full h-full overflow-visible pointer-events-none"
+                              aria-hidden="true"
+                            >
+                              {/* 左手繪括弧 */}
+                              <path
+                                d="M8,3 C4,3 3,4 3,12 C3,20 4,21 8,21"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.6"
+                                strokeLinecap="round"
+                              />
+                              {/* 右手繪括弧 */}
+                              <path
+                                d="M20,3 C24,3 25,4 25,12 C25,20 24,21 20,21"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.6"
+                                strokeLinecap="round"
+                              />
+                              {/* 選中時的手寫鋼筆勾選筆觸 */}
+                              {isChecked && (
+                                <path
+                                  d="M8,12.5 L12.5,17 L21.5,6.5"
+                                  fill="none"
+                                  stroke="#6B2D33"
+                                  strokeWidth="2.4"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                              )}
+                            </svg>
+                          </span>
+
+                          <span
+                            style={{ fontFamily: titleFont.style.fontFamily }}
+                            className={`transition-colors text-[18px] md:text-[27px] ${
+                              isChecked
+                                ? "text-[#6B2D33] font-medium"
+                                : "text-[#332A21] group-hover:text-[#6B2D33]"
+                            }`}
+                          >
+                            樂意出席{SESSION_LABELS[session]}
+                          </span>
+                        </button>
+                      );
+                    })}
+
                     <button
-                      key={session}
                       type="button"
-                      role="checkbox"
-                      aria-checked={isChecked}
-                      onClick={() => handleToggleSession(session)}
+                      role="radio"
+                      aria-checked={status === RSVP_STATUS.DECLINE}
+                      onClick={handleDeclineSelect}
                       className="group flex items-center gap-2.5 text-left focus:outline-none cursor-pointer whitespace-nowrap"
                     >
-                      {/* 手繪墨水方括弧 [ ✓ ] */}
+                      {/* 復古手繪菱形標記 ◇ / ◆ */}
                       <span className="relative inline-flex shrink-0 items-center justify-center w-6 h-5 text-[#4A3D30] group-hover:text-[#6B2D33] transition-colors">
                         <svg
                           viewBox="0 0 28 24"
-                          className="absolute inset-0 w-full h-full overflow-visible pointer-events-none"
+                          className="w-4 h-4 overflow-visible pointer-events-none"
                           aria-hidden="true"
                         >
-                          {/* 左手繪括弧 */}
                           <path
-                            d="M8,3 C4,3 3,4 3,12 C3,20 4,21 8,21"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.6"
-                            strokeLinecap="round"
+                            d="M14,2 L24,12 L14,22 L4,12 Z"
+                            fill={
+                              status === RSVP_STATUS.DECLINE
+                                ? "#6B2D33"
+                                : "none"
+                            }
+                            stroke={
+                              status === RSVP_STATUS.DECLINE
+                                ? "#6B2D33"
+                                : "currentColor"
+                            }
+                            strokeWidth="1.8"
+                            strokeLinejoin="round"
                           />
-                          {/* 右手繪括弧 */}
-                          <path
-                            d="M20,3 C24,3 25,4 25,12 C25,20 24,21 20,21"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.6"
-                            strokeLinecap="round"
-                          />
-                          {/* 選中時的手寫鋼筆勾選筆觸 */}
-                          {isChecked && (
-                            <path
-                              d="M8,12.5 L12.5,17 L21.5,6.5"
-                              fill="none"
-                              stroke="#6B2D33"
-                              strokeWidth="2.4"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          )}
                         </svg>
                       </span>
 
                       <span
                         style={{ fontFamily: titleFont.style.fontFamily }}
-                        className={`transition-colors text-[18px] md:text-[27px] ${isChecked
-                          ? "text-[#6B2D33] font-medium"
-                          : "text-[#332A21] group-hover:text-[#6B2D33]"
-                          }`}
+                        className={`transition-colors text-[14px] md:text-[20px] ${
+                          status === RSVP_STATUS.DECLINE
+                            ? "text-[#6B2D33] font-medium"
+                            : "text-[#332A21] group-hover:text-[#6B2D33]"
+                        }`}
                       >
-                        樂意出席{SESSION_LABELS[session]}
+                        很遺憾無法到場
                       </span>
                     </button>
-                  );
-                })}
+                  </div>
 
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={status === RSVP_STATUS.DECLINE}
-                  onClick={handleDeclineSelect}
-                  className="group flex items-center gap-2.5 text-left focus:outline-none cursor-pointer whitespace-nowrap"
-                >
-                  {/* 復古手繪菱形標記 ◇ / ◆ */}
-                  <span className="relative inline-flex shrink-0 items-center justify-center w-6 h-5 text-[#4A3D30] group-hover:text-[#6B2D33] transition-colors">
-                    <svg
-                      viewBox="0 0 28 24"
-                      className="w-4 h-4 overflow-visible pointer-events-none"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M14,2 L24,12 L14,22 L4,12 Z"
-                        fill={
-                          status === RSVP_STATUS.DECLINE ? "#6B2D33" : "none"
-                        }
-                        stroke={
-                          status === RSVP_STATUS.DECLINE
-                            ? "#6B2D33"
-                            : "currentColor"
-                        }
-                        strokeWidth="1.8"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </span>
-
-                  <span
-                    style={{ fontFamily: titleFont.style.fontFamily }}
-                    className={`transition-colors text-[14px] md:text-[20px] ${status === RSVP_STATUS.DECLINE
-                      ? "text-[#6B2D33] font-medium"
-                      : "text-[#332A21] group-hover:text-[#6B2D33]"
-                      }`}
+                  {/* 參加人數 & 飲食習慣選擇器（僅勾選出席場次時展開） */}
+                  <div
+                    className={`w-full grid transition-all duration-300 ease-in-out ${
+                      status === RSVP_STATUS.ACCEPT && acceptSessions.length > 0
+                        ? "grid-rows-[1fr] opacity-100 mt-4 pt-3.5 sm:mt-5 sm:pt-4 border-t border-[#C7B28B]"
+                        : "grid-rows-[0fr] opacity-0 mt-0 pt-0 border-t-0 pointer-events-none"
+                    }`}
                   >
-                    很遺憾無法到場
-                  </span>
-                </button>
-              </div>
+                    <div className="overflow-hidden flex flex-col gap-3.5">
+                      {/* 同行人數(包含自己) */}
+                      <div className="w-full max-w-64 sm:max-w-70 mx-auto space-y-2.5">
+                        <div className="flex items-baseline justify-between">
+                          <span
+                            style={{ fontFamily: titleFont.style.fontFamily }}
+                            className="text-[#3D3227] text-[18px] md:text-[25px] font-bold"
+                          >
+                            同行人數(包含自己)
+                          </span>
+                          <span
+                            style={{ fontFamily: titleFont.style.fontFamily }}
+                            className="text-[14px] md:text-[19px] text-[#6B2D33] font-medium tabular-nums"
+                          >
+                            共 {totalGuestCount} 人
+                          </span>
+                        </div>
 
-              {/* 參加人數 & 飲食習慣選擇器（僅勾選出席場次時展開） */}
-              <div
-                className={`w-full grid transition-all duration-300 ease-in-out ${status === RSVP_STATUS.ACCEPT && acceptSessions.length > 0
-                  ? "grid-rows-[1fr] opacity-100 mt-4 pt-3.5 sm:mt-5 sm:pt-4 border-t border-[#C7B28B]"
-                  : "grid-rows-[0fr] opacity-0 mt-0 pt-0 border-t-0 pointer-events-none"
-                  }`}
-              >
-                <div className="overflow-hidden flex flex-col gap-3.5">
-                  {/* 同行人數(包含自己) */}
-                  <div className="w-full max-w-64 sm:max-w-70 mx-auto space-y-2.5">
-                    <div className="flex items-baseline justify-between">
-                      <span
-                        style={{ fontFamily: titleFont.style.fontFamily }}
-                        className="text-[#3D3227] text-[18px] md:text-[25px] font-bold"
-                      >
-                        同行人數(包含自己)
-                      </span>
-                      <span
-                        style={{ fontFamily: titleFont.style.fontFamily }}
-                        className="text-[14px] md:text-[19px] text-[#6B2D33] font-medium tabular-nums"
-                      >
-                        共 {totalGuestCount} 人
-                      </span>
-                    </div>
+                        {[
+                          {
+                            label: "大人",
+                            value: adultCount,
+                            setter: setAdultCount,
+                            ariaLabel: "adult count",
+                          },
+                          {
+                            label: "兒童",
+                            value: childCount,
+                            setter: setChildCount,
+                            ariaLabel: "child count",
+                          },
+                          {
+                            label: "6歲以下幼童",
+                            value: toddlerCount,
+                            setter: setToddlerCount,
+                            ariaLabel: "toddler count",
+                          },
+                        ].map(({ label, value, setter, ariaLabel }) => (
+                          <div
+                            key={label}
+                            className="flex items-center justify-between gap-2"
+                          >
+                            <span
+                              style={{ fontFamily: titleFont.style.fontFamily }}
+                              className="text-[#3D3227] text-[16px] md:text-[22px]"
+                            >
+                              {label}
+                            </span>
+                            <div className="flex items-center gap-2.5 sm:gap-3">
+                              <button
+                                type="button"
+                                onClick={() => adjustCount(setter, -1)}
+                                disabled={value <= 0}
+                                aria-label={`Decrease ${ariaLabel}`}
+                                className="w-6 h-6 md:w-9 md:h-9 rounded-full border border-[#4A3D30]/70 flex items-center justify-center hover:bg-[#3D3227] hover:text-[#E7D5AE] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+                              >
+                                −
+                              </button>
+                              <span
+                                style={{
+                                  fontFamily: titleFont.style.fontFamily,
+                                }}
+                                aria-live="polite"
+                                className="w-6 text-center font-medium tabular-nums text-[17px] md:text-[24px]"
+                              >
+                                {value}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => adjustCount(setter, 1)}
+                                disabled={value >= maxGuests}
+                                aria-label={`Increase ${ariaLabel}`}
+                                className="w-6 h-6 md:w-9 md:h-9 rounded-full border border-[#4A3D30]/70 flex items-center justify-center hover:bg-[#3D3227] hover:text-[#E7D5AE] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+                              >
+                                +
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
 
-                    {[
-                      {
-                        label: "大人",
-                        value: adultCount,
-                        setter: setAdultCount,
-                        ariaLabel: "adult count",
-                      },
-                      {
-                        label: "兒童",
-                        value: childCount,
-                        setter: setChildCount,
-                        ariaLabel: "child count",
-                      },
-                      {
-                        label: "6歲以下幼童",
-                        value: toddlerCount,
-                        setter: setToddlerCount,
-                        ariaLabel: "toddler count",
-                      },
-                    ].map(({ label, value, setter, ariaLabel }) => (
+                      {/* 飲食偏好（預設吃葷） */}
                       <div
-                        key={label}
-                        className="flex items-center justify-between gap-2"
+                        role="radiogroup"
+                        aria-label="Dietary preference"
+                        className="flex items-center justify-between w-full max-w-64 sm:max-w-70 mx-auto"
                       >
                         <span
                           style={{ fontFamily: titleFont.style.fontFamily }}
-                          className="text-[#3D3227] text-[16px] md:text-[22px]"
+                          className="text-[#3D3227] text-[18px] md:text-[27px]"
                         >
-                          {label}
+                          飲食偏好
                         </span>
-                        <div className="flex items-center gap-2.5 sm:gap-3">
+                        <div className="flex items-center gap-4">
                           <button
                             type="button"
-                            onClick={() => adjustCount(setter, -1)}
-                            disabled={value <= 0}
-                            aria-label={`Decrease ${ariaLabel}`}
-                            className="w-6 h-6 md:w-9 md:h-9 rounded-full border border-[#4A3D30]/70 flex items-center justify-center hover:bg-[#3D3227] hover:text-[#E7D5AE] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+                            role="radio"
+                            aria-checked={dietary === "meat"}
+                            onClick={() => setDietary("meat")}
+                            className="group flex items-baseline gap-1.5 focus:outline-none cursor-pointer"
                           >
-                            −
+                            <span className="inline-flex items-center justify-center w-4 border-b border-[#4A3D30] text-[#6B2D33] font-bold text-xs leading-none pb-0.5">
+                              {dietary === "meat" ? "✓" : "\u00A0"}
+                            </span>
+                            <span
+                              style={{ fontFamily: titleFont.style.fontFamily }}
+                              className={`text-[16px] md:text-[24px] transition-colors ${
+                                dietary === "meat"
+                                  ? "text-[#6B2D33] font-medium"
+                                  : "text-[#332A21] group-hover:text-[#6B2D33]"
+                              }`}
+                            >
+                              吃葷
+                            </span>
                           </button>
-                          <span
-                            style={{ fontFamily: titleFont.style.fontFamily }}
-                            aria-live="polite"
-                            className="w-6 text-center font-medium tabular-nums text-[17px] md:text-[24px]"
-                          >
-                            {value}
-                          </span>
+
                           <button
                             type="button"
-                            onClick={() => adjustCount(setter, 1)}
-                            disabled={value >= maxGuests}
-                            aria-label={`Increase ${ariaLabel}`}
-                            className="w-6 h-6 md:w-9 md:h-9 rounded-full border border-[#4A3D30]/70 flex items-center justify-center hover:bg-[#3D3227] hover:text-[#E7D5AE] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+                            role="radio"
+                            aria-checked={dietary === "veg"}
+                            onClick={() => setDietary("veg")}
+                            className="group flex items-baseline gap-1.5 focus:outline-none cursor-pointer"
                           >
-                            +
+                            <span className="inline-flex items-center justify-center w-4 border-b border-[#4A3D30] text-[#6B2D33] font-bold text-xs leading-none pb-0.5">
+                              {dietary === "veg" ? "✓" : "\u00A0"}
+                            </span>
+                            <span
+                              style={{ fontFamily: titleFont.style.fontFamily }}
+                              className={`text-[16px] md:text-[24px] transition-colors ${
+                                dietary === "veg"
+                                  ? "text-[#6B2D33] font-medium"
+                                  : "text-[#332A21] group-hover:text-[#6B2D33]"
+                              }`}
+                            >
+                              吃素
+                            </span>
                           </button>
                         </div>
                       </div>
-                    ))}
-                  </div>
-
-                  {/* 飲食偏好（預設吃葷） */}
-                  <div
-                    role="radiogroup"
-                    aria-label="Dietary preference"
-                    className="flex items-center justify-between w-full max-w-64 sm:max-w-70 mx-auto"
-                  >
-                    <span
-                      style={{ fontFamily: titleFont.style.fontFamily }}
-                      className="text-[#3D3227] text-[18px] md:text-[27px]"
-                    >
-                      飲食偏好
-                    </span>
-                    <div className="flex items-center gap-4">
-                      <button
-                        type="button"
-                        role="radio"
-                        aria-checked={dietary === "meat"}
-                        onClick={() => setDietary("meat")}
-                        className="group flex items-baseline gap-1.5 focus:outline-none cursor-pointer"
-                      >
-                        <span className="inline-flex items-center justify-center w-4 border-b border-[#4A3D30] text-[#6B2D33] font-bold text-xs leading-none pb-0.5">
-                          {dietary === "meat" ? "✓" : "\u00A0"}
-                        </span>
-                        <span
-                          style={{ fontFamily: titleFont.style.fontFamily }}
-                          className={`text-[16px] md:text-[24px] transition-colors ${dietary === "meat"
-                            ? "text-[#6B2D33] font-medium"
-                            : "text-[#332A21] group-hover:text-[#6B2D33]"
-                            }`}
-                        >
-                          吃葷
-                        </span>
-                      </button>
-
-                      <button
-                        type="button"
-                        role="radio"
-                        aria-checked={dietary === "veg"}
-                        onClick={() => setDietary("veg")}
-                        className="group flex items-baseline gap-1.5 focus:outline-none cursor-pointer"
-                      >
-                        <span className="inline-flex items-center justify-center w-4 border-b border-[#4A3D30] text-[#6B2D33] font-bold text-xs leading-none pb-0.5">
-                          {dietary === "veg" ? "✓" : "\u00A0"}
-                        </span>
-                        <span
-                          style={{ fontFamily: titleFont.style.fontFamily }}
-                          className={`text-[16px] md:text-[24px] transition-colors ${dietary === "veg"
-                            ? "text-[#6B2D33] font-medium"
-                            : "text-[#332A21] group-hover:text-[#6B2D33]"
-                            }`}
-                        >
-                          吃素
-                        </span>
-                      </button>
                     </div>
                   </div>
                 </div>
-              </div>
+              )}
 
               {/* 祝福留言板 */}
               <div
-                className={`w-full grid transition-all duration-300 ease-in-out ${status !== RSVP_STATUS.IDLE
-                  ? "grid-rows-[1fr] opacity-100 mt-4 pt-3.5 sm:mt-5 sm:pt-4 border-t border-[#C7B28B]"
-                  : "grid-rows-[0fr] opacity-0 mt-0 pt-0 border-t-0 pointer-events-none"
-                  }`}
+                className={`w-full grid transition-all duration-300 ease-in-out grid-rows-[1fr] opacity-100 mt-4 pt-3.5 sm:mt-5 sm:pt-4 border-t border-[#C7B28B]`}
               >
                 <div className="overflow-hidden w-full max-w-64 sm:max-w-70 mx-auto">
                   <div className="flex items-baseline justify-between mb-1.5">
@@ -672,55 +698,53 @@ export const WaxSealRsvp = ({
                 </p>
               )}
 
-              {status !== RSVP_STATUS.IDLE && (
-                <div className="mt-5 sm:mt-6 flex justify-center">
-                  <button
-                    type="submit"
-                    disabled={isSubmitting || isSubmitted}
-                    className="group relative inline-flex items-center justify-center px-8 sm:px-9 py-2.5 text-[#582328] text-xs sm:text-sm tracking-[0.22em] transition-transform duration-150 hover:-rotate-1 active:scale-95 disabled:opacity-50 disabled:pointer-events-none cursor-pointer select-none"
+              <div className="mt-5 sm:mt-6 flex justify-center">
+                <button
+                  type="submit"
+                  disabled={isSubmitting || isSubmitted}
+                  className="group relative inline-flex items-center justify-center px-8 sm:px-9 py-2.5 text-[#582328] text-xs sm:text-sm tracking-[0.22em] transition-transform duration-150 hover:-rotate-1 active:scale-95 disabled:opacity-50 disabled:pointer-events-none cursor-pointer select-none"
+                >
+                  <svg
+                    viewBox="0 0 200 60"
+                    preserveAspectRatio="none"
+                    className="absolute inset-0 w-full h-full overflow-visible pointer-events-none"
+                    aria-hidden="true"
                   >
-                    <svg
-                      viewBox="0 0 200 60"
-                      preserveAspectRatio="none"
-                      className="absolute inset-0 w-full h-full overflow-visible pointer-events-none"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M6,9 C55,5 145,6 193,10 C197,25 196,42 192,51 C140,55 58,54 8,50 C4,38 4,21 6,9 Z"
-                        className="fill-[#F2E4C8] group-hover:fill-[#EAD6B0] transition-colors duration-200"
-                      />
-                      <path
-                        d="M5,10 C52,4 148,5 194,9 C198,24 196,43 192,52 C142,56 54,55 7,51 C3,38 4,20 5,10 Z"
-                        fill="none"
-                        stroke="#582328"
-                        strokeWidth="2.2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                      <path
-                        d="M9,7 C65,11 135,4 190,12 C194,27 193,40 189,49 C132,52 62,56 10,48 C6,35 7,22 9,7 Z"
-                        fill="none"
-                        stroke="#582328"
-                        strokeWidth="1"
-                        strokeLinecap="round"
-                        strokeDasharray="180 6 95 4"
-                        className="opacity-70"
-                      />
-                    </svg>
+                    <path
+                      d="M6,9 C55,5 145,6 193,10 C197,25 196,42 192,51 C140,55 58,54 8,50 C4,38 4,21 6,9 Z"
+                      className="fill-[#F2E4C8] group-hover:fill-[#EAD6B0] transition-colors duration-200"
+                    />
+                    <path
+                      d="M5,10 C52,4 148,5 194,9 C198,24 196,43 192,52 C142,56 54,55 7,51 C3,38 4,20 5,10 Z"
+                      fill="none"
+                      stroke="#582328"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M9,7 C65,11 135,4 190,12 C194,27 193,40 189,49 C132,52 62,56 10,48 C6,35 7,22 9,7 Z"
+                      fill="none"
+                      stroke="#582328"
+                      strokeWidth="1"
+                      strokeLinecap="round"
+                      strokeDasharray="180 6 95 4"
+                      className="opacity-70"
+                    />
+                  </svg>
 
-                    <span
-                      style={{ fontFamily: titleFont.style.fontFamily }}
-                      className="relative z-10 flex items-center gap-1.5 font-medium text-[18px] md:text-[26px]"
-                    >
-                      {isSubmitting
-                        ? "傳送中..."
-                        : isSubmitted
-                          ? "✓ 已回覆"
-                          : "送出回覆"}
-                    </span>
-                  </button>
-                </div>
-              )}
+                  <span
+                    style={{ fontFamily: titleFont.style.fontFamily }}
+                    className="relative z-10 flex items-center gap-1.5 font-medium text-[18px] md:text-[26px]"
+                  >
+                    {isSubmitting
+                      ? "傳送中..."
+                      : isSubmitted
+                        ? "✓ 已回覆"
+                        : "送出回覆"}
+                  </span>
+                </button>
+              </div>
             </form>
           </div>
         </div>

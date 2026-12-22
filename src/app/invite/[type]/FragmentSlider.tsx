@@ -29,12 +29,14 @@ export default function FragmentSlider({ children }: FragmentSliderProps) {
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [transition, setTransition] = useState<DrumTransitionState | null>(
-    null
+    null,
   );
 
   const total = children.length;
 
   useEffect(() => {
+    setActiveIndex(total - 1);
+
     return () => {
       if (timerRef.current) {
         clearTimeout(timerRef.current);
@@ -66,7 +68,7 @@ export default function FragmentSlider({ children }: FragmentSliderProps) {
 
     timerRef.current = setTimeout(() => {
       setTransition((current) =>
-        current?.id === nextTransition.id ? null : current
+        current?.id === nextTransition.id ? null : current,
       );
     }, DRUM_DURATION_MS);
   };
@@ -189,7 +191,8 @@ export default function FragmentSlider({ children }: FragmentSliderProps) {
         }
 
         .drum-shade-overlay {
-          animation: drumRollerShade 2000ms cubic-bezier(0.2, 0.85, 0.25, 1) both;
+          animation: drumRollerShade 2000ms cubic-bezier(0.2, 0.85, 0.25, 1)
+            both;
         }
 
         @media (prefers-reduced-motion: reduce) {
