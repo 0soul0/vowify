@@ -6,6 +6,7 @@ import { RSVP_STATUS, RsvpProps, RsvpStatus } from "../rsvp.types";
 import { StyledParagraph } from "../../../shared/StyledParagraph ";
 import { submitGuestSample, SubmitGuestSampleInput } from "@/actions/sample";
 import { caoshuFont, titleFont } from "@/app/invite/[type]/page";
+import { useParams } from "next/navigation";
 import { createPortal } from "react-dom";
 
 export type DietaryPreference = "meat" | "veg";
@@ -34,7 +35,15 @@ const RELATIONSHIP_OPTIONS = [
 export const WaxSealRsvp = ({
   rsvpConfig,
   type,
-}: RsvpProps & { type: string[] }) => {
+  source,
+}: RsvpProps & { type: string[]; source?: string }) => {
+  const params = useParams<{ type?: string | string[] }>();
+  const rawRouteType = Array.isArray(params?.type)
+    ? params.type[0]
+    : params?.type;
+  const resolvedSource =
+    source?.trim() ||
+    (rawRouteType ? decodeURIComponent(rawRouteType).trim() : "");
   const [guestName, setGuestName] = useState("");
   const [relationship, setRelationship] = useState("");
   const [customRelationship, setCustomRelationship] = useState("");
@@ -168,6 +177,7 @@ export const WaxSealRsvp = ({
       adultCount: isAccepting ? adultCount : 0,
       childCount: isAccepting ? childCount : 0,
       toddlerCount: isAccepting ? toddlerCount : 0,
+      source: resolvedSource || undefined,
     };
 
     try {
@@ -185,6 +195,7 @@ export const WaxSealRsvp = ({
         payload.adultCount,
         payload.childCount,
         payload.toddlerCount,
+        payload.source,
       );
 
       if (res.ok) {

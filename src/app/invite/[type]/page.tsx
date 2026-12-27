@@ -446,6 +446,7 @@ const Text = ({
 
             <WaxSealRsvp
               type={schedule.map((session) => session.key)}
+              source={inviteSlug}
               // type={["ceremony", "banquet"]}
               rsvpConfig={{
                 monogram: rsvpMonogram,

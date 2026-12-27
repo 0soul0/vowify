@@ -18,6 +18,7 @@ export interface SubmitGuestSampleInput {
   adultCount?: number;
   childCount?: number;
   toddlerCount?: number;
+  source?: string;
 }
 
 export interface TimelineItem {
@@ -81,6 +82,7 @@ export interface GuestSampleRecord {
   adult_count?: number | null;
   child_count?: number | null;
   toddler_count?: number | null;
+  source?: string | null;
 }
 
 export interface SubmitGuestSampleResult {
@@ -146,6 +148,7 @@ export async function submitGuestSample(
   adultCount: SubmitGuestSampleInput["adultCount"] = 0,
   childCount: SubmitGuestSampleInput["childCount"] = 0,
   toddlerCount: SubmitGuestSampleInput["toddlerCount"] = 0,
+  source?: SubmitGuestSampleInput["source"],
 ): Promise<SubmitGuestSampleResult> {
   const trimmedName = name.trim();
   if (!trimmedName) {
@@ -223,6 +226,7 @@ export async function submitGuestSample(
       adult_count: normalizedAdultCount,
       child_count: normalizedChildCount,
       toddler_count: normalizedToddlerCount,
+      source: source?.trim() || null,
     })
     .select("*")
     .single();
