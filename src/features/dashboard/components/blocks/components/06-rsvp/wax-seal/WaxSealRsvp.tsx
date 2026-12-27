@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { WaxSeal } from "./WaxSeal";
 import { RSVP_STATUS, RsvpProps, RsvpStatus } from "../rsvp.types";
 import { StyledParagraph } from "../../../shared/StyledParagraph ";
@@ -59,6 +59,11 @@ export const WaxSealRsvp = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [sessionFeedback, setSessionFeedback] = useState<{
+    failed: string[];
+    available: string[];
+    keepableSelected: string[];
+  } | null>(null);
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
   const {
     monogram,
@@ -93,8 +98,13 @@ export const WaxSealRsvp = ({
     };
   }, [isRelationOpen]);
 
-  const handleToggleSession = (session: string) => {
+  const clearError = useCallback(() => {
     setErrorMsg(null);
+    setSessionFeedback(null);
+  }, []);
+
+  const handleToggleSession = (session: string) => {
+    clearError();
     setAcceptSessions((prev) => {
       const exists = prev.includes(session);
       const next = exists
@@ -114,23 +124,23 @@ export const WaxSealRsvp = ({
     });
   };
 
-  const handleDeclineSelect = () => {
+  const handleDeclineSelect = useCallback(() => {
     setAcceptSessions([]);
     setStatus(RSVP_STATUS.DECLINE);
-    setErrorMsg(null);
-  };
+    clearError();
+  }, [clearError]);
 
   useEffect(() => {
     if (!rsvpIsOpen) {
       handleDeclineSelect();
     }
-  }, [rsvpIsOpen]);
+  }, [rsvpIsOpen, handleDeclineSelect]);
 
   const adjustCount = (
     setter: React.Dispatch<React.SetStateAction<number>>,
     delta: number,
   ) => {
-    setErrorMsg(null);
+    clearError();
     setter((prev) => Math.min(maxGuests, Math.max(0, prev + delta)));
   };
 
@@ -182,7 +192,7 @@ export const WaxSealRsvp = ({
 
     try {
       setIsSubmitting(true);
-      setErrorMsg(null);
+      clearError();
 
       const res = await submitGuestSample(
         payload.name,
@@ -202,6 +212,29 @@ export const WaxSealRsvp = ({
         setIsSubmitted(true);
         setShowSuccessDialog(true);
       } else {
+        if (isAccepting && acceptSessions.length > 1) {
+          if (res.duplicatedSessions && res.duplicatedSessions.length > 0) {
+            const registeredSet = new Set(
+              (res.registeredSessions ?? res.duplicatedSessions).map((s) =>
+                s.trim().toLowerCase(),
+              ),
+            );
+            const failed = res.duplicatedSessions;
+            const available = type.filter(
+              (s) => !registeredSet.has(s.trim().toLowerCase()),
+            );
+            const keepableSelected = acceptSessions.filter(
+              (s) => !registeredSet.has(s.trim().toLowerCase()),
+            );
+            setSessionFeedback({ failed, available, keepableSelected });
+          } else if (res.alreadyDeclined) {
+            setSessionFeedback({
+              failed: acceptSessions,
+              available: [],
+              keepableSelected: [],
+            });
+          }
+        }
         setErrorMsg(res?.error || "");
       }
     } catch (err) {
@@ -262,7 +295,7 @@ export const WaxSealRsvp = ({
                   value={guestName}
                   onChange={(e) => {
                     setGuestName(e.target.value);
-                    if (errorMsg) setErrorMsg(null);
+                    if (errorMsg) clearError();
                   }}
                   style={{ fontFamily: titleFont.style.fontFamily }}
                   aria-label="Guest title and full name"
@@ -330,7 +363,7 @@ export const WaxSealRsvp = ({
                                 if (option !== "其他") {
                                   setCustomRelationship("");
                                 }
-                                if (errorMsg) setErrorMsg(null);
+                                if (errorMsg) clearError();
                                 setIsRelationOpen(false);
                               }}
                               style={{
@@ -373,7 +406,7 @@ export const WaxSealRsvp = ({
                       value={customRelationship}
                       onChange={(e) => {
                         setCustomRelationship(e.target.value);
-                        if (errorMsg) setErrorMsg(null);
+                        if (errorMsg) clearError();
                       }}
                       placeholder="請輸入與新人的關係"
                       style={{ fontFamily: titleFont.style.fontFamily }}
@@ -751,7 +784,7 @@ export const WaxSealRsvp = ({
             className="fixed inset-0 z-50 w-screen h-full overflow-y-auto bg-black/65 backdrop-blur-[3px] flex items-center justify-center p-4"
             onClick={() => {
               if (errorMsg && !showSuccessDialog) {
-                setErrorMsg(null);
+                clearError();
               }
             }}
           >
@@ -818,12 +851,74 @@ export const WaxSealRsvp = ({
                       : `感謝 ${guestName.trim()}的回覆，我們心意已收到，期待未來再相見。`}
                 </p>
 
-                <div className="mt-6 sm:mt-7 flex justify-center">
+                {errorMsg && !showSuccessDialog && sessionFeedback && (
+                  <div
+                    style={{ fontFamily: titleFont.style.fontFamily }}
+                    className="mx-auto mt-4 max-w-xs sm:max-w-sm rounded-2xl border border-[#8C7046]/45 bg-[#EFE2C6]/65 px-4 py-3 text-left space-y-2.5"
+                  >
+                    <div>
+                      <p className="text-[15px] md:text-[20px] font-bold text-[#8B2630]">
+                        無法報名場次：
+                      </p>
+                      <ul className="mt-0.5 list-disc list-inside text-[15px] md:text-[20px] text-[#8B2630]">
+                        {sessionFeedback.failed.map((session) => (
+                          <li key={session}>
+                            {SESSION_LABELS[session] ?? session}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="border-t border-[#8C7046]/30 pt-2">
+                      <p className="text-[15px] md:text-[20px] font-bold text-[#2F5D3A]">
+                        可以報名場次：
+                      </p>
+                      {sessionFeedback.available.length > 0 ? (
+                        <ul className="mt-0.5 list-disc list-inside text-[15px] md:text-[20px] text-[#2F5D3A]">
+                          {sessionFeedback.available.map((session) => (
+                            <li key={session}>
+                              {SESSION_LABELS[session] ?? session}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="mt-0.5 text-[15px] md:text-[20px] text-[#5C4B38]">
+                          目前無其他可報名的場次
+                        </p>
+                      )}
+                    </div>
+
+                    {sessionFeedback.available.length > 0 && (
+                      <p className="text-[13px] md:text-[17px] text-[#5C4B38] leading-snug pt-0.5">
+                        提醒您：請取消勾選無法報名的場次，僅保留可報名場次後再重新送出。
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                <div className="mt-6 sm:mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
+                  {errorMsg &&
+                    !showSuccessDialog &&
+                    sessionFeedback &&
+                    sessionFeedback.keepableSelected.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAcceptSessions(sessionFeedback.keepableSelected);
+                          setStatus(RSVP_STATUS.ACCEPT);
+                          clearError();
+                        }}
+                        style={{ fontFamily: titleFont.style.fontFamily }}
+                        className="w-full sm:w-auto px-6 py-2.5 bg-[#2F5D3A]/90 hover:bg-[#23472C] active:scale-[0.99] text-[#F2E4C8] text-[16px] md:text-[22px] tracking-[0.12em] rounded-4xl border border-[#23472C]/60 shadow-[0_4px_12px_rgba(35,71,44,0.28)] transition-all cursor-pointer"
+                      >
+                        僅保留可報名場次
+                      </button>
+                    )}
                   <button
                     type="button"
                     onClick={() => {
                       if (errorMsg && !showSuccessDialog) {
-                        setErrorMsg(null);
+                        clearError();
                       } else {
                         setShowSuccessDialog(false);
                         setIsSubmitted(true);

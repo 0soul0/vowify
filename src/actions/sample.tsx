@@ -89,6 +89,9 @@ export interface SubmitGuestSampleResult {
   ok: boolean;
   error?: string;
   data?: GuestSampleRecord;
+  duplicatedSessions?: string[];
+  registeredSessions?: string[];
+  alreadyDeclined?: boolean;
 }
 
 const SESSION_LABELS: Record<string, string> = {
@@ -175,6 +178,7 @@ export async function submitGuestSample(
     return {
       ok: false,
       error: `「${trimmedName}」已回覆無法到場，無法再新增報名。`,
+      alreadyDeclined: true,
     };
   }
 
@@ -203,7 +207,9 @@ export async function submitGuestSample(
         .join("、");
       return {
         ok: false,
-        error: `「${trimmedName}」已報名過「${duplicatedText}」，請勿重複報名相同場次。`,
+        error: `「${trimmedName}」已報名過「${duplicatedText}」，相同場次無法重複報名。`,
+        duplicatedSessions,
+        registeredSessions: Array.from(registeredSessions),
       };
     }
   }
