@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 type SoundToggleProps = {
   /** 單首音訊路徑，或傳入陣列啟用多首輪播 */
@@ -23,9 +29,17 @@ export function SoundTogglePlayer({
   volume = 1,
   className = "",
 }: SoundToggleProps) {
-  const playlist = useMemo(
-    () => (Array.isArray(src) ? src.filter(Boolean) : src ? [src] : []),
+  const playlistKey = useMemo(
+    () =>
+      JSON.stringify(
+        Array.isArray(src) ? src.filter(Boolean) : src ? [src] : [],
+      ),
     [src],
+  );
+
+  const playlist = useMemo<string[]>(
+    () => JSON.parse(playlistKey),
+    [playlistKey],
   );
 
   const clampedVolume = useMemo(
@@ -36,20 +50,43 @@ export function SoundTogglePlayer({
   const safeStartTime = Math.max(0, startTime);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
   const hasAppliedStartRef = useRef(false);
+  const pendingSeekHandlerRef = useRef<(() => void) | null>(null);
   const userPausedRef = useRef(false);
+  const unlockHandlerRef = useRef<((event?: Event) => void) | null>(null);
+  const prevPlayTriggerRef = useRef(false);
   const [trackIndex, setTrackIndex] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(false);
 
   const currentSrc = playlist[trackIndex] ?? "";
   const isSingleLoop = playlist.length === 1 && loop;
+
+  const clearPendingSeek = useCallback(() => {
+    const audio = audioRef.current;
+    const handler = pendingSeekHandlerRef.current;
+    if (audio && handler) {
+      audio.removeEventListener("loadedmetadata", handler);
+    }
+    pendingSeekHandlerRef.current = null;
+  }, []);
+
+  const removeUnlockListeners = useCallback(() => {
+    const handler = unlockHandlerRef.current;
+    if (!handler) return;
+    window.removeEventListener("touchend", handler, true);
+    window.removeEventListener("click", handler, true);
+    window.removeEventListener("keydown", handler, true);
+    unlockHandlerRef.current = null;
+  }, []);
 
   // 切換歌單或起點秒數時，重設曲目與起點旗標
   useEffect(() => {
     setTrackIndex(0);
     hasAppliedStartRef.current = false;
     userPausedRef.current = false;
-  }, [playlist, safeStartTime]);
+    clearPendingSeek();
+  }, [playlistKey, safeStartTime, clearPendingSeek]);
 
   // 同步音量
   useEffect(() => {
@@ -58,11 +95,12 @@ export function SoundTogglePlayer({
     }
   }, [clampedVolume, currentSrc]);
 
-  const seekToStartIfNeeded = () => {
+  const seekToStartIfNeeded = useCallback(() => {
     const audio = audioRef.current;
     if (!audio || safeStartTime <= 0 || hasAppliedStartRef.current) return;
 
     const applySeek = () => {
+      pendingSeekHandlerRef.current = null;
       if (!audioRef.current || hasAppliedStartRef.current) return;
       const duration = audioRef.current.duration;
       if (Number.isFinite(duration) && duration > 0) {
@@ -77,98 +115,110 @@ export function SoundTogglePlayer({
     };
 
     if (audio.readyState >= 1) {
+      clearPendingSeek();
       applySeek();
-    } else {
+    } else if (!pendingSeekHandlerRef.current) {
+      pendingSeekHandlerRef.current = applySeek;
       audio.addEventListener("loadedmetadata", applySeek, { once: true });
     }
-  };
+  }, [safeStartTime, clearPendingSeek]);
 
-  // 預設直接嘗試播放；若被瀏覽器策略阻擋，改為靜音先跑並在首次互動時開聲播放
+  const attachUnlockListeners = useCallback(
+    (isCancelled?: () => boolean) => {
+      if (unlockHandlerRef.current) return;
+
+      const unlockAndPlay = async (event?: Event) => {
+        if (isCancelled?.() || !audioRef.current || userPausedRef.current) {
+          return;
+        }
+        // 點擊開關按鈕本身時，交由按鈕 onClick (handleToggle) 處理，避免重複切換
+        if (
+          event?.target instanceof Node &&
+          buttonRef.current?.contains(event.target)
+        ) {
+          return;
+        }
+
+        const target = audioRef.current;
+        target.muted = false;
+        target.volume = clampedVolume;
+        seekToStartIfNeeded();
+
+        try {
+          await target.play();
+          if (!isCancelled?.() && !target.paused && !target.muted) {
+            setIsPlaying(true);
+            removeUnlockListeners();
+          }
+        } catch {
+          if (!isCancelled?.()) {
+            setIsPlaying(false);
+          }
+        }
+      };
+
+      unlockHandlerRef.current = unlockAndPlay;
+      // 行動端（尤其 iOS Safari）僅在 touchend / click 等有效手勢內允許有聲播放，且不可設 once: true 避免失敗後失去監聽
+      window.addEventListener("touchend", unlockAndPlay, { capture: true });
+      window.addEventListener("click", unlockAndPlay, { capture: true });
+      window.addEventListener("keydown", unlockAndPlay, { capture: true });
+    },
+    [clampedVolume, seekToStartIfNeeded, removeUnlockListeners],
+  );
+
+  // 預設嘗試直接有聲播放；若被瀏覽器阻擋，保留有效手勢監聽等待首次互動開聲播放
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio || !currentSrc || userPausedRef.current) return;
 
     let cancelled = false;
     hasAppliedStartRef.current = false;
+    clearPendingSeek();
     audio.volume = clampedVolume;
     seekToStartIfNeeded();
-
-    const removeUnlockListeners = () => {
-      window.removeEventListener("pointerdown", unlockAndPlay, true);
-      window.removeEventListener("keydown", unlockAndPlay, true);
-      window.removeEventListener("touchstart", unlockAndPlay, true);
-    };
-
-    const unlockAndPlay = async () => {
-      if (cancelled || !audioRef.current || userPausedRef.current) return;
-      const target = audioRef.current;
-      target.muted = false;
-      target.volume = clampedVolume;
-      seekToStartIfNeeded();
-
-      try {
-        await target.play();
-        if (!cancelled) {
-          setIsPlaying(true);
-          removeUnlockListeners();
-        }
-      } catch {
-        // 仍無法播放時保留監聽
-      }
-    };
+    attachUnlockListeners(() => cancelled);
 
     const attemptAutoPlay = async () => {
       try {
         audio.muted = false;
         await audio.play();
-        if (!cancelled) {
+        if (!cancelled && !audio.paused && !audio.muted) {
           setIsPlaying(true);
+          removeUnlockListeners();
+          return;
         }
       } catch {
-        if (cancelled || userPausedRef.current) return;
-
-        try {
-          audio.muted = true;
-          await audio.play();
-          if (!cancelled) {
-            setIsPlaying(false);
-          }
-        } catch {
-          if (!cancelled) {
-            setIsPlaying(false);
-          }
-        }
-
-        if (!cancelled) {
-          window.addEventListener("pointerdown", unlockAndPlay, {
-            once: true,
-            capture: true,
-          });
-          window.addEventListener("keydown", unlockAndPlay, {
-            once: true,
-            capture: true,
-          });
-          window.addEventListener("touchstart", unlockAndPlay, {
-            once: true,
-            capture: true,
-          });
-        }
+        // 被瀏覽器自動播放策略阻擋，改由使用者手勢解鎖
       }
+
+      if (cancelled || userPausedRef.current) return;
+      setIsPlaying(false);
     };
 
     attemptAutoPlay();
 
     return () => {
       cancelled = true;
+      clearPendingSeek();
       removeUnlockListeners();
     };
-  }, [currentSrc, trackIndex, clampedVolume, safeStartTime]);
+  }, [
+    currentSrc,
+    trackIndex,
+    clampedVolume,
+    safeStartTime,
+    clearPendingSeek,
+    seekToStartIfNeeded,
+    attachUnlockListeners,
+    removeUnlockListeners,
+  ]);
 
   const handleEnded = () => {
     if (playlist.length > 1) {
       const isLast = trackIndex === playlist.length - 1;
       if (!isLast || loop) {
         hasAppliedStartRef.current = false;
+        clearPendingSeek();
         setTrackIndex((prev) => (prev + 1) % playlist.length);
         return;
       }
@@ -182,6 +232,7 @@ export function SoundTogglePlayer({
 
     if (!audio.paused && !audio.muted) {
       userPausedRef.current = true;
+      removeUnlockListeners();
       audio.pause();
       setIsPlaying(false);
       return;
@@ -194,15 +245,66 @@ export function SoundTogglePlayer({
 
     try {
       await audio.play();
-      setIsPlaying(true);
+      if (!audio.paused && !audio.muted) {
+        setIsPlaying(true);
+        removeUnlockListeners();
+      } else {
+        setIsPlaying(false);
+      }
     } catch (error) {
+      setIsPlaying(false);
       console.error("無法播放音訊：", error);
     }
   };
 
   useEffect(() => {
-    setIsPlaying(true);
-  }, [playTrigger]);
+    const triggered = Boolean(playTrigger);
+    const wasTriggered = prevPlayTriggerRef.current;
+    prevPlayTriggerRef.current = triggered;
+    if (!triggered || wasTriggered) return;
+
+    const audio = audioRef.current;
+    if (!audio || !currentSrc) return;
+
+    userPausedRef.current = false;
+
+    if (!audio.paused && !audio.muted) {
+      setIsPlaying(true);
+      removeUnlockListeners();
+      return;
+    }
+
+    let cancelled = false;
+    audio.muted = false;
+    audio.volume = clampedVolume;
+    seekToStartIfNeeded();
+
+    audio
+      .play()
+      .then(() => {
+        if (!cancelled && !audio.paused && !audio.muted) {
+          setIsPlaying(true);
+          removeUnlockListeners();
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setIsPlaying(false);
+          attachUnlockListeners(() => cancelled);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    playTrigger,
+    currentSrc,
+    clampedVolume,
+    seekToStartIfNeeded,
+    attachUnlockListeners,
+    removeUnlockListeners,
+  ]);
 
   return (
     <div className={`fixed top-2 right-2 z-50 ${className}`}>
@@ -218,10 +320,16 @@ export function SoundTogglePlayer({
           }
         }}
         onPause={() => setIsPlaying(false)}
+        onVolumeChange={() => {
+          if (audioRef.current) {
+            setIsPlaying(!audioRef.current.paused && !audioRef.current.muted);
+          }
+        }}
         onEnded={handleEnded}
       />
 
       <button
+        ref={buttonRef}
         type="button"
         onClick={handleToggle}
         aria-label={isPlaying ? "關閉背景音樂" : "播放背景音樂"}
