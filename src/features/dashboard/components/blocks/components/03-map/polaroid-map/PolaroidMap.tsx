@@ -15,7 +15,7 @@ export default function PolaroidMap({
   const ismap3d = is3d == "true";
 
   const map_icon =
-    type == "church" ? "/images/map_3D_church.png" : "/images/map_3D.png";
+    type == "ceremony" ? "/images/map_3D_church.png" : "/images/map_3D.png";
 
   return (
     <section className="relative bg-transparent w-full max-w-[1440px] mx-auto flex items-center justify-center overflow-hidden select-none pt-4 px-3 pb-5 lg:px-10 lg:py-12">
